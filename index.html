@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hosford Middle School — Interactive Classroom Display</title>
+  <link rel="icon" type="image/jpeg" href="assets/hosford-logo.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-bg="hosford-teal" data-surface="light">
+  <!-- Layered Pacific Northwest Hosford Background -->
+  <div id="bg-layer" class="bg-layer" aria-hidden="true"></div>
+  <div id="bg-pattern" class="bg-pattern" aria-hidden="true"></div>
+  <div class="bg-horizon" aria-hidden="true"></div>
+
+  <!-- Top Hosford Middle School Executive Header -->
+  <header id="top-bar" class="top-bar" role="banner">
+    <div class="brand-cluster">
+      <div class="husky-crest" id="husky-crest-slot" title="Hosford Middle School Huskies"></div>
+      <div class="brand-text">
+        <div class="brand-title-row">
+          <h1 class="school-name">Hosford Middle School</h1>
+          <span class="spirit-pill" title="Hosford Huskies School Spirit">
+            <span class="spirit-dot" aria-hidden="true"></span>
+            <span class="spirit-text">Go Huskies</span>
+          </span>
+        </div>
+        <div class="values-row" aria-label="Hosford Core Values">
+          <span class="value-chip">Friendship</span>
+          <span class="value-sep" aria-hidden="true">·</span>
+          <span class="value-chip">Learning</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Center: Live Date & Time Telemetry Pill -->
+    <div class="header-datetime" role="region" aria-label="Current Date and Time">
+      <button type="button" class="datetime-btn" id="btn-header-date" title="Open Calendar widget">
+        <span class="datetime-icon" data-icon="calendar" aria-hidden="true"></span>
+        <span class="header-weekday" id="header-weekday">Friday</span>
+        <span class="header-date-sep" aria-hidden="true">·</span>
+        <span class="header-fulldate" id="header-fulldate">December 4, 2026</span>
+      </button>
+      <div class="datetime-divider" aria-hidden="true"></div>
+      <button type="button" class="time-pill" id="btn-header-time" title="Open Clock widget">
+        <span class="live-dot" aria-hidden="true"></span>
+        <span id="header-time">2:05 PM</span>
+      </button>
+    </div>
+
+    <!-- Right: Screen Decks & Global Utilities -->
+    <div class="header-controls">
+      <div class="screen-switcher" role="group" aria-label="Screen Decks">
+        <button type="button" class="icon-btn subtle" id="btn-prev-screen" title="Previous Screen" aria-label="Previous Screen">
+          <span data-icon="chevLeft"></span>
+        </button>
+        <button type="button" class="screen-name-btn" id="btn-screens-modal" title="Manage Screen Decks">
+          <span id="current-screen-label">1 / 2 · Morning Warm-Up</span>
+        </button>
+        <button type="button" class="icon-btn subtle" id="btn-next-screen" title="Next Screen" aria-label="Next Screen">
+          <span data-icon="chevRight"></span>
+        </button>
+        <button type="button" class="icon-btn accent-soft" id="btn-add-screen" title="New Screen" aria-label="Add New Screen">
+          <span data-icon="plus"></span>
+        </button>
+      </div>
+
+      <div class="utility-actions">
+        <button type="button" class="util-btn" id="btn-annotate" title="Annotate over entire screen (A)" aria-pressed="false">
+          <span class="util-icon" data-icon="pen"></span>
+          <span class="util-label">Annotate</span>
+        </button>
+        <button type="button" class="util-btn" id="btn-rosters" title="Manage Student Rosters">
+          <span class="util-icon" data-icon="users"></span>
+          <span class="util-label">Rosters</span>
+        </button>
+        <button type="button" class="util-btn" id="btn-backgrounds" title="Backgrounds &amp; Themes">
+          <span class="util-icon" data-icon="palette"></span>
+          <span class="util-label">Theme</span>
+        </button>
+        <button type="button" class="util-btn" id="btn-templates" title="Classroom Templates &amp; Auto-Arrange">
+          <span class="util-icon" data-icon="layout"></span>
+          <span class="util-label">Layout</span>
+        </button>
+        <button type="button" class="icon-btn" id="btn-fullscreen" title="Toggle Fullscreen (F)" aria-label="Toggle Fullscreen">
+          <span class="util-icon" data-icon="maximize"></span>
+        </button>
+        <button type="button" class="icon-btn" id="btn-help" title="Display Settings &amp; Backup" aria-label="Display Settings and Backup">
+          <span class="util-icon" data-icon="settings"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Interactive Stage where Floating Widgets Live -->
+  <main id="stage" class="stage" aria-label="Interactive Classroom Canvas">
+    <!-- Widgets rendered dynamically -->
+  </main>
+
+  <!-- Global Screen-Wide Annotation Overlay -->
+  <canvas id="annotation-canvas" class="annotation-canvas" aria-label="Screen annotation layer"></canvas>
+  <div id="annotation-toolbar" class="annotation-toolbar" hidden role="toolbar" aria-label="Screen Annotation Tools">
+    <span class="anno-badge">Annotate</span>
+    <div class="anno-group">
+      <button type="button" class="anno-tool active" data-anno-tool="pen" title="Pen">Pen</button>
+      <button type="button" class="anno-tool" data-anno-tool="highlighter" title="Highlighter">Highlight</button>
+      <button type="button" class="anno-tool" data-anno-tool="eraser" title="Eraser">Eraser</button>
+    </div>
+    <div class="anno-colors" role="group" aria-label="Annotation Colors">
+      <button type="button" class="swatch active" data-anno-color="#1E85A4" style="--c:#1E85A4" aria-label="Hosford Teal"></button>
+      <button type="button" class="swatch" data-anno-color="#0B4F62" style="--c:#0B4F62" aria-label="Deep Pine Teal"></button>
+      <button type="button" class="swatch" data-anno-color="#F59E0B" style="--c:#F59E0B" aria-label="Amber Gold"></button>
+      <button type="button" class="swatch" data-anno-color="#10B981" style="--c:#10B981" aria-label="Emerald"></button>
+      <button type="button" class="swatch" data-anno-color="#EF4444" style="--c:#EF4444" aria-label="Crimson"></button>
+      <button type="button" class="swatch" data-anno-color="#FFFFFF" style="--c:#FFFFFF" aria-label="White"></button>
+    </div>
+    <input type="range" id="anno-size" min="2" max="24" value="5" aria-label="Brush size" title="Brush size">
+    <button type="button" class="anno-btn" id="anno-undo" title="Undo stroke">Undo</button>
+    <button type="button" class="anno-btn danger" id="anno-clear" title="Clear all screen annotations">Clear</button>
+    <button type="button" class="anno-btn primary" id="anno-done" title="Exit annotation mode">Done</button>
+  </div>
+
+  <!-- Confetti Overlay Canvas -->
+  <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- All Widgets Command Drawer -->
+  <div id="all-widgets-drawer" class="all-widgets-drawer" hidden role="dialog" aria-label="All Classroom Widgets">
+    <div class="drawer-header">
+      <div>
+        <h2>Classroom Widget Library</h2>
+        <p class="drawer-subtitle">Add interactive tools to your Hosford classroom canvas</p>
+      </div>
+      <div class="drawer-header-right">
+        <input type="search" id="widget-search" class="widget-search" placeholder="Filter 25 widgets..." aria-label="Search widgets">
+        <button type="button" class="icon-btn dark-icon" id="btn-close-drawer" aria-label="Close widget drawer">
+          <span data-icon="close"></span>
+        </button>
+      </div>
+    </div>
+    <div id="drawer-grid" class="drawer-grid"></div>
+  </div>
+
+  <!-- Bottom Floating Glass Dock -->
+  <nav id="widget-dock" class="widget-dock" aria-label="Classroom Widgets Dock">
+    <button type="button" class="dock-collapse-tab" id="btn-toggle-dock" title="Hide or show dock" aria-label="Toggle Widget Dock">
+      <span class="dock-pill-handle" aria-hidden="true"></span>
+    </button>
+    <div class="dock-inner" id="dock-items"></div>
+  </nav>
+
+  <!-- Native Dialog: Manage Student Rosters -->
+  <dialog id="modal-rosters" class="app-dialog" aria-labelledby="rosters-title">
+    <div class="dialog-header">
+      <div>
+        <h2 id="rosters-title">Class Rosters &amp; Name Lists</h2>
+        <p class="dialog-sub">Synced automatically with Randomizer and Group Maker widgets</p>
+      </div>
+      <button type="button" class="icon-btn dark-icon" data-close-dialog aria-label="Close"><span data-icon="close"></span></button>
+    </div>
+    <div class="dialog-body rosters-layout">
+      <div class="roster-sidebar">
+        <div class="roster-sidebar-head">
+          <span>Saved Lists</span>
+          <button type="button" class="btn-sm primary" id="btn-new-roster">+ New</button>
+        </div>
+        <div id="roster-list-nav" class="roster-list-nav"></div>
+      </div>
+      <div class="roster-editor">
+        <label class="field-label" for="roster-name-input">Class Period / Roster Name</label>
+        <input type="text" id="roster-name-input" class="text-input" placeholder="e.g., Period 1 — Huskies">
+        <label class="field-label" for="roster-names-textarea">Student Names (one per line)</label>
+        <textarea id="roster-names-textarea" class="text-area" rows="11" placeholder="Enter or paste student names, one per line..."></textarea>
+        <div class="roster-editor-footer">
+          <span id="roster-count-badge" class="muted-text">0 students</span>
+          <div class="btn-row">
+            <button type="button" class="btn-sm danger-outline" id="btn-delete-roster">Delete</button>
+            <button type="button" class="btn-sm primary" id="btn-save-roster">Save Roster</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Native Dialog: Backgrounds & Visual Themes -->
+  <dialog id="modal-backgrounds" class="app-dialog" aria-labelledby="bg-title">
+    <div class="dialog-header">
+      <div>
+        <h2 id="bg-title">Appearance &amp; Theme</h2>
+        <p class="dialog-sub">Tailor the Hosford backdrop and widget surface style for your display</p>
+      </div>
+      <button type="button" class="icon-btn dark-icon" data-close-dialog aria-label="Close"><span data-icon="close"></span></button>
+    </div>
+    <div class="dialog-body">
+      <div class="settings-section">
+        <h3>Widget Surface Style</h3>
+        <div class="segmented-control" id="surface-selector">
+          <button type="button" class="seg-btn" data-surface="light">Crisp Light</button>
+          <button type="button" class="seg-btn" data-surface="glass">Frosted Glass</button>
+          <button type="button" class="seg-btn" data-surface="dark">Dark Projector</button>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <h3>Hosford &amp; Classroom Backdrops</h3>
+        <div id="bg-presets-grid" class="bg-presets-grid"></div>
+      </div>
+
+      <div class="settings-section">
+        <h3>Custom Color or Backdrop Image</h3>
+        <div class="custom-bg-row">
+          <label class="color-picker-chip">
+            <span>Solid Color</span>
+            <input type="color" id="bg-solid-picker" value="#268FAE">
+          </label>
+          <label class="file-upload-btn">
+            <span>Upload Image</span>
+            <input type="file" id="bg-file-input" accept="image/*" hidden>
+          </label>
+          <button type="button" class="btn-sm" id="btn-bg-clear-image">Reset Backdrop</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Native Dialog: Templates & Auto-Layout -->
+  <dialog id="modal-templates" class="app-dialog" aria-labelledby="tpl-title">
+    <div class="dialog-header">
+      <div>
+        <h2 id="tpl-title">Layouts &amp; Classroom Templates</h2>
+        <p class="dialog-sub">Load a curated teaching setup or neatly organize open widgets</p>
+      </div>
+      <button type="button" class="icon-btn dark-icon" data-close-dialog aria-label="Close"><span data-icon="close"></span></button>
+    </div>
+    <div class="dialog-body">
+      <div class="settings-section">
+        <h3>Arrange Current Screen</h3>
+        <div class="btn-row wrap">
+          <button type="button" class="btn-sm primary" id="btn-auto-tile">Auto-Tile All Widgets</button>
+          <button type="button" class="btn-sm" id="btn-cascade-widgets">Cascade Windows</button>
+          <button type="button" class="btn-sm danger-outline" id="btn-clear-stage">Clear Current Screen</button>
+        </div>
+      </div>
+      <div class="settings-section">
+        <h3>Hosford Classroom Presets</h3>
+        <div id="templates-grid" class="templates-grid"></div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Native Dialog: Screen Decks Manager -->
+  <dialog id="modal-screens" class="app-dialog" aria-labelledby="screens-title">
+    <div class="dialog-header">
+      <div>
+        <h2 id="screens-title">Screen Decks</h2>
+        <p class="dialog-sub">Switch seamlessly between class periods, routines, and lessons</p>
+      </div>
+      <button type="button" class="icon-btn dark-icon" data-close-dialog aria-label="Close"><span data-icon="close"></span></button>
+    </div>
+    <div class="dialog-body">
+      <div id="screens-list" class="screens-list"></div>
+      <div class="dialog-footer-bar">
+        <button type="button" class="btn-sm primary" id="btn-modal-new-screen">+ Create Blank Screen</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Native Dialog: Settings, Branding & Backup -->
+  <dialog id="modal-help" class="app-dialog" aria-labelledby="help-title">
+    <div class="dialog-header">
+      <div>
+        <h2 id="help-title">Display Settings &amp; Backup</h2>
+        <p class="dialog-sub">Hosford Middle School · Go Huskies · Friendship &amp; Learning</p>
+      </div>
+      <button type="button" class="icon-btn dark-icon" data-close-dialog aria-label="Close"><span data-icon="close"></span></button>
+    </div>
+    <div class="dialog-body">
+      <div class="settings-section">
+        <h3>School Header &amp; Branding</h3>
+        <div class="form-grid-2">
+          <div>
+            <label class="field-label" for="opt-school-title">School Title</label>
+            <input type="text" id="opt-school-title" class="text-input" value="Hosford Middle School">
+          </div>
+          <div>
+            <label class="field-label" for="opt-spirit-badge">Spirit Motto</label>
+            <input type="text" id="opt-spirit-badge" class="text-input" value="Go Huskies">
+          </div>
+          <div class="span-2">
+            <label class="field-label" for="opt-core-values">Core Values Line</label>
+            <input type="text" id="opt-core-values" class="text-input" value="Friendship · Learning">
+          </div>
+        </div>
+        <div class="toggle-row">
+          <label class="checkbox-label">
+            <input type="checkbox" id="opt-sound-enabled" checked>
+            <span>Enable Timer &amp; Engagement Chimes</span>
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="opt-compact-header">
+            <span>Compact Top Bar</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <h3>Backup, Share &amp; Reset</h3>
+        <p class="muted-text" style="margin-bottom: 0.75rem;">Screens, schedules, and rosters save automatically in this browser. Export a backup file to share layouts across Hosford classrooms.</p>
+        <div class="btn-row wrap">
+          <button type="button" class="btn-sm primary" id="btn-export-json">Export Screens (.json)</button>
+          <label class="btn-sm file-inline-btn">
+            <span>Import Backup (.json)</span>
+            <input type="file" id="input-import-json" accept="application/json" hidden>
+          </label>
+          <button type="button" class="btn-sm danger-outline" id="btn-reset-defaults">Reset to Defaults</button>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <h3>Keyboard Shortcuts</h3>
+        <div class="shortcuts-grid">
+          <div><kbd>A</kbd> Toggle Screen Annotation</div>
+          <div><kbd>F</kbd> Toggle Fullscreen</div>
+          <div><kbd>W</kbd> Open Widget Library</div>
+          <div><kbd>Esc</kbd> Close Drawer / Exit Draw</div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Toast notification region -->
+  <div id="toast-region" class="toast-region" role="status" aria-live="polite"></div>
+
+  <script src="js/utils.js" defer></script>
+  <script src="js/store.js" defer></script>
+  <script src="js/widgets-time.js" defer></script>
+  <script src="js/widgets-engage.js" defer></script>
+  <script src="js/widgets-manage.js" defer></script>
+  <script src="js/widgets-media.js" defer></script>
+  <script src="js/app.js" defer></script>
+</body>
+</html>
