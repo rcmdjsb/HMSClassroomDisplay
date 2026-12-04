@@ -3863,6 +3863,134 @@ body[data-surface="dark"] .lt-eyebrow {
   width: 100%;
 }
 
+/* 37. Why This Matters — Motivation Tool */
+.motivation-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.motivation-grid.single-spot {
+  grid-template-columns: 1fr;
+}
+
+.mot-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 10px 11px;
+  border-radius: 12px;
+  border: 1.5px solid var(--widget-border);
+  background: var(--widget-sub-bg);
+  color: var(--widget-text);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.14s, border-color 0.14s, background 0.14s, box-shadow 0.14s;
+}
+
+.mot-card:hover {
+  transform: translateY(-1px);
+  border-color: var(--mot-accent);
+}
+
+.mot-card.active {
+  background: var(--mot-bg);
+  border-color: var(--mot-accent);
+  box-shadow: 0 4px 14px rgba(7, 42, 53, 0.1);
+}
+
+.mot-card-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.mot-icon {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  background: var(--mot-accent);
+  color: #FFFFFF;
+  flex-shrink: 0;
+}
+
+.mot-icon svg {
+  width: 14px;
+  height: 14px;
+}
+
+.mot-title {
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+  font-weight: 800;
+  flex: 1;
+  line-height: 1.15;
+}
+
+.mot-check {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--mot-accent);
+  color: #FFFFFF;
+  font-size: 0.68rem;
+  font-weight: 800;
+}
+
+.mot-desc {
+  margin: 0;
+  font-size: 0.76rem;
+  line-height: 1.4;
+  color: var(--widget-muted);
+}
+
+.mot-card.active .mot-desc {
+  color: var(--widget-text);
+}
+
+.motivation-grid.single-spot .mot-title {
+  font-size: 1.02rem;
+}
+
+.motivation-grid.single-spot .mot-desc {
+  font-size: 0.9rem;
+}
+
+.student-voices-box {
+  margin-top: auto;
+  padding-top: 9px;
+  border-top: 1px solid var(--widget-border);
+  display: flex;
+  flex-direction: column;
+}
+
+.voice-quotes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: 105px;
+  overflow-y: auto;
+}
+
+.voice-quote-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 9px;
+  border-radius: 9px;
+  background: var(--widget-sub-bg);
+  border-left: 3px solid var(--brand);
+  font-size: 0.81rem;
+  font-style: italic;
+  font-weight: 500;
+}
+
 /* Responsive Breakpoints */
 @media (max-width: 1480px) {
   .util-label { display: none; }

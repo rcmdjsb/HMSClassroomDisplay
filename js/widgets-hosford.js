@@ -1303,4 +1303,175 @@ window.HosfordWidgets = window.HosfordWidgets || {};
 
     render();
   };
+
+  // ------------------------------------------------------------------------
+  // 37. WHY THIS MATTERS — MOTIVATION TOOL (4 Motivators + Student Voices)
+  // ------------------------------------------------------------------------
+  const MOTIVATORS = [
+    {
+      id: 'directLife',
+      title: 'The Direct Life Tool',
+      desc: 'You will encounter or use this skill in everyday adult life and need to learn it and practice it to be successful.',
+      iconKey: 'motLife',
+      accent: '#1B7D9B',
+      bg: 'rgba(27, 125, 155, 0.10)'
+    },
+    {
+      id: 'mentalCond',
+      title: 'Mental Conditioning',
+      desc: 'This forces your brain to build stamina, spot patterns, or problem solve.',
+      iconKey: 'motMental',
+      accent: '#059669',
+      bg: 'rgba(5, 150, 105, 0.10)'
+    },
+    {
+      id: 'foundation',
+      title: 'Foundation Block',
+      desc: 'This might seem boring, but it is a drill or skill that will unlock something more interesting later.',
+      iconKey: 'motBlock',
+      accent: '#D97706',
+      bg: 'rgba(217, 119, 6, 0.11)'
+    },
+    {
+      id: 'humanPersp',
+      title: 'Human Perspective',
+      desc: 'It teaches you how other humans think, how society works, or how to avoid getting manipulated.',
+      iconKey: 'motHuman',
+      accent: '#7C3AED',
+      bg: 'rgba(124, 58, 237, 0.10)'
+    }
+  ];
+
+  W.motivation = function (body, widget, ctx) {
+    const d = widget.data = Object.assign({
+      selected: ['directLife'],
+      spotlightOnly: false,
+      studentVoices: [],
+      studentNotes: ''
+    }, widget.data);
+
+    function render() {
+      const selSet = new Set(d.selected);
+      const visibleCards = (d.spotlightOnly && d.selected.length > 0)
+        ? MOTIVATORS.filter((m) => selSet.has(m.id))
+        : MOTIVATORS;
+
+      body.innerHTML = `
+        <div class="w-toolbar" style="justify-content:space-between">
+          <span class="lt-eyebrow">Why This Activity Matters</span>
+          <div class="btn-row" style="gap:5px">
+            <button type="button" class="w-chip ${d.spotlightOnly ? 'active' : ''}" data-act="toggleSpot" title="Show only selected motivators">
+              ${d.spotlightOnly ? 'Show All 4' : 'Spotlight Selected'}
+            </button>
+            <button type="button" class="w-chip" data-act="clearSel">Clear</button>
+          </div>
+        </div>
+
+        <div class="motivation-grid ${visibleCards.length === 1 ? 'single-spot' : ''}">
+          ${visibleCards.map((m) => {
+            const active = selSet.has(m.id);
+            return `
+              <button type="button" class="mot-card ${active ? 'active' : ''}" data-mot="${m.id}"
+                style="--mot-accent:${m.accent};--mot-bg:${m.bg}" aria-pressed="${active}">
+                <div class="mot-card-head">
+                  <span class="mot-icon">${U.ICONS[m.iconKey] || ''}</span>
+                  <span class="mot-title">${U.escapeHtml(m.title)}</span>
+                  ${active ? '<span class="mot-check" aria-hidden="true">✓</span>' : ''}
+                </div>
+                <p class="mot-desc">${U.escapeHtml(m.desc)}</p>
+              </button>
+            `;
+          }).join('')}
+        </div>
+
+        <div class="student-voices-box">
+          <div class="lt-section-head" style="margin-bottom:5px">
+            <span class="lt-eyebrow">Student Voices · Why This Matters to Us</span>
+            ${d.studentVoices.length ? '<button type="button" class="w-chip" data-act="clearVoices">Clear Quotes</button>' : ''}
+          </div>
+          <form data-el="voiceForm" style="display:flex;gap:5px;margin-bottom:6px">
+            <input type="text" class="text-input" data-el="voiceIn"
+              placeholder="Type what students say about how this learning helps their future..."
+              style="flex:1;padding:6px 9px;font-size:0.8rem">
+            <button type="submit" class="btn-sm primary">Add</button>
+          </form>
+          ${d.studentVoices.length ? `
+            <div class="voice-quotes-list">
+              ${d.studentVoices.map((v) => `
+                <div class="voice-quote-chip" data-vid="${v.id}">
+                  <span>“${U.escapeHtml(v.text)}”</span>
+                  <button type="button" class="w-btn" data-act="delVoice" title="Remove quote">${U.ICONS.close}</button>
+                </div>
+              `).join('')}
+            </div>
+          ` : `
+            <textarea class="text-area" rows="2" data-el="notesIn"
+              placeholder="Even if you don't love this topic, what is one way learning this will help you in your future?"
+              style="font-size:0.8rem;padding:6px 9px">${U.escapeHtml(d.studentNotes)}</textarea>
+          `}
+        </div>
+      `;
+
+      body.querySelector('[data-el="voiceForm"]').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const txt = body.querySelector('[data-el="voiceIn"]').value.trim();
+        if (!txt) return;
+        d.studentVoices.push({ id: U.uid('sv'), text: txt });
+        U.SoundFX.play('pop');
+        ctx.save();
+        render();
+      });
+
+      const notesIn = body.querySelector('[data-el="notesIn"]');
+      if (notesIn) {
+        notesIn.addEventListener('input', (e) => {
+          d.studentNotes = e.target.value;
+          ctx.save();
+        });
+      }
+    }
+
+    body.addEventListener('click', (e) => {
+      const mBtn = e.target.closest('[data-mot]');
+      if (mBtn) {
+        const id = mBtn.dataset.mot;
+        if (d.selected.includes(id)) {
+          d.selected = d.selected.filter((x) => x !== id);
+        } else {
+          d.selected.push(id);
+        }
+        U.SoundFX.play('pop');
+        ctx.save();
+        render();
+        return;
+      }
+      const act = e.target.closest('[data-act]')?.dataset.act;
+      if (act === 'toggleSpot') {
+        if (!d.spotlightOnly && d.selected.length === 0) {
+          U.toast('Select at least one motivator card first.');
+          return;
+        }
+        d.spotlightOnly = !d.spotlightOnly;
+        ctx.save();
+        render();
+      } else if (act === 'clearSel') {
+        d.selected = [];
+        d.spotlightOnly = false;
+        ctx.save();
+        render();
+      } else if (act === 'delVoice') {
+        const vid = e.target.closest('[data-vid]').dataset.vid;
+        d.studentVoices = d.studentVoices.filter((v) => v.id !== vid);
+        ctx.save();
+        render();
+      } else if (act === 'clearVoices') {
+        d.studentVoices = [];
+        d.studentNotes = '';
+        ctx.save();
+        render();
+      }
+    });
+
+    render();
+  };
 })(window.HosfordWidgets, window.HosfordUtils);

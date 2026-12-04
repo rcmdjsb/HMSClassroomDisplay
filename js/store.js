@@ -5,12 +5,13 @@
 window.HosfordStore = (function () {
   'use strict';
 
-  const STORAGE_KEY = 'hosford_classroom_display_v5';
+  const STORAGE_KEY = 'hosford_classroom_display_v6';
 
   const WIDGET_CATALOG = [
-    // 0. Hosford Middle School Custom Tools (11)
+    // 0. Hosford Middle School Custom Tools (12)
     { type: 'learningTarget', name: 'Learning Target', category: 'Hosford Tools', desc: 'Learning target & exit criteria', icon: 'target', w: 430, h: 315, dock: true },
     { type: 'agenda', name: 'Class Agenda', category: 'Hosford Tools', desc: 'Step-by-step daily lesson flow', icon: 'agenda', w: 365, h: 320, dock: true },
+    { type: 'motivation', name: 'Why It Matters', category: 'Hosford Tools', desc: '4 motivators + student voices', icon: 'motivation', w: 500, h: 430, dock: true },
     { type: 'reactions', name: 'Reactions', category: 'Hosford Tools', desc: 'Confetti, mic drop, applause & more', icon: 'reactions', w: 365, h: 280, dock: true },
     { type: 'cleanUp', name: 'Clean Up Rap', category: 'Hosford Tools', desc: 'Random YouTube clean-up rap songs', icon: 'cleanUp', w: 420, h: 385, dock: false },
     { type: 'teacherMood', name: 'Teacher Mode', category: 'Hosford Tools', desc: 'Mood meter, why & next action', icon: 'mood', w: 390, h: 350, dock: false },
@@ -144,27 +145,27 @@ window.HosfordStore = (function () {
 
     if (templateId === 'hosford-culture') {
       const col1W = Math.max(360, Math.min(430, Math.floor(usableW * 0.34)));
-      const col2W = Math.max(360, Math.min(410, Math.floor(usableW * 0.33)));
+      const col2W = Math.max(360, Math.min(450, Math.floor(usableW * 0.35)));
       const col3W = Math.max(340, Math.min(410, usableW - col1W - col2W));
       const col2X = pad + col1W + pad;
       const col3X = col2X + col2W + pad;
 
       return [
         {
-          id: uid('w'), type: 'teacherMood', title: 'Teacher Mode Meter', bgTheme: 'default',
-          x: pad, y: 16, w: col1W, h: 365, z: 2, data: {}
+          id: uid('w'), type: 'motivation', title: 'Why This Matters', bgTheme: 'teal',
+          x: pad, y: 16, w: col1W + 40, h: 425, z: 2, data: {}
         },
         {
           id: uid('w'), type: 'rulesReminder', title: 'Quick Rules Reminder', bgTheme: 'coral',
-          x: col2X, y: 16, w: col2W, h: 415, z: 3, data: {}
+          x: pad + col1W + 40 + pad, y: 16, w: col2W - 40, h: 425, z: 3, data: {}
         },
         {
           id: uid('w'), type: 'huskyBucks', title: 'Husky Bucks Today', bgTheme: 'mint',
           x: col3X, y: 16, w: col3W, h: 365, z: 4, data: {}
         },
         {
-          id: uid('w'), type: 'schoolDaysLeft', title: 'School Days Countdown', bgTheme: 'teal',
-          x: pad, y: 398, w: col1W, h: 245, z: 5, data: {}
+          id: uid('w'), type: 'schoolDaysLeft', title: 'School Days Countdown', bgTheme: 'sky',
+          x: pad, y: 456, w: col1W + 40, h: 240, z: 5, data: {}
         },
         {
           id: uid('w'), type: 'factOfDay', title: 'Fact of the Day', bgTheme: 'lavender',
