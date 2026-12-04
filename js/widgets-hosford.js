@@ -929,4 +929,378 @@ window.HosfordWidgets = window.HosfordWidgets || {};
 
     render();
   };
+
+  // ------------------------------------------------------------------------
+  // 33. CLASSROOM REACTIONS (Canva Presenter Mode Live Effects)
+  // ------------------------------------------------------------------------
+  W.reactions = function (body, widget, ctx) {
+    const REACTIONS = [
+      { id: 'greatJob', label: 'Great Job!', sub: 'Confetti + Fanfare', badge: '🎉', accent: '#059669' },
+      { id: 'micDrop', label: 'Mic Drop', sub: 'Drop + Bass Thud', badge: '🎤', accent: '#0B4B5E' },
+      { id: 'applause', label: 'Applause', sub: 'Standing Ovation', badge: '👏', accent: '#1B7D9B' },
+      { id: 'drumroll', label: 'Drumroll', sub: 'Build-up Reveal', badge: '🥁', accent: '#D97706' },
+      { id: 'quiet', label: 'Quiet / Shhh', sub: 'Calm Ripple', badge: '🤫', accent: '#0D566B' },
+      { id: 'huskyPride', label: 'Husky Pride', sub: 'Go Huskies Burst', badge: '🐾', accent: '#2088A8' },
+      { id: 'mindBlown', label: 'Brilliant!', sub: 'Idea Sparkles', badge: '💡', accent: '#7C3AED' },
+      { id: 'bubbles', label: 'Calm Bubbles', sub: 'Breathe & Float', badge: '🫧', accent: '#0891B2' }
+    ];
+
+    body.innerHTML = `
+      <div class="reactions-grid">
+        ${REACTIONS.map((r) => `
+          <button type="button" class="reaction-pad" data-react="${r.id}" style="--r-accent:${r.accent}">
+            <span class="reaction-pad-icon">${r.badge}</span>
+            <span class="reaction-pad-label">${r.label}</span>
+            <span class="reaction-pad-sub">${r.sub}</span>
+          </button>
+        `).join('')}
+      </div>
+    `;
+
+    body.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-react]');
+      if (!btn) return;
+      btn.classList.add('fired');
+      setTimeout(() => btn.classList.remove('fired'), 260);
+      U.triggerReaction(btn.dataset.react);
+    });
+  };
+
+  // ------------------------------------------------------------------------
+  // 34. CLEAN UP RAP TOOL (Random YouTube Clean-Up Rap + Checklist)
+  // ------------------------------------------------------------------------
+  const CLEANUP_SONGS = [
+    { id: 'mrb', title: "Mr. B's Clean Up Rap (Work as a Team)", ytId: 'bNIEmafhxMY' },
+    { id: 'mrmike', title: "Mr. Mike's Clean Up Rap", ytId: 'G7P_MERpX7Y' },
+    { id: 'gonoodle', title: 'GoNoodle — Clean Up Song', ytId: 'ZJFk87ZsHn0' },
+    { id: 'jackh', title: 'Jack Hartmann — Clean Up Song', ytId: 'c2QLgBVgBt4' }
+  ];
+
+  W.cleanUp = function (body, widget, ctx) {
+    const d = widget.data = Object.assign({
+      activeYtId: '',
+      activeTitle: '',
+      autoplay: false,
+      customSongs: [],
+      checklist: [
+        { id: 'c1', text: 'Supplies & Chromebooks put away', done: false },
+        { id: 'c2', text: 'Floor & desks clear of trash', done: false },
+        { id: 'c3', text: 'Chairs pushed in & ready at desk', done: false }
+      ]
+    }, widget.data);
+
+    function allSongs() {
+      return [...CLEANUP_SONGS, ...d.customSongs];
+    }
+
+    function extractYtId(raw) {
+      const clean = U.safeUrl(raw);
+      if (!clean) return '';
+      try {
+        const u = new URL(clean);
+        if (u.hostname.includes('youtu.be')) return u.pathname.slice(1).split('/')[0] || '';
+        if (u.hostname.includes('youtube.com')) {
+          return u.searchParams.get('v') || (u.pathname.startsWith('/embed/') ? u.pathname.split('/')[2] : '') || (u.pathname.startsWith('/shorts/') ? u.pathname.split('/')[2] : '');
+        }
+      } catch (_) {}
+      return '';
+    }
+
+    function render() {
+      const songs = allSongs();
+      const embedSrc = d.activeYtId
+        ? `https://www.youtube-nocookie.com/embed/${encodeURIComponent(d.activeYtId)}?rel=0${d.autoplay ? '&autoplay=1' : ''}`
+        : '';
+
+      body.innerHTML = `
+        <div class="cleanup-hero-bar">
+          <button type="button" class="btn-sm primary cleanup-play-btn" data-act="randomSong">
+            ${U.ICONS.cleanUp} Play Random Clean-Up Rap
+          </button>
+          <button type="button" class="w-chip" data-act="stopSong" ${!d.activeYtId ? 'disabled' : ''}>Stop</button>
+        </div>
+
+        <div class="w-pill-row" style="justify-content:flex-start;margin-bottom:8px">
+          ${songs.map((s) => `
+            <button type="button" class="w-chip ${d.activeYtId === s.ytId ? 'active' : ''}" data-play-id="${U.escapeHtml(s.ytId)}" data-play-title="${U.escapeHtml(s.title)}">
+              ${U.escapeHtml(s.title.split('(')[0].trim())}
+            </button>
+          `).join('')}
+        </div>
+
+        ${embedSrc ? `
+          <div class="muted-text" style="font-size:0.74rem;font-weight:700;margin-bottom:4px">Now Playing: ${U.escapeHtml(d.activeTitle || 'Clean-Up Track')}</div>
+          <iframe class="media-frame" style="min-height:150px;flex:1" src="${U.escapeHtml(embedSrc)}" title="Clean Up Rap Song"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        ` : `
+          <div class="media-dropzone" style="padding:14px">
+            <div style="font-weight:800;color:var(--widget-text)">Time to Clean Up, Huskies!</div>
+            <div class="muted-text">Click <strong>Play Random Clean-Up Rap</strong> above to launch Mr. B, Mr. Mike, or another clean-up track from YouTube.</div>
+          </div>
+        `}
+
+        <div class="cleanup-checks">
+          ${d.checklist.map((c) => `
+            <label class="cleanup-chk-item ${c.done ? 'done' : ''}" data-cid="${c.id}">
+              <input type="checkbox" ${c.done ? 'checked' : ''} data-act="chk">
+              <span>${U.escapeHtml(c.text)}</span>
+            </label>
+          `).join('')}
+        </div>
+
+        <form data-el="addSongForm" style="display:flex;gap:5px;margin-top:6px">
+          <input type="url" class="text-input" data-el="ytIn" placeholder="Add YouTube clean-up song URL..." style="flex:1;padding:4px 8px;font-size:0.76rem">
+          <button type="submit" class="btn-sm">+ Add</button>
+        </form>
+      `;
+
+      body.querySelector('[data-el="addSongForm"]').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const url = body.querySelector('[data-el="ytIn"]').value.trim();
+        const ytId = extractYtId(url);
+        if (!ytId) { U.toast('Paste a valid YouTube link.'); return; }
+        const title = window.prompt('Song title:', `Clean Up Track #${d.customSongs.length + 1}`) || 'Custom Clean-Up Rap';
+        d.customSongs.push({ id: U.uid('cs'), title: title.trim(), ytId });
+        d.activeYtId = ytId;
+        d.activeTitle = title.trim();
+        d.autoplay = true;
+        ctx.save();
+        render();
+      });
+    }
+
+    body.addEventListener('click', (e) => {
+      const pBtn = e.target.closest('[data-play-id]');
+      if (pBtn) {
+        d.activeYtId = pBtn.dataset.playId;
+        d.activeTitle = pBtn.dataset.playTitle;
+        d.autoplay = true;
+        U.SoundFX.play('pop');
+        ctx.save();
+        render();
+        return;
+      }
+      const act = e.target.closest('[data-act]')?.dataset.act;
+      if (act === 'randomSong') {
+        const songs = allSongs();
+        const choices = songs.length > 1 ? songs.filter((s) => s.ytId !== d.activeYtId) : songs;
+        const pick = choices[Math.floor(Math.random() * choices.length)];
+        d.activeYtId = pick.ytId;
+        d.activeTitle = pick.title;
+        d.autoplay = true;
+        U.SoundFX.play('pop');
+        ctx.save();
+        render();
+      } else if (act === 'stopSong') {
+        d.activeYtId = '';
+        d.activeTitle = '';
+        d.autoplay = false;
+        ctx.save();
+        render();
+      } else if (act === 'chk') {
+        const cid = e.target.closest('[data-cid]').dataset.cid;
+        const item = d.checklist.find((c) => c.id === cid);
+        if (item) {
+          item.done = e.target.checked;
+          if (item.done) U.SoundFX.play('pop');
+          ctx.save();
+          render();
+        }
+      }
+    });
+
+    render();
+  };
+
+  // ------------------------------------------------------------------------
+  // 35. LEARNING TARGET & EXIT CRITERIA (Focused 2-Section Academic Board)
+  // ------------------------------------------------------------------------
+  W.learningTarget = function (body, widget, ctx) {
+    const d = widget.data = Object.assign({
+      fontSize: 16,
+      targetText: 'I can explain how our key concept works and support my thinking with evidence from today’s investigation.',
+      criteria: [
+        { id: U.uid('ec'), text: 'Use at least two key vocabulary terms accurately', met: false },
+        { id: U.uid('ec'), text: 'Show clear work or evidence for every step', met: false },
+        { id: U.uid('ec'), text: 'Complete and submit the exit check before dismissal', met: false }
+      ]
+    }, widget.data);
+
+    function render() {
+      body.innerHTML = `
+        <div class="lt-section">
+          <div class="lt-section-head">
+            <span class="lt-eyebrow">Learning Target</span>
+            <div class="btn-row" style="gap:4px">
+              <button type="button" class="rich-btn" data-act="smaller" title="Smaller text">A−</button>
+              <button type="button" class="rich-btn" data-act="larger" title="Larger text">A+</button>
+            </div>
+          </div>
+          <textarea class="lt-target-input" data-el="targetIn" rows="3" style="font-size:${d.fontSize}px" aria-label="Learning Target">${U.escapeHtml(d.targetText)}</textarea>
+        </div>
+
+        <div class="lt-section" style="flex:1;min-height:0;display:flex;flex-direction:column;">
+          <div class="lt-section-head">
+            <span class="lt-eyebrow">Exit Criteria</span>
+            <button type="button" class="w-chip" data-act="addCrit">+ Criterion</button>
+          </div>
+          <div class="lt-criteria-list">
+            ${d.criteria.map((c) => `
+              <div class="lt-crit-row ${c.met ? 'is-met' : ''}" data-cid="${c.id}">
+                <input type="checkbox" ${c.met ? 'checked' : ''} data-act="chk" aria-label="Mark exit criterion met">
+                <input type="text" class="lt-crit-input" value="${U.escapeHtml(c.text)}" aria-label="Exit criterion text">
+                <button type="button" class="w-btn" data-act="del" title="Remove criterion">${U.ICONS.close}</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      body.querySelector('[data-el="targetIn"]').addEventListener('input', (e) => {
+        d.targetText = e.target.value;
+        ctx.save();
+      });
+      body.querySelectorAll('.lt-crit-input').forEach((inp) => {
+        inp.addEventListener('change', () => {
+          const cid = inp.closest('[data-cid]').dataset.cid;
+          const item = d.criteria.find((c) => c.id === cid);
+          if (item) { item.text = inp.value; ctx.save(); }
+        });
+      });
+    }
+
+    body.addEventListener('click', (e) => {
+      const act = e.target.closest('[data-act]')?.dataset.act;
+      if (!act) return;
+      if (act === 'smaller') {
+        d.fontSize = Math.max(12, d.fontSize - 1);
+        ctx.save();
+        render();
+      } else if (act === 'larger') {
+        d.fontSize = Math.min(28, d.fontSize + 1);
+        ctx.save();
+        render();
+      } else if (act === 'addCrit') {
+        d.criteria.push({ id: U.uid('ec'), text: 'New exit criterion...', met: false });
+        ctx.save();
+        render();
+      } else if (act === 'chk') {
+        const cid = e.target.closest('[data-cid]').dataset.cid;
+        const item = d.criteria.find((c) => c.id === cid);
+        if (item) { item.met = e.target.checked; ctx.save(); render(); }
+      } else if (act === 'del') {
+        const cid = e.target.closest('[data-cid]').dataset.cid;
+        d.criteria = d.criteria.filter((c) => c.id !== cid);
+        ctx.save();
+        render();
+      }
+    });
+
+    render();
+  };
+
+  // ------------------------------------------------------------------------
+  // 36. CLASS AGENDA (Dedicated Lesson Flow Tracker)
+  // ------------------------------------------------------------------------
+  W.agenda = function (body, widget, ctx) {
+    const d = widget.data = Object.assign({
+      activeId: 'ag1',
+      items: [
+        { id: 'ag1', title: 'Warm-Up & Setup', mins: '5 min', done: false },
+        { id: 'ag2', title: 'Mini-Lesson & Notes', mins: '12 min', done: false },
+        { id: 'ag3', title: 'Partner Practice', mins: '20 min', done: false },
+        { id: 'ag4', title: 'Exit Check & Clean Up', mins: '8 min', done: false }
+      ]
+    }, widget.data);
+
+    function render() {
+      const doneCount = d.items.filter((i) => i.done).length;
+      body.innerHTML = `
+        <div class="w-toolbar" style="justify-content:space-between">
+          <span class="rules-score-pill">${doneCount} / ${d.items.length} Done</span>
+          <button type="button" class="w-chip" data-act="reset">Reset Checks</button>
+        </div>
+
+        <div class="agenda-list">
+          ${d.items.map((item, idx) => `
+            <div class="agenda-row ${item.id === d.activeId ? 'is-current' : ''} ${item.done ? 'is-done' : ''}" data-aid="${item.id}">
+              <input type="checkbox" ${item.done ? 'checked' : ''} data-act="chk" aria-label="Mark step complete">
+              <button type="button" class="agenda-step-num" data-act="focus" title="Highlight as current step">${idx + 1}</button>
+              <input type="text" class="agenda-title-in" value="${U.escapeHtml(item.title)}" aria-label="Agenda step">
+              <input type="text" class="agenda-mins-in" value="${U.escapeHtml(item.mins)}" aria-label="Duration">
+              <button type="button" class="w-btn" data-act="del" title="Remove step">${U.ICONS.close}</button>
+            </div>
+          `).join('')}
+        </div>
+
+        <form data-el="addForm" style="display:flex;gap:5px;margin-top:8px;padding-top:8px;border-top:1px solid var(--widget-border)">
+          <input type="text" class="text-input" data-el="titleIn" placeholder="Add agenda step..." style="flex:1;padding:5px 8px;font-size:0.79rem">
+          <input type="text" class="text-input" data-el="minsIn" placeholder="10 min" style="width:68px;padding:5px 6px;font-size:0.77rem;text-align:center">
+          <button type="submit" class="btn-sm primary">+</button>
+        </form>
+      `;
+
+      body.querySelectorAll('.agenda-title-in').forEach((inp) => {
+        inp.addEventListener('change', () => {
+          const aid = inp.closest('[data-aid]').dataset.aid;
+          const it = d.items.find((x) => x.id === aid);
+          if (it) { it.title = inp.value; ctx.save(); }
+        });
+      });
+      body.querySelectorAll('.agenda-mins-in').forEach((inp) => {
+        inp.addEventListener('change', () => {
+          const aid = inp.closest('[data-aid]').dataset.aid;
+          const it = d.items.find((x) => x.id === aid);
+          if (it) { it.mins = inp.value; ctx.save(); }
+        });
+      });
+      body.querySelector('[data-el="addForm"]').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = body.querySelector('[data-el="titleIn"]').value.trim();
+        if (!title) return;
+        const mins = body.querySelector('[data-el="minsIn"]').value.trim() || '10 min';
+        d.items.push({ id: U.uid('ag'), title, mins, done: false });
+        ctx.save();
+        render();
+      });
+    }
+
+    body.addEventListener('click', (e) => {
+      const act = e.target.closest('[data-act]')?.dataset.act;
+      if (!act) return;
+      if (act === 'reset') {
+        d.items.forEach((i) => { i.done = false; });
+        d.activeId = d.items[0]?.id || '';
+        ctx.save();
+        render();
+        return;
+      }
+      const row = e.target.closest('[data-aid]');
+      if (!row) return;
+      const aid = row.dataset.aid;
+      const it = d.items.find((x) => x.id === aid);
+      if (!it) return;
+
+      if (act === 'chk') {
+        it.done = e.target.checked;
+        if (it.done) {
+          U.SoundFX.play('pop');
+          const next = d.items.find((x) => !x.done);
+          if (next) d.activeId = next.id;
+        }
+        ctx.save();
+        render();
+      } else if (act === 'focus') {
+        d.activeId = aid;
+        ctx.save();
+        render();
+      } else if (act === 'del') {
+        d.items = d.items.filter((x) => x.id !== aid);
+        ctx.save();
+        render();
+      }
+    });
+
+    render();
+  };
 })(window.HosfordWidgets, window.HosfordUtils);

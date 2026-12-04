@@ -171,6 +171,64 @@ window.HosfordUtils = (function () {
       } else if (preset === 'pop') {
         tone(540, 0, 0.08, 'sine', 0.1);
         tone(760, 0.05, 0.1, 'sine', 0.1);
+      } else if (preset === 'fanfare') {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, i * 0.09, 0.45, 'triangle', 0.18));
+        tone(1046.5, 0.36, 0.7, 'sine', 0.16);
+      } else if (preset === 'micdrop') {
+        // Low dramatic bass thud + metallic ring
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(160, now);
+        osc.frequency.exponentialRampToValueAtTime(38, now + 0.32);
+        gain.gain.setValueAtTime(0.32, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.45);
+        tone(1200, 0.08, 0.25, 'triangle', 0.05);
+      } else if (preset === 'drumroll') {
+        for (let i = 0; i < 20; i++) {
+          const t = i * 0.065;
+          const bufLen = Math.floor(ctx.sampleRate * 0.045);
+          const buf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let j = 0; j < bufLen; j++) data[j] = (Math.random() * 2 - 1) * Math.exp(-j / (bufLen * 0.35));
+          const src = ctx.createBufferSource();
+          src.buffer = buf;
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.05 + (i / 20) * 0.16, now + t);
+          src.connect(g);
+          g.connect(ctx.destination);
+          src.start(now + t);
+        }
+        tone(523.25, 1.32, 0.5, 'triangle', 0.2);
+        tone(783.99, 1.32, 0.55, 'sine', 0.18);
+      } else if (preset === 'applause') {
+        for (let i = 0; i < 18; i++) {
+          const t = i * 0.075 + Math.random() * 0.03;
+          const bufLen = Math.floor(ctx.sampleRate * 0.08);
+          const buf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let j = 0; j < bufLen; j++) data[j] = (Math.random() * 2 - 1) * Math.exp(-j / (bufLen * 0.4));
+          const src = ctx.createBufferSource();
+          src.buffer = buf;
+          const flt = ctx.createBiquadFilter();
+          flt.type = 'bandpass';
+          flt.frequency.value = 1100 + Math.random() * 900;
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.11, now + t);
+          src.connect(flt);
+          flt.connect(g);
+          g.connect(ctx.destination);
+          src.start(now + t);
+        }
+      } else if (preset === 'quiet') {
+        tone(528, 0, 1.1, 'sine', 0.14);
+        tone(396, 0.22, 1.1, 'sine', 0.12);
+      } else if (preset === 'sparkle') {
+        [659.25, 880, 1174.66, 1567.98].forEach((f, i) => tone(f, i * 0.07, 0.35, 'sine', 0.14));
       } else {
         // Default pleasant classroom chime
         tone(587.33, 0, 0.45, 'sine', 0.16);
@@ -234,6 +292,91 @@ window.HosfordUtils = (function () {
       }
     }
     requestAnimationFrame(step);
+  }
+
+  // ---- Canva-Style Full-Screen Classroom Reactions Overlay ----
+  function triggerReaction(kind) {
+    const overlay = document.getElementById('reaction-overlay');
+    if (!overlay) return;
+
+    const showBanner = (title, sub, accent = '#1B7D9B', duration = 2200) => {
+      const card = document.createElement('div');
+      card.className = 'reaction-banner';
+      card.style.setProperty('--r-accent', accent);
+      card.innerHTML = `<div class="reaction-banner-title">${escapeHtml(title)}</div>${sub ? `<div class="reaction-banner-sub">${escapeHtml(sub)}</div>` : ''}`;
+      overlay.appendChild(card);
+      setTimeout(() => {
+        card.classList.add('out');
+        setTimeout(() => card.remove(), 350);
+      }, duration);
+    };
+
+    const spawnFloaters = (symbols, count = 18) => {
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('div');
+        el.className = 'reaction-floater';
+        el.textContent = symbols[i % symbols.length];
+        el.style.left = `${8 + Math.random() * 84}%`;
+        el.style.animationDelay = `${(Math.random() * 0.55).toFixed(2)}s`;
+        el.style.fontSize = `${1.6 + Math.random() * 1.6}rem`;
+        overlay.appendChild(el);
+        setTimeout(() => el.remove(), 2600);
+      }
+    };
+
+    if (kind === 'greatJob') {
+      SoundFX.play('fanfare');
+      launchConfetti(window.innerWidth * 0.3, window.innerHeight * 0.45);
+      setTimeout(() => launchConfetti(window.innerWidth * 0.7, window.innerHeight * 0.4), 160);
+      setTimeout(() => launchConfetti(window.innerWidth * 0.5, window.innerHeight * 0.3), 320);
+      showBanner('Great Job, Huskies!', 'Friendship · Learning · Commitment', '#059669', 2400);
+    } else if (kind === 'micDrop') {
+      SoundFX.play('micdrop');
+      const mic = document.createElement('div');
+      mic.className = 'reaction-micdrop';
+      mic.innerHTML = `<div class="micdrop-icon">🎤</div><div class="micdrop-ring"></div>`;
+      overlay.appendChild(mic);
+      setTimeout(() => mic.remove(), 1900);
+      showBanner('MIC DROP!', 'Nailed it!', '#0B4B5E', 2100);
+    } else if (kind === 'applause') {
+      SoundFX.play('applause');
+      spawnFloaters(['👏', '✨', '🌟', '🎉'], 20);
+      showBanner('Standing Ovation!', 'Way to go, Pack!', '#1B7D9B', 2200);
+    } else if (kind === 'drumroll') {
+      SoundFX.play('drumroll');
+      spawnFloaters(['🥁', '⚡', '✨'], 12);
+      showBanner('Drumroll Please...', 'Big reveal incoming!', '#D97706', 1800);
+    } else if (kind === 'quiet') {
+      SoundFX.play('quiet');
+      const wave = document.createElement('div');
+      wave.className = 'reaction-ripple';
+      overlay.appendChild(wave);
+      setTimeout(() => wave.remove(), 2200);
+      showBanner('Eyes Up · Quiet Please', 'Take a breath and listen', '#0D566B', 2400);
+    } else if (kind === 'huskyPride') {
+      SoundFX.play('fanfare');
+      launchConfetti(window.innerWidth * 0.5, window.innerHeight * 0.4);
+      spawnFloaters(['🐾', '⭐', '💙'], 18);
+      showBanner('Go Huskies!', 'Proud of our Hosford Pack!', '#1B7D9B', 2400);
+    } else if (kind === 'mindBlown') {
+      SoundFX.play('sparkle');
+      spawnFloaters(['💡', '🧠', '✨', '🚀'], 18);
+      showBanner('Brilliant Thinking!', 'Curiosity & Learning in action', '#7C3AED', 2200);
+    } else if (kind === 'bubbles') {
+      SoundFX.play('quiet');
+      for (let i = 0; i < 22; i++) {
+        const b = document.createElement('div');
+        b.className = 'reaction-bubble';
+        const sz = 22 + Math.random() * 44;
+        b.style.width = `${sz}px`;
+        b.style.height = `${sz}px`;
+        b.style.left = `${4 + Math.random() * 90}%`;
+        b.style.animationDelay = `${(Math.random() * 0.9).toFixed(2)}s`;
+        overlay.appendChild(b);
+        setTimeout(() => b.remove(), 3400);
+      }
+      showBanner('Calm Reset', 'Breathe in... breathe out...', '#0891B2', 2300);
+    }
   }
 
   // ---- Pure JS Standard QR Code Generator (Versions 1-6, Byte Mode, ECC-L) ----
@@ -555,7 +698,11 @@ window.HosfordUtils = (function () {
     rules: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>`,
     chart: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6" rx="1"/><rect x="12.5" y="8" width="3" height="10" rx="1"/><rect x="18" y="5" width="3" height="13" rx="1"/></svg>`,
     schoolDays: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M9 15l2 2 4-4"/></svg>`,
-    bucks: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg>`
+    bucks: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg>`,
+    reactions: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5.8 11.3L2 22l10.7-3.8"/><path d="M4 3h.01M22 8h.01M15 2h.01M22 20h.01"/><path d="M22 2l-2.24.75a2.9 2.9 0 0 0-1.96 3.12v0c.1.86-.57 1.63-1.45 1.63h-.38c-.86 0-1.6.6-1.76 1.44L14 10"/><path d="M11 13c1.93 1.93 2.83 4.17 2 5-.83.83-3.07-.07-5-2-1.93-1.93-2.83-4.17-2-5 .83-.83 3.07.07 5 2z"/></svg>`,
+    cleanUp: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`,
+    target: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>`,
+    agenda: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg>`
   };
 
   return {
@@ -569,6 +716,7 @@ window.HosfordUtils = (function () {
     toast,
     SoundFX,
     launchConfetti,
+    triggerReaction,
     QRCodeEngine,
     HUSKY_CREST_SVG,
     ICONS

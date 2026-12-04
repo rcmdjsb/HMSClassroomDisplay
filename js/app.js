@@ -129,6 +129,10 @@
     el.className = `widget ${widget.type === 'stickers' ? 'sticker-widget' : ''} ${widget.collapsed ? 'is-collapsed' : ''} ${widget.locked ? 'is-locked' : ''}`;
     el.dataset.widgetId = widget.id;
     el.dataset.widgetType = widget.type;
+    el.dataset.wtheme = widget.bgTheme || 'default';
+    if (widget.bgTheme === 'custom' && widget.bgCustom) {
+      el.style.setProperty('--custom-wbg', widget.bgCustom);
+    }
     el.setAttribute('aria-label', `${widget.title || cat.name} widget`);
 
     const zVal = Math.max(2, Number(widget.z) || 2);
@@ -144,6 +148,18 @@
     el.style.height = `${widget.h}px`;
     el.style.zIndex = String(zVal);
 
+    const WIDGET_THEMES = [
+      { id: 'default', label: 'Default', swatch: '#FFFFFF' },
+      { id: 'teal', label: 'Glacier Teal', swatch: '#D8F1F8' },
+      { id: 'mint', label: 'Soft Mint', swatch: '#DCFCE7' },
+      { id: 'sand', label: 'Warm Sand', swatch: '#FEF3C7' },
+      { id: 'sky', label: 'Coastal Sky', swatch: '#DBEAFE' },
+      { id: 'lavender', label: 'Soft Lavender', swatch: '#EDE9FE' },
+      { id: 'coral', label: 'Coral Blush', swatch: '#FFE4E6' },
+      { id: 'pine', label: 'Deep Pine', swatch: '#0B4B5E' },
+      { id: 'slate', label: 'Midnight Slate', swatch: '#1E293B' }
+    ];
+
     el.innerHTML = `
       <div class="widget-header" data-drag-handle>
         <div class="widget-title-group">
@@ -151,12 +167,23 @@
           <input type="text" class="widget-title-input" value="${U.escapeHtml(widget.title || cat.name)}" aria-label="Widget title">
         </div>
         <div class="widget-actions">
+          <button type="button" class="w-btn" data-wact="bg" title="Change widget background color" aria-label="Widget background color">${U.ICONS.palette}</button>
           <button type="button" class="w-btn ${widget.locked ? 'active' : ''}" data-wact="lock" title="Lock / Unlock position" aria-label="Lock position">${widget.locked ? U.ICONS.lock : U.ICONS.unlock}</button>
           <button type="button" class="w-btn" data-wact="collapse" title="Minimize / Expand" aria-label="Minimize">${widget.collapsed ? U.ICONS.chevDown : U.ICONS.minus}</button>
           <button type="button" class="w-btn" data-wact="maximize" title="Maximize / Restore" aria-label="Maximize">${U.ICONS.maximize}</button>
           <button type="button" class="w-btn" data-wact="duplicate" title="Duplicate widget" aria-label="Duplicate">${U.ICONS.copy}</button>
           <button type="button" class="w-btn close-btn" data-wact="close" title="Close widget" aria-label="Close">${U.ICONS.close}</button>
         </div>
+      </div>
+      <div class="widget-bg-popover" data-bg-popover hidden role="group" aria-label="Widget background theme">
+        ${WIDGET_THEMES.map((t) => `
+          <button type="button" class="wbg-swatch ${(widget.bgTheme || 'default') === t.id ? 'active' : ''}"
+            data-set-wtheme="${t.id}" style="--sw:${t.swatch}" title="${t.label}" aria-label="${t.label}"></button>
+        `).join('')}
+        <label class="wbg-custom-btn" title="Pick custom background tint">
+          <span>+</span>
+          <input type="color" data-custom-wbg value="${U.escapeHtml(widget.bgCustom || '#E0F5FB')}" hidden>
+        </label>
       </div>
       <div class="widget-body" data-widget-body></div>
       <div class="resize-handle e" data-resize="e" aria-hidden="true"></div>
@@ -175,6 +202,28 @@
       Store.save();
     });
 
+    // Per-widget background theme popover
+    const bgPop = el.querySelector('[data-bg-popover]');
+    bgPop.addEventListener('pointerdown', (e) => e.stopPropagation());
+    bgPop.addEventListener('click', (e) => {
+      const sw = e.target.closest('[data-set-wtheme]');
+      if (!sw) return;
+      widget.bgTheme = sw.dataset.setWtheme;
+      widget.bgCustom = '';
+      el.dataset.wtheme = widget.bgTheme;
+      el.style.removeProperty('--custom-wbg');
+      bgPop.querySelectorAll('.wbg-swatch').forEach((b) => b.classList.toggle('active', b === sw));
+      Store.save();
+    });
+    bgPop.querySelector('[data-custom-wbg]').addEventListener('input', (e) => {
+      widget.bgTheme = 'custom';
+      widget.bgCustom = e.target.value;
+      el.dataset.wtheme = 'custom';
+      el.style.setProperty('--custom-wbg', widget.bgCustom);
+      bgPop.querySelectorAll('.wbg-swatch').forEach((b) => b.classList.remove('active'));
+      Store.save();
+    });
+
     // Header actions
     el.querySelector('.widget-actions').addEventListener('pointerdown', (e) => e.stopPropagation());
     el.querySelector('.widget-actions').addEventListener('click', (e) => {
@@ -183,7 +232,10 @@
       const act = btn.dataset.wact;
       const scr = Store.getCurrentScreen();
 
-      if (act === 'close') {
+      if (act === 'bg') {
+        bgPop.hidden = !bgPop.hidden;
+        btn.classList.toggle('active', !bgPop.hidden);
+      } else if (act === 'close') {
         cleanupWidget(widget.id);
         scr.widgets = scr.widgets.filter((w) => w.id !== widget.id);
         el.remove();

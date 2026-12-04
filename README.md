@@ -8,7 +8,11 @@ A modern, zero-dependency interactive smartboard and projector display designed 
 
 - **Hosford Branding & Live Date/Time:** Always-visible Hosford Middle School header with the official Huskies logo, **Go Huskies** badge, **Friendship · Learning · Commitment** core values, and interactive live Date & Time pill.
 - **Official 2026–2027 Hosford Bell Schedules:** One-click buttons to switch between **Regular**, **Early Release (1:45 PM)**, **2pm Early Release**, and **2-Hour Late Start** schedules (periods only, plus Lunch A / B toggle), paired with a live clock and real-time countdowns for **minutes left in the current period** and **minutes left in the school day**.
-- **7 Custom Hosford Teacher Tools:**
+- **11 Custom Hosford Teacher Tools:**
+  - **Learning Target & Exit Criteria:** Clean two-section academic board dedicated strictly to the daily Learning Target and checkable Exit Criteria.
+  - **Class Agenda:** Dedicated sequential lesson-flow widget with step numbering, durations, active-step highlighting, and checkoffs.
+  - **Classroom Reactions (Canva Presenter Style):** One-click full-screen classroom effects with sound (*Great Job!* confetti burst, *Mic Drop*, *Applause*, *Drumroll*, *Quiet / Shhh* ripple, *Husky Pride*, *Brilliant!*, and *Calm Bubbles*).
+  - **Clean Up Rap:** One-click random YouTube clean-up rap player (featuring *Mr. B's Clean Up Rap*, *Mr. Mike's Clean Up Rap*, *GoNoodle*, *Jack Hartmann*, plus custom YouTube links) with a quick clean-up checklist.
   - **Teacher Mode Meter:** Rate your current mode (Thrilled → Unhappy) with editable reasons and next-action presets (e.g., Husky Bucks, positive emails home, or parent emails / loss of privileges incoming).
   - **Quick Rules Reminder:** Interactive checklist of Hosford expectations (devices off & away, in seat & ready, no bathroom first/last 10, no backpacks, respectful, no talking over others) with rule spotlighting and teacher notes.
   - **Husky Bucks:** Display how students can earn Husky Bucks today using a quick-pick bank + custom items and an awarded counter.
@@ -16,6 +20,7 @@ A modern, zero-dependency interactive smartboard and projector display designed 
   - **On-Task Data & Chart:** Track total students vs. students on-task across lesson segments with a live SVG percentage chart and CSV export.
   - **Fact of the Day:** Daily curated middle-school facts plus custom teacher facts.
   - **Brain Break:** Quick curated brain break videos, custom YouTube loader, and an offline guided 1-minute Box Breathing reset.
+- **Per-Widget Background Themes:** Click the palette icon on any widget's title bar to choose from 9 high-contrast card themes (Glacier Teal, Soft Mint, Warm Sand, Coastal Sky, Soft Lavender, Coral Blush, Deep Pine, Midnight Slate, Default) or pick a custom color tint so every tool stands out visually.
 - **All 25 Classroomscreen Widgets:** Clock, Timer, Visual Timer, Stopwatch, Event Countdown, Calendar, Randomizer, Group Maker, Scoreboard, Dice, Poll, Stickers, Traffic Light, Sound Level (Noise Meter), Work Symbols, Webcam, Rich Text, Draw Whiteboard, Image, Video, Embed, Offline QR Code, Hyperlink, and PDF viewer.
 - **Privacy-First Rosters & Platform Tools:** Student roster manager reminds teachers to use **initials and/or nicknames only**; includes multi-screen decks, screen-wide **Annotate** drawing overlay (`A`), themes & surfaces (Crisp Light / Frosted Glass / Dark Projector), Fullscreen (`F`), and JSON backup/import.
 

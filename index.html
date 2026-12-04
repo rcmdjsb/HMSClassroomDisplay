@@ -125,8 +125,9 @@
     <button type="button" class="anno-btn primary" id="anno-done" title="Exit annotation mode">Done</button>
   </div>
 
-  <!-- Confetti Overlay Canvas -->
+  <!-- Confetti & Full-Screen Canva-Style Reactions Overlay -->
   <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+  <div id="reaction-overlay" class="reaction-overlay" aria-live="polite"></div>
 
   <!-- All Widgets Command Drawer -->
   <div id="all-widgets-drawer" class="all-widgets-drawer" hidden role="dialog" aria-label="All Classroom Widgets">
@@ -136,7 +137,7 @@
         <p class="drawer-subtitle">Add interactive tools to your Hosford classroom canvas</p>
       </div>
       <div class="drawer-header-right">
-        <input type="search" id="widget-search" class="widget-search" placeholder="Filter 32 widgets..." aria-label="Search widgets">
+        <input type="search" id="widget-search" class="widget-search" placeholder="Filter 36 widgets..." aria-label="Search widgets">
         <button type="button" class="icon-btn dark-icon" id="btn-close-drawer" aria-label="Close widget drawer">
           <span data-icon="close"></span>
         </button>

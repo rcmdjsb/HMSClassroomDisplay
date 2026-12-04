@@ -5,12 +5,16 @@
 window.HosfordStore = (function () {
   'use strict';
 
-  const STORAGE_KEY = 'hosford_classroom_display_v4';
+  const STORAGE_KEY = 'hosford_classroom_display_v5';
 
   const WIDGET_CATALOG = [
-    // 0. Hosford Middle School Custom Tools (7)
-    { type: 'teacherMood', name: 'Teacher Mode', category: 'Hosford Tools', desc: 'Mood meter, why & next action', icon: 'mood', w: 390, h: 350, dock: true },
-    { type: 'rulesReminder', name: 'Rules Reminder', category: 'Hosford Tools', desc: 'Hosford checklist, spotlight & notes', icon: 'rules', w: 370, h: 380, dock: true },
+    // 0. Hosford Middle School Custom Tools (11)
+    { type: 'learningTarget', name: 'Learning Target', category: 'Hosford Tools', desc: 'Learning target & exit criteria', icon: 'target', w: 430, h: 315, dock: true },
+    { type: 'agenda', name: 'Class Agenda', category: 'Hosford Tools', desc: 'Step-by-step daily lesson flow', icon: 'agenda', w: 365, h: 320, dock: true },
+    { type: 'reactions', name: 'Reactions', category: 'Hosford Tools', desc: 'Confetti, mic drop, applause & more', icon: 'reactions', w: 365, h: 280, dock: true },
+    { type: 'cleanUp', name: 'Clean Up Rap', category: 'Hosford Tools', desc: 'Random YouTube clean-up rap songs', icon: 'cleanUp', w: 420, h: 385, dock: false },
+    { type: 'teacherMood', name: 'Teacher Mode', category: 'Hosford Tools', desc: 'Mood meter, why & next action', icon: 'mood', w: 390, h: 350, dock: false },
+    { type: 'rulesReminder', name: 'Rules Reminder', category: 'Hosford Tools', desc: 'Hosford checklist, spotlight & notes', icon: 'rules', w: 370, h: 380, dock: false },
     { type: 'huskyBucks', name: 'Husky Bucks', category: 'Hosford Tools', desc: 'How to earn school currency today', icon: 'bucks', w: 370, h: 365, dock: false },
     { type: 'schoolDaysLeft', name: 'School Days Left', category: 'Hosford Tools', desc: 'Quarter & year (school days only)', icon: 'schoolDays', w: 360, h: 245, dock: false },
     { type: 'onTaskTracker', name: 'On-Task Chart', category: 'Hosford Tools', desc: 'Track on-task students by segment', icon: 'chart', w: 450, h: 400, dock: false },
@@ -92,33 +96,28 @@ window.HosfordStore = (function () {
     const usableW = vw - pad * 4;
 
     if (templateId === 'morning-warmup') {
-      const col1W = Math.max(360, Math.min(470, Math.floor(usableW * 0.39)));
-      const col2W = Math.max(290, Math.min(320, Math.floor(usableW * 0.28)));
-      const col3W = Math.max(310, Math.min(350, usableW - col1W - col2W));
+      const col1W = Math.max(360, Math.min(465, Math.floor(usableW * 0.37)));
+      const col2W = Math.max(310, Math.min(370, Math.floor(usableW * 0.31)));
+      const col3W = Math.max(310, Math.min(370, usableW - col1W - col2W));
       const col2X = pad + col1W + pad;
       const col3X = col2X + col2W + pad;
 
       return [
         {
-          id: uid('w'), type: 'text', title: "Today's Learning Target",
-          x: pad, y: 16, w: col1W, h: 310, z: 2,
-          data: {
-            html: `<h2>Welcome, Hosford Huskies</h2><p><strong>Friendship · Learning · Commitment</strong> — Support your table partners, ask thoughtful questions, and bring your best effort today.</p><h3>Warm-Up · First 5 Minutes</h3><ul><li>In your seat at the bell with devices off and away.</li><li>Open your notebook and write today's date at the top.</li><li>Read the prompt and jot down <strong>2 key observations</strong>.</li></ul>`,
-            fontSize: 15
-          }
+          id: uid('w'), type: 'learningTarget', title: 'Learning Target & Exit Criteria', bgTheme: 'teal',
+          x: pad, y: 16, w: col1W, h: 320, z: 2, data: {}
         },
         {
-          id: uid('w'), type: 'timer', title: 'Warm-Up Timer',
-          x: col2X, y: 16, w: col2W, h: 355, z: 3,
-          data: { totalSec: 300, remainingSec: 300, sound: 'chime', autoRepeat: false }
+          id: uid('w'), type: 'agenda', title: 'Class Agenda', bgTheme: 'sand',
+          x: col2X, y: 16, w: col2W, h: 320, z: 3, data: {}
         },
         {
-          id: uid('w'), type: 'workSymbols', title: 'Voice & Work Mode',
+          id: uid('w'), type: 'workSymbols', title: 'Voice & Work Mode', bgTheme: 'mint',
           x: col3X, y: 16, w: col3W, h: 295, z: 4,
           data: { mode: 'neighbor' }
         },
         {
-          id: uid('w'), type: 'traffic', title: 'Class Signal',
+          id: uid('w'), type: 'traffic', title: 'Class Signal', bgTheme: 'default',
           x: col3X, y: 328, w: col3W, h: 222, z: 5,
           data: {
             light: 'green',
@@ -131,14 +130,14 @@ window.HosfordStore = (function () {
           }
         },
         {
-          id: uid('w'), type: 'timetable', title: 'Hosford Bell Schedule',
-          x: pad, y: 342, w: col1W, h: 355, z: 6,
+          id: uid('w'), type: 'timetable', title: 'Hosford Bell Schedule', bgTheme: 'sky',
+          x: pad, y: 352, w: col1W, h: 345, z: 6,
           data: { scheduleId: 'regular', lunchTrack: 'A' }
         },
         {
-          id: uid('w'), type: 'stickers', title: 'Husky Spirit',
-          x: col2X + Math.floor((col2W - 236) / 2), y: 388, w: 236, h: 192, z: 7,
-          data: { stickerIdx: 0 }
+          id: uid('w'), type: 'timer', title: 'Warm-Up Timer', bgTheme: 'default',
+          x: col2X, y: 352, w: col2W, h: 345, z: 7,
+          data: { totalSec: 300, remainingSec: 300, sound: 'chime', autoRepeat: false }
         }
       ];
     }
@@ -152,45 +151,51 @@ window.HosfordStore = (function () {
 
       return [
         {
-          id: uid('w'), type: 'teacherMood', title: 'Teacher Mode Meter',
+          id: uid('w'), type: 'teacherMood', title: 'Teacher Mode Meter', bgTheme: 'default',
           x: pad, y: 16, w: col1W, h: 365, z: 2, data: {}
         },
         {
-          id: uid('w'), type: 'rulesReminder', title: 'Quick Rules Reminder',
+          id: uid('w'), type: 'rulesReminder', title: 'Quick Rules Reminder', bgTheme: 'coral',
           x: col2X, y: 16, w: col2W, h: 415, z: 3, data: {}
         },
         {
-          id: uid('w'), type: 'huskyBucks', title: 'Husky Bucks Today',
+          id: uid('w'), type: 'huskyBucks', title: 'Husky Bucks Today', bgTheme: 'mint',
           x: col3X, y: 16, w: col3W, h: 365, z: 4, data: {}
         },
         {
-          id: uid('w'), type: 'schoolDaysLeft', title: 'School Days Countdown',
+          id: uid('w'), type: 'schoolDaysLeft', title: 'School Days Countdown', bgTheme: 'teal',
           x: pad, y: 398, w: col1W, h: 245, z: 5, data: {}
         },
         {
-          id: uid('w'), type: 'factOfDay', title: 'Fact of the Day',
+          id: uid('w'), type: 'factOfDay', title: 'Fact of the Day', bgTheme: 'lavender',
           x: col3X, y: 396, w: col3W, h: 268, z: 6, data: {}
         }
       ];
     }
 
     if (templateId === 'data-and-breaks') {
+      const col1W = Math.max(360, Math.min(460, Math.floor(usableW * 0.36)));
+      const col2W = Math.max(350, Math.min(440, Math.floor(usableW * 0.34)));
+      const col3W = Math.max(330, Math.min(390, usableW - col1W - col2W));
+      const col2X = pad + col1W + pad;
+      const col3X = col2X + col2W + pad;
+
       return [
         {
-          id: uid('w'), type: 'onTaskTracker', title: 'On-Task Engagement Data',
-          x: pad, y: 16, w: 480, h: 430, z: 2, data: {}
+          id: uid('w'), type: 'onTaskTracker', title: 'On-Task Engagement Data', bgTheme: 'sky',
+          x: pad, y: 16, w: col1W, h: 430, z: 2, data: {}
         },
         {
-          id: uid('w'), type: 'brainBreak', title: 'Quick Brain Break',
-          x: pad + 498, y: 16, w: 460, h: 400, z: 3, data: {}
+          id: uid('w'), type: 'cleanUp', title: 'Clean Up Rap', bgTheme: 'sand',
+          x: col2X, y: 16, w: col2W, h: 410, z: 3, data: {}
         },
         {
-          id: uid('w'), type: 'factOfDay', title: 'Fact of the Day',
-          x: pad + 976, y: 16, w: 350, h: 250, z: 4, data: {}
+          id: uid('w'), type: 'reactions', title: 'Classroom Reactions', bgTheme: 'pine',
+          x: col3X, y: 16, w: col3W, h: 310, z: 4, data: {}
         },
         {
-          id: uid('w'), type: 'schoolDaysLeft', title: 'School Days Countdown',
-          x: pad + 976, y: 282, w: 350, h: 245, z: 5, data: {}
+          id: uid('w'), type: 'brainBreak', title: 'Quick Brain Break', bgTheme: 'teal',
+          x: col3X, y: 342, w: col3W, h: 350, z: 5, data: {}
         }
       ];
     }
@@ -365,7 +370,7 @@ window.HosfordStore = (function () {
         },
         {
           id: uid('scr'),
-          name: 'On-Task & Brain Break',
+          name: 'Reactions, Clean Up & Data',
           widgets: createStarterWidgetsForTemplate('data-and-breaks')
         }
       ]
