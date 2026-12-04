@@ -32,6 +32,8 @@
           <span class="value-chip">Friendship</span>
           <span class="value-sep" aria-hidden="true">·</span>
           <span class="value-chip">Learning</span>
+          <span class="value-sep" aria-hidden="true">·</span>
+          <span class="value-chip">Commitment</span>
         </div>
       </div>
     </div>
@@ -134,7 +136,7 @@
         <p class="drawer-subtitle">Add interactive tools to your Hosford classroom canvas</p>
       </div>
       <div class="drawer-header-right">
-        <input type="search" id="widget-search" class="widget-search" placeholder="Filter 25 widgets..." aria-label="Search widgets">
+        <input type="search" id="widget-search" class="widget-search" placeholder="Filter 32 widgets..." aria-label="Search widgets">
         <button type="button" class="icon-btn dark-icon" id="btn-close-drawer" aria-label="Close widget drawer">
           <span data-icon="close"></span>
         </button>
@@ -169,10 +171,13 @@
         <div id="roster-list-nav" class="roster-list-nav"></div>
       </div>
       <div class="roster-editor">
+        <div class="privacy-callout" role="note">
+          <strong>Student Privacy Reminder:</strong> Please use <strong>initials and/or nicknames only</strong> (do not enter full student names).
+        </div>
         <label class="field-label" for="roster-name-input">Class Period / Roster Name</label>
         <input type="text" id="roster-name-input" class="text-input" placeholder="e.g., Period 1 — Huskies">
-        <label class="field-label" for="roster-names-textarea">Student Names (one per line)</label>
-        <textarea id="roster-names-textarea" class="text-area" rows="11" placeholder="Enter or paste student names, one per line..."></textarea>
+        <label class="field-label" for="roster-names-textarea">Student Initials or Nicknames (one per line)</label>
+        <textarea id="roster-names-textarea" class="text-area" rows="10" placeholder="Use initials or nicknames only, e.g. A.M., J.K., Sky (one per line)..."></textarea>
         <div class="roster-editor-footer">
           <span id="roster-count-badge" class="muted-text">0 students</span>
           <div class="btn-row">
@@ -272,7 +277,7 @@
     <div class="dialog-header">
       <div>
         <h2 id="help-title">Display Settings &amp; Backup</h2>
-        <p class="dialog-sub">Hosford Middle School · Go Huskies · Friendship &amp; Learning</p>
+        <p class="dialog-sub">Hosford Middle School · Go Huskies · Friendship · Learning · Commitment</p>
       </div>
       <button type="button" class="icon-btn dark-icon" data-close-dialog aria-label="Close"><span data-icon="close"></span></button>
     </div>
@@ -290,7 +295,7 @@
           </div>
           <div class="span-2">
             <label class="field-label" for="opt-core-values">Core Values Line</label>
-            <input type="text" id="opt-core-values" class="text-input" value="Friendship · Learning">
+            <input type="text" id="opt-core-values" class="text-input" value="Friendship · Learning · Commitment">
           </div>
         </div>
         <div class="toggle-row">
@@ -339,6 +344,7 @@
   <script src="js/widgets-engage.js" defer></script>
   <script src="js/widgets-manage.js" defer></script>
   <script src="js/widgets-media.js" defer></script>
+  <script src="js/widgets-hosford.js" defer></script>
   <script src="js/app.js" defer></script>
 </body>
 </html>

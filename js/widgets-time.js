@@ -632,34 +632,103 @@ window.HosfordWidgets = window.HosfordWidgets || {};
   };
 
   // ------------------------------------------------------------------------
-  // 7. TIMETABLE (Live Daily Bell Schedule / Class Agenda)
+  // 7. HOSFORD BELL SCHEDULES (2026-2027 · 4 Official Schedules + Live Clock
+  //    + Minutes Left in Current Period & School Day — Periods Only)
   // ------------------------------------------------------------------------
+  const HOSFORD_BELL_SCHEDULES = {
+    regular: {
+      id: 'regular',
+      label: 'Regular',
+      subtitle: 'Regular Bell Schedule · First Bell 9:10 AM',
+      dayStart: '09:15',
+      dayEnd: '16:00',
+      periods: [
+        { label: 'Period 1 & Advisory', start: '09:15', end: '10:20', note: '47 + 18 min' },
+        { label: 'Period 2', start: '10:24', end: '11:11', note: '47 min' },
+        { label: 'Period 3', start: '11:15', end: '12:02', note: '47 min' },
+        { label: 'Lunch A', start: '12:06', end: '12:36', note: '30 min', lunch: 'A' },
+        { label: 'Period 4 (Lunch B)', start: '12:06', end: '12:53', note: '47 min', lunch: 'B' },
+        { label: 'Period 4 (Lunch A)', start: '12:40', end: '13:27', note: '47 min', lunch: 'A' },
+        { label: 'Lunch B', start: '12:57', end: '13:27', note: '30 min', lunch: 'B' },
+        { label: 'Period 5', start: '13:31', end: '14:18', note: '47 min' },
+        { label: 'Period 6', start: '14:22', end: '15:09', note: '47 min' },
+        { label: 'Period 7', start: '15:13', end: '16:00', note: '47 min' }
+      ]
+    },
+    earlyRelease: {
+      id: 'earlyRelease',
+      label: 'Early Release',
+      subtitle: 'Early Release (1:45 PM) · First Bell 9:10 AM',
+      dayStart: '09:15',
+      dayEnd: '13:45',
+      periods: [
+        { label: 'Period 1 & Advisory', start: '09:15', end: '09:59', note: '28 + 16 min' },
+        { label: 'Period 2', start: '10:03', end: '10:31', note: '28 min' },
+        { label: 'Period 3', start: '10:35', end: '11:03', note: '28 min' },
+        { label: 'Lunch A', start: '11:07', end: '11:37', note: '31 min', lunch: 'A' },
+        { label: 'Period 4 (Lunch B)', start: '11:07', end: '11:35', note: '28 min', lunch: 'B' },
+        { label: 'Lunch B', start: '11:39', end: '12:09', note: '31 min', lunch: 'B' },
+        { label: 'Period 4 (Lunch A)', start: '11:41', end: '12:09', note: '28 min', lunch: 'A' },
+        { label: 'Period 5', start: '12:13', end: '12:41', note: '28 min' },
+        { label: 'Period 6', start: '12:45', end: '13:13', note: '28 min' },
+        { label: 'Period 7', start: '13:17', end: '13:45', note: '28 min' }
+      ]
+    },
+    early2pm: {
+      id: 'early2pm',
+      label: '2pm Release',
+      subtitle: '2pm Early Release · 30m Classes, 17m Advisory',
+      dayStart: '09:15',
+      dayEnd: '14:00',
+      periods: [
+        { label: 'Planning / Duty', start: '09:00', end: '09:15', note: '15 min', staff: true },
+        { label: '1st Period', start: '09:15', end: '09:45', note: '30 min' },
+        { label: 'Advisory', start: '09:45', end: '10:02', note: '17 min' },
+        { label: '2nd Period', start: '10:06', end: '10:36', note: '30 min' },
+        { label: '3rd Period', start: '10:40', end: '11:10', note: '30 min' },
+        { label: 'Lunch A', start: '11:14', end: '11:44', note: '30 min', lunch: 'A' },
+        { label: '4th Period (Lunch B)', start: '11:14', end: '11:44', note: '30 min', lunch: 'B' },
+        { label: '4th Period (Lunch A)', start: '11:48', end: '12:18', note: '30 min', lunch: 'A' },
+        { label: 'Lunch B', start: '11:48', end: '12:18', note: '30 min', lunch: 'B' },
+        { label: '5th Period', start: '12:22', end: '12:52', note: '30 min' },
+        { label: '6th Period', start: '12:56', end: '13:26', note: '30 min' },
+        { label: '7th Period', start: '13:30', end: '14:00', note: '30 min' },
+        { label: 'Planning / Duty', start: '14:00', end: '14:15', note: '15 min', staff: true }
+      ]
+    },
+    late2hr: {
+      id: 'late2hr',
+      label: '2-Hr Late',
+      subtitle: '2 Hour Late Start · 30m Classes, 16m Advisory',
+      dayStart: '11:15',
+      dayEnd: '16:00',
+      periods: [
+        { label: 'Planning / Duty', start: '11:00', end: '11:15', note: '15 min', staff: true },
+        { label: '1st Period', start: '11:15', end: '11:45', note: '30 min' },
+        { label: 'Advisory', start: '11:45', end: '12:01', note: '16 min' },
+        { label: '2nd Period', start: '12:05', end: '12:35', note: '30 min' },
+        { label: '3rd Period', start: '12:39', end: '13:09', note: '30 min' },
+        { label: 'Lunch A', start: '13:13', end: '13:43', note: '30 min', lunch: 'A' },
+        { label: '4th Period (Lunch B)', start: '13:13', end: '13:43', note: '30 min', lunch: 'B' },
+        { label: '4th Period (Lunch A)', start: '13:47', end: '14:17', note: '30 min', lunch: 'A' },
+        { label: 'Lunch B', start: '13:47', end: '14:17', note: '30 min', lunch: 'B' },
+        { label: '5th Period', start: '14:21', end: '14:51', note: '30 min' },
+        { label: '6th Period', start: '14:55', end: '15:25', note: '30 min' },
+        { label: '7th Period', start: '15:29', end: '16:00', note: '31 min' },
+        { label: 'Planning / Duty', start: '16:00', end: '16:15', note: '15 min', staff: true }
+      ]
+    }
+  };
+
   W.timetable = function (body, widget, ctx) {
     const d = widget.data = Object.assign({
-      items: [
-        { id: U.uid('tt'), start: '09:15', end: '10:05', label: 'Period 1 — Warm-Up & Lesson', done: false },
-        { id: U.uid('tt'), start: '10:10', end: '11:00', label: 'Period 2 — Practice & Lab', done: false },
-        { id: U.uid('tt'), start: '11:05', end: '11:35', label: 'Advisory — Friendship & Learning', done: false },
-        { id: U.uid('tt'), start: '11:40', end: '12:15', label: 'Lunch', done: false }
-      ]
+      scheduleId: 'regular',
+      lunchTrack: 'A'
     }, widget.data);
 
-    body.innerHTML = `
-      <div class="timetable-list" data-el="list"></div>
-      <form data-el="addForm" style="display:flex;gap:5px;margin-top:8px;padding-top:8px;border-top:1px solid var(--widget-border);">
-        <input type="time" data-el="startIn" value="13:20" class="text-input" style="width:92px;padding:4px 6px;font-size:0.75rem" aria-label="Start time">
-        <input type="time" data-el="endIn" value="14:10" class="text-input" style="width:92px;padding:4px 6px;font-size:0.75rem" aria-label="End time">
-        <input type="text" data-el="labelIn" class="text-input" placeholder="Add period or activity..." style="padding:5px 8px;font-size:0.8rem">
-        <button type="submit" class="btn-sm primary">+</button>
-      </form>
-    `;
-
-    const listEl = body.querySelector('[data-el="list"]');
-    const form = body.querySelector('[data-el="addForm"]');
-
-    function toMin(hhmm) {
+    function toSec(hhmm) {
       const [h, m] = String(hhmm || '00:00').split(':').map(Number);
-      return (h || 0) * 60 + (m || 0);
+      return ((h || 0) * 60 + (m || 0)) * 60;
     }
 
     function fmt12(hhmm) {
@@ -669,59 +738,136 @@ window.HosfordWidgets = window.HosfordWidgets || {};
       return `${h12}:${String(m || 0).padStart(2, '0')} ${ampm}`;
     }
 
-    function render() {
-      const now = new Date();
-      const nowMin = now.getHours() * 60 + now.getMinutes();
+    body.innerHTML = `
+      <div class="bell-schedule-bar" data-el="schedBtns">
+        ${Object.values(HOSFORD_BELL_SCHEDULES).map((sc) => `
+          <button type="button" class="w-chip ${d.scheduleId === sc.id ? 'active' : ''}" data-sched="${sc.id}">${sc.label}</button>
+        `).join('')}
+        <button type="button" class="w-chip" data-act="lunchToggle" title="Switch Lunch A / Lunch B for live Period 4 countdown" style="margin-left:auto">Lunch ${d.lunchTrack}</button>
+      </div>
+      <div class="bell-telemetry" data-el="telemetry"></div>
+      <div class="timetable-list" data-el="list"></div>
+    `;
 
-      listEl.innerHTML = d.items.map((item) => {
-        const s = toMin(item.start);
-        const e = toMin(item.end);
-        const isNow = nowMin >= s && nowMin < e;
+    const telemetryEl = body.querySelector('[data-el="telemetry"]');
+    const listEl = body.querySelector('[data-el="list"]');
+    const schedBtns = body.querySelector('[data-el="schedBtns"]');
+
+    function update() {
+      const sched = HOSFORD_BELL_SCHEDULES[d.scheduleId] || HOSFORD_BELL_SCHEDULES.regular;
+      const now = new Date();
+      const nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+      const clockStr = U.formatTime(now, { hour24: false, showSeconds: true });
+
+      // Filter periods for active lunch track when computing live period countdown
+      const trackPeriods = sched.periods.filter((p) => !p.lunch || p.lunch === d.lunchTrack);
+      const studentPeriods = trackPeriods.filter((p) => !p.staff);
+
+      let currentPeriod = trackPeriods.find((p) => nowSec >= toSec(p.start) && nowSec < toSec(p.end));
+      let nextPeriod = trackPeriods.find((p) => toSec(p.start) > nowSec);
+
+      const dayStartSec = toSec(sched.dayStart);
+      const dayEndSec = toSec(sched.dayEnd);
+
+      let periodStatMain = '';
+      let periodStatSub = '';
+      let pct = 0;
+
+      if (currentPeriod) {
+        const startS = toSec(currentPeriod.start);
+        const endS = toSec(currentPeriod.end);
+        const remMin = Math.max(1, Math.ceil((endS - nowSec) / 60));
+        pct = Math.max(0, Math.min(100, ((nowSec - startS) / (endS - startS)) * 100));
+        periodStatMain = `${remMin} min left`;
+        periodStatSub = `in ${currentPeriod.label}`;
+      } else if (nextPeriod && nowSec >= dayStartSec && nowSec < dayEndSec) {
+        const waitMin = Math.max(1, Math.ceil((toSec(nextPeriod.start) - nowSec) / 60));
+        periodStatMain = `${waitMin} min`;
+        periodStatSub = `Passing → ${nextPeriod.label}`;
+      } else if (nowSec < dayStartSec) {
+        const untilMin = Math.ceil((dayStartSec - nowSec) / 60);
+        const hrs = Math.floor(untilMin / 60);
+        const mins = untilMin % 60;
+        periodStatMain = hrs > 0 ? `${hrs}h ${mins}m` : `${mins} min`;
+        periodStatSub = `until ${studentPeriods[0]?.label || '1st Period'}`;
+      } else {
+        periodStatMain = '0 min';
+        periodStatSub = 'School day complete';
+      }
+
+      let dayMain = '';
+      let daySub = `Dismissal ${fmt12(sched.dayEnd)}`;
+      if (nowSec < dayStartSec) {
+        const totalMin = Math.round((dayEndSec - dayStartSec) / 60);
+        dayMain = `${totalMin} min`;
+        daySub = `Full day (${fmt12(sched.dayStart)}–${fmt12(sched.dayEnd)})`;
+      } else if (nowSec < dayEndSec) {
+        const remDayMin = Math.max(1, Math.ceil((dayEndSec - nowSec) / 60));
+        dayMain = `${remDayMin} min left`;
+        daySub = `Until ${fmt12(sched.dayEnd)}`;
+      } else {
+        dayMain = 'Done';
+        daySub = `Dismissed at ${fmt12(sched.dayEnd)}`;
+      }
+
+      telemetryEl.innerHTML = `
+        <div class="bell-tel-grid">
+          <div class="bell-tel-card">
+            <span class="bell-tel-lbl">Live Clock</span>
+            <strong class="bell-tel-val">${U.escapeHtml(clockStr)}</strong>
+            <span class="bell-tel-sub">${U.escapeHtml(sched.label)} · Lunch ${d.lunchTrack}</span>
+          </div>
+          <div class="bell-tel-card accent">
+            <span class="bell-tel-lbl">Period Countdown</span>
+            <strong class="bell-tel-val">${U.escapeHtml(periodStatMain)}</strong>
+            <span class="bell-tel-sub">${U.escapeHtml(periodStatSub)}</span>
+          </div>
+          <div class="bell-tel-card">
+            <span class="bell-tel-lbl">Day Remaining</span>
+            <strong class="bell-tel-val">${U.escapeHtml(dayMain)}</strong>
+            <span class="bell-tel-sub">${U.escapeHtml(daySub)}</span>
+          </div>
+        </div>
+        ${currentPeriod ? `<div class="bell-progress"><div class="bell-progress-fill" style="width:${pct.toFixed(1)}%"></div></div>` : ''}
+      `;
+
+      // Render periods-only schedule rows
+      listEl.innerHTML = sched.periods.map((p) => {
+        const s = toSec(p.start);
+        const e = toSec(p.end);
+        const isNow = nowSec >= s && nowSec < e && (!p.lunch || p.lunch === d.lunchTrack);
+        const isPast = nowSec >= e;
+        const dimOtherLunch = p.lunch && p.lunch !== d.lunchTrack;
         return `
-          <div class="tt-row ${isNow ? 'is-now' : ''} ${item.done ? 'is-done' : ''}" data-tt-id="${item.id}">
-            <input type="checkbox" ${item.done ? 'checked' : ''} data-act="check" aria-label="Mark complete">
-            <span class="tt-time">${fmt12(item.start)}–${fmt12(item.end)}</span>
-            <span>${U.escapeHtml(item.label)} ${isNow ? '<span class="tt-now-badge">Now</span>' : ''}</span>
-            <button type="button" class="w-btn" data-act="del" title="Remove item" aria-label="Remove">✕</button>
+          <div class="tt-row bell-row ${isNow ? 'is-now' : ''} ${isPast ? 'is-done' : ''}" style="${dimOtherLunch ? 'opacity:0.48' : ''}">
+            <span class="tt-time">${fmt12(p.start)}–${fmt12(p.end)}</span>
+            <span class="bell-period-name">${U.escapeHtml(p.label)} ${isNow ? '<span class="tt-now-badge">Now</span>' : ''}</span>
+            <span class="bell-dur">${U.escapeHtml(p.note)}</span>
           </div>
         `;
       }).join('');
     }
 
-    listEl.addEventListener('click', (e) => {
-      const row = e.target.closest('[data-tt-id]');
-      if (!row) return;
-      const id = row.dataset.ttId;
-      if (e.target.closest('[data-act="del"]')) {
-        d.items = d.items.filter((i) => i.id !== id);
+    schedBtns.addEventListener('click', (e) => {
+      const sBtn = e.target.closest('[data-sched]');
+      if (sBtn) {
+        d.scheduleId = sBtn.dataset.sched;
+        schedBtns.querySelectorAll('[data-sched]').forEach((b) => b.classList.toggle('active', b === sBtn));
         ctx.save();
-        render();
-      } else if (e.target.matches('[data-act="check"]')) {
-        const item = d.items.find((i) => i.id === id);
-        if (item) item.done = e.target.checked;
+        update();
+        return;
+      }
+      const lBtn = e.target.closest('[data-act="lunchToggle"]');
+      if (lBtn) {
+        d.lunchTrack = d.lunchTrack === 'A' ? 'B' : 'A';
+        lBtn.textContent = `Lunch ${d.lunchTrack}`;
         ctx.save();
-        render();
+        update();
       }
     });
 
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const label = form.querySelector('[data-el="labelIn"]').value.trim();
-      if (!label) return;
-      d.items.push({
-        id: U.uid('tt'),
-        start: form.querySelector('[data-el="startIn"]').value || '09:00',
-        end: form.querySelector('[data-el="endIn"]').value || '09:50',
-        label,
-        done: false
-      });
-      form.querySelector('[data-el="labelIn"]').value = '';
-      ctx.save();
-      render();
-    });
-
-    render();
-    const iv = setInterval(render, 30000);
+    update();
+    const iv = setInterval(update, 1000);
     ctx.onCleanup(() => clearInterval(iv));
   };
 })(window.HosfordWidgets, window.HosfordUtils);

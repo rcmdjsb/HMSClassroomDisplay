@@ -61,7 +61,7 @@
       spiritEl.innerHTML = `<span class="spirit-dot" aria-hidden="true"></span><span class="spirit-text">${U.escapeHtml(s.spiritBadge || 'Go Huskies')}</span>`;
     }
     if (valuesEl) {
-      const parts = String(s.coreValues || 'Friendship · Learning')
+      const parts = String(s.coreValues || 'Friendship · Learning · Commitment')
         .split(/[•·]/)
         .map((p) => p.replace(/\.$/, '').trim())
         .filter(Boolean);
@@ -78,7 +78,7 @@
     const cmpChk = document.getElementById('opt-compact-header');
     if (titleIn) titleIn.value = s.schoolTitle || 'Hosford Middle School';
     if (spiritIn) spiritIn.value = s.spiritBadge || 'Go Huskies!';
-    if (valIn) valIn.value = s.coreValues || 'Friendship. • Learning.';
+    if (valIn) valIn.value = s.coreValues || 'Friendship · Learning · Commitment';
     if (sndChk) sndChk.checked = s.soundEnabled !== false;
     if (cmpChk) cmpChk.checked = !!s.compactHeader;
   }
@@ -376,7 +376,7 @@
 
   function renderDrawer(query = '') {
     const q = query.trim().toLowerCase();
-    const cats = ['Time Management', 'Student Engagement', 'Classroom Management', 'Lesson & Media'];
+    const cats = ['Hosford Tools', 'Time Management', 'Student Engagement', 'Classroom Management', 'Lesson & Media'];
     drawerGrid.innerHTML = cats.map((catName) => {
       const items = Store.WIDGET_CATALOG.filter((w) =>
         w.category === catName &&

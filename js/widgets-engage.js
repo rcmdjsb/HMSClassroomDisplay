@@ -475,7 +475,7 @@ window.HosfordWidgets = window.HosfordWidgets || {};
   // ------------------------------------------------------------------------
   W.stickers = function (body, widget, ctx) {
     const STICKERS = [
-      { logo: true, label: 'Go Huskies!', sub: 'Friendship · Learning', bg: 'linear-gradient(145deg, rgba(16, 86, 108, 0.94), rgba(7, 41, 53, 0.96))' },
+      { logo: true, label: 'Go Huskies!', sub: 'Friendship · Learning · Commitment', bg: 'linear-gradient(145deg, rgba(16, 86, 108, 0.94), rgba(7, 41, 53, 0.96))' },
       { icon: U.ICONS.heart, label: 'Friendship Star', sub: 'Hosford Core Value', bg: 'linear-gradient(145deg, #1B7D9B, #0B4B5E)' },
       { icon: U.ICONS.bulb, label: 'Great Learning', sub: 'Curiosity in Action', bg: 'linear-gradient(145deg, #0E7490, #155E75)' },
       { icon: U.ICONS.award, label: 'Pack Teamwork', sub: 'Stronger Together', bg: 'linear-gradient(145deg, #059669, #047857)' },

@@ -5,17 +5,26 @@
 window.HosfordStore = (function () {
   'use strict';
 
-  const STORAGE_KEY = 'hosford_classroom_display_v3';
+  const STORAGE_KEY = 'hosford_classroom_display_v4';
 
   const WIDGET_CATALOG = [
+    // 0. Hosford Middle School Custom Tools (7)
+    { type: 'teacherMood', name: 'Teacher Mode', category: 'Hosford Tools', desc: 'Mood meter, why & next action', icon: 'mood', w: 390, h: 350, dock: true },
+    { type: 'rulesReminder', name: 'Rules Reminder', category: 'Hosford Tools', desc: 'Hosford checklist, spotlight & notes', icon: 'rules', w: 370, h: 380, dock: true },
+    { type: 'huskyBucks', name: 'Husky Bucks', category: 'Hosford Tools', desc: 'How to earn school currency today', icon: 'bucks', w: 370, h: 365, dock: false },
+    { type: 'schoolDaysLeft', name: 'School Days Left', category: 'Hosford Tools', desc: 'Quarter & year (school days only)', icon: 'schoolDays', w: 360, h: 245, dock: false },
+    { type: 'onTaskTracker', name: 'On-Task Chart', category: 'Hosford Tools', desc: 'Track on-task students by segment', icon: 'chart', w: 450, h: 400, dock: false },
+    { type: 'factOfDay', name: 'Fact of the Day', category: 'Hosford Tools', desc: 'Daily fun fact + custom facts', icon: 'fact', w: 365, h: 270, dock: false },
+    { type: 'brainBreak', name: 'Brain Break', category: 'Hosford Tools', desc: 'Quick break videos & box breathing', icon: 'brain', w: 430, h: 365, dock: false },
+
     // 1. Time Management
     { type: 'clock', name: 'Clock', category: 'Time Management', desc: 'Digital & analog clock + date', icon: 'clock', w: 290, h: 245, dock: true },
     { type: 'timer', name: 'Timer', category: 'Time Management', desc: 'Countdown ring + chimes', icon: 'timer', w: 300, h: 335, dock: true },
     { type: 'visualTimer', name: 'Visual Timer', category: 'Time Management', desc: 'Shrinking visual time disc', icon: 'visualTimer', w: 280, h: 330, dock: false },
     { type: 'stopwatch', name: 'Stopwatch', category: 'Time Management', desc: 'Count-up timer with laps', icon: 'stopwatch', w: 290, h: 310, dock: false },
     { type: 'countdown', name: 'Event Countdown', category: 'Time Management', desc: 'Days & hours to an event', icon: 'countdown', w: 340, h: 240, dock: false },
-    { type: 'calendar', name: 'Calendar', category: 'Time Management', desc: 'Monthly view + day notes', icon: 'calendar', w: 315, h: 350, dock: true },
-    { type: 'timetable', name: 'Timetable', category: 'Time Management', desc: 'Live daily bell schedule', icon: 'timetable', w: 350, h: 355, dock: false },
+    { type: 'calendar', name: 'Calendar', category: 'Time Management', desc: 'Monthly view + day notes', icon: 'calendar', w: 315, h: 350, dock: false },
+    { type: 'timetable', name: 'Bell Schedule', category: 'Time Management', desc: '4 Hosford schedules + countdown', icon: 'timetable', w: 465, h: 345, dock: true },
 
     // 2. Student Engagement & Gamification
     { type: 'randomizer', name: 'Randomizer', category: 'Student Engagement', desc: 'Fair student name picker', icon: 'randomizer', w: 320, h: 295, dock: true },
@@ -59,18 +68,18 @@ window.HosfordStore = (function () {
         id: 'roster_p1',
         name: 'Period 1 — Huskies',
         names: [
-          'Alex M.', 'Maya R.', 'Jordan K.', 'Elena S.', 'Mateo G.',
-          'Zoe T.', 'Liam P.', 'Nadia B.', 'Owen C.', 'Priya D.',
-          'Sam W.', 'Chloe H.', 'Devon L.', 'Avery N.', 'Kai J.', 'Sofia V.'
+          'A.M.', 'M.R.', 'J.K.', 'E.S.', 'M.G.',
+          'Z.T.', 'L.P.', 'N.B.', 'O.C.', 'P.D.',
+          'S.W.', 'C.H.', 'D.L.', 'Sky', 'K.J.', 'S.V.'
         ]
       },
       {
         id: 'roster_adv',
         name: 'Advisory — Pack',
         names: [
-          'Harper L.', 'Noah D.', 'Amara O.', 'Lucas F.', 'Ruby K.',
-          'Ezra B.', 'Mila P.', 'Toby S.', 'Clara R.', 'Theo G.',
-          'Sienna W.', 'Leo M.'
+          'H.L.', 'N.D.', 'A.O.', 'L.F.', 'R.K.',
+          'E.B.', 'M.P.', 'T.S.', 'C.R.', 'T.G.',
+          'S.W.', 'L.M.'
         ]
       }
     ];
@@ -92,15 +101,15 @@ window.HosfordStore = (function () {
       return [
         {
           id: uid('w'), type: 'text', title: "Today's Learning Target",
-          x: pad, y: 16, w: col1W, h: 335, z: 2,
+          x: pad, y: 16, w: col1W, h: 310, z: 2,
           data: {
-            html: `<h2>Welcome, Hosford Huskies</h2><p><strong>Friendship · Learning</strong> — Support your table partners, ask thoughtful questions, and bring your best curiosity today.</p><h3>Warm-Up · First 5 Minutes</h3><ul><li>Open your notebook and write today's date at the top.</li><li>Read the prompt on the board and note <strong>2 key observations</strong>.</li><li>Be ready to share one takeaway with your elbow partner.</li></ul>`,
+            html: `<h2>Welcome, Hosford Huskies</h2><p><strong>Friendship · Learning · Commitment</strong> — Support your table partners, ask thoughtful questions, and bring your best effort today.</p><h3>Warm-Up · First 5 Minutes</h3><ul><li>In your seat at the bell with devices off and away.</li><li>Open your notebook and write today's date at the top.</li><li>Read the prompt and jot down <strong>2 key observations</strong>.</li></ul>`,
             fontSize: 15
           }
         },
         {
           id: uid('w'), type: 'timer', title: 'Warm-Up Timer',
-          x: col2X, y: 16, w: col2W, h: 365, z: 3,
+          x: col2X, y: 16, w: col2W, h: 355, z: 3,
           data: { totalSec: 300, remainingSec: 300, sound: 'chime', autoRepeat: false }
         },
         {
@@ -123,22 +132,65 @@ window.HosfordStore = (function () {
         },
         {
           id: uid('w'), type: 'timetable', title: 'Hosford Bell Schedule',
-          x: pad, y: 368, w: col1W, h: 270, z: 6,
-          data: {
-            items: [
-              { id: uid('tt'), start: '09:15', end: '10:05', label: 'Period 1 — Warm-Up & Core Lesson', done: true },
-              { id: uid('tt'), start: '10:10', end: '11:00', label: 'Period 2 — Collaborative Lab', done: false },
-              { id: uid('tt'), start: '11:05', end: '11:35', label: 'Advisory — Friendship & Check-In', done: false },
-              { id: uid('tt'), start: '11:40', end: '12:15', label: 'Lunch & Husky Recess', done: false },
-              { id: uid('tt'), start: '12:20', end: '13:15', label: 'Period 4 — Independent Practice', done: false },
-              { id: uid('tt'), start: '13:20', end: '15:45', label: 'Periods 5–6 — Afternoon Showcase', done: false }
-            ]
-          }
+          x: pad, y: 342, w: col1W, h: 355, z: 6,
+          data: { scheduleId: 'regular', lunchTrack: 'A' }
         },
         {
           id: uid('w'), type: 'stickers', title: 'Husky Spirit',
-          x: col2X + Math.floor((col2W - 224) / 2), y: 396, w: 224, h: 192, z: 7,
+          x: col2X + Math.floor((col2W - 236) / 2), y: 388, w: 236, h: 192, z: 7,
           data: { stickerIdx: 0 }
+        }
+      ];
+    }
+
+    if (templateId === 'hosford-culture') {
+      const col1W = Math.max(360, Math.min(430, Math.floor(usableW * 0.34)));
+      const col2W = Math.max(360, Math.min(410, Math.floor(usableW * 0.33)));
+      const col3W = Math.max(340, Math.min(410, usableW - col1W - col2W));
+      const col2X = pad + col1W + pad;
+      const col3X = col2X + col2W + pad;
+
+      return [
+        {
+          id: uid('w'), type: 'teacherMood', title: 'Teacher Mode Meter',
+          x: pad, y: 16, w: col1W, h: 365, z: 2, data: {}
+        },
+        {
+          id: uid('w'), type: 'rulesReminder', title: 'Quick Rules Reminder',
+          x: col2X, y: 16, w: col2W, h: 415, z: 3, data: {}
+        },
+        {
+          id: uid('w'), type: 'huskyBucks', title: 'Husky Bucks Today',
+          x: col3X, y: 16, w: col3W, h: 365, z: 4, data: {}
+        },
+        {
+          id: uid('w'), type: 'schoolDaysLeft', title: 'School Days Countdown',
+          x: pad, y: 398, w: col1W, h: 245, z: 5, data: {}
+        },
+        {
+          id: uid('w'), type: 'factOfDay', title: 'Fact of the Day',
+          x: col3X, y: 396, w: col3W, h: 268, z: 6, data: {}
+        }
+      ];
+    }
+
+    if (templateId === 'data-and-breaks') {
+      return [
+        {
+          id: uid('w'), type: 'onTaskTracker', title: 'On-Task Engagement Data',
+          x: pad, y: 16, w: 480, h: 430, z: 2, data: {}
+        },
+        {
+          id: uid('w'), type: 'brainBreak', title: 'Quick Brain Break',
+          x: pad + 498, y: 16, w: 460, h: 400, z: 3, data: {}
+        },
+        {
+          id: uid('w'), type: 'factOfDay', title: 'Fact of the Day',
+          x: pad + 976, y: 16, w: 350, h: 250, z: 4, data: {}
+        },
+        {
+          id: uid('w'), type: 'schoolDaysLeft', title: 'School Days Countdown',
+          x: pad + 976, y: 282, w: 350, h: 245, z: 5, data: {}
         }
       ];
     }
@@ -244,7 +296,17 @@ window.HosfordStore = (function () {
     {
       id: 'morning-warmup',
       name: 'Hosford Morning Warm-Up',
-      desc: 'Welcome learning target, 5-min timer, work symbols, traffic light, bell schedule & Husky sticker.'
+      desc: 'Learning target, 5-min timer, work symbols, traffic light, 4-mode bell schedule & Husky crest.'
+    },
+    {
+      id: 'hosford-culture',
+      name: 'Hosford Culture & Expectations',
+      desc: 'Teacher Mode Meter, Quick Rules Reminder, Husky Bucks, School Days Left & Fact of the Day.'
+    },
+    {
+      id: 'data-and-breaks',
+      name: 'Engagement Data & Brain Break',
+      desc: 'On-Task student chart by lesson segment, Brain Break video/breathing, Fact of the Day & Days Left.'
     },
     {
       id: 'group-work',
@@ -271,11 +333,11 @@ window.HosfordStore = (function () {
   function createDefaultState() {
     const uid = window.HosfordUtils.uid;
     return {
-      version: 1,
+      version: 4,
       settings: {
         schoolTitle: 'Hosford Middle School',
         spiritBadge: 'Go Huskies',
-        coreValues: 'Friendship · Learning',
+        coreValues: 'Friendship · Learning · Commitment',
         bg: 'hosford-teal',
         customBgColor: '',
         customBgImage: '',
@@ -293,8 +355,18 @@ window.HosfordStore = (function () {
         },
         {
           id: uid('scr'),
+          name: 'Culture, Rules & Bucks',
+          widgets: createStarterWidgetsForTemplate('hosford-culture')
+        },
+        {
+          id: uid('scr'),
           name: 'Group Work & Points',
           widgets: createStarterWidgetsForTemplate('group-work')
+        },
+        {
+          id: uid('scr'),
+          name: 'On-Task & Brain Break',
+          widgets: createStarterWidgetsForTemplate('data-and-breaks')
         }
       ]
     };

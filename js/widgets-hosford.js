@@ -1,0 +1,932 @@
+/* ==========================================================================
+   Hosford Middle School — Custom Teacher Tools (7)
+   Teacher Mode Meter, Fact of the Day, Brain Break, Quick Rules Reminder,
+   On-Task Data & Chart, School Days Left (Quarter/Year), Husky Bucks
+   ========================================================================== */
+
+window.HosfordWidgets = window.HosfordWidgets || {};
+
+(function (W, U) {
+  'use strict';
+
+  // ------------------------------------------------------------------------
+  // 26. TEACHER MODE METER (Rate Current Mood + Why + Action)
+  // ------------------------------------------------------------------------
+  W.teacherMood = function (body, widget, ctx) {
+    const LEVELS = [
+      {
+        id: 'thrilled',
+        label: 'Thrilled',
+        color: '#059669',
+        bg: 'rgba(5, 150, 105, 0.12)',
+        whyPresets: [
+          'Class is focused, kind, and crushing today’s learning!',
+          'Outstanding Friendship, Learning & Commitment!',
+          'Smooth transitions and 100% effort from everyone.'
+        ],
+        actionPresets: [
+          'Husky Bucks & positive emails home incoming!',
+          'Earned extra free-choice / music time!',
+          'Shout-out to the whole pack!'
+        ]
+      },
+      {
+        id: 'happy',
+        label: 'Happy',
+        color: '#1B7D9B',
+        bg: 'rgba(27, 125, 155, 0.12)',
+        whyPresets: [
+          'Students are on task and working respectfully.',
+          'Great teamwork and listening during directions.',
+          'Ready in seats at the bell with devices away.'
+        ],
+        actionPresets: [
+          'Keep it up for Husky Bucks today!',
+          'Smooth sailing — stay on track for partner choice.',
+          'Positive check-ins and praise all period.'
+        ]
+      },
+      {
+        id: 'neutral',
+        label: 'Checking In',
+        color: '#64748B',
+        bg: 'rgba(100, 116, 139, 0.12)',
+        whyPresets: [
+          'Energy is starting to drift — time to refocus.',
+          'A few reminders needed to get back on task.',
+          'Transitions took a little longer than expected.'
+        ],
+        actionPresets: [
+          'Quick 30-second reset, then back to work.',
+          'Let’s check our voice level and work symbols.',
+          'Show Commitment to move the meter back up!'
+        ]
+      },
+      {
+        id: 'concerned',
+        label: 'Concerned',
+        color: '#D97706',
+        bg: 'rgba(217, 119, 6, 0.13)',
+        whyPresets: [
+          'Too many side conversations while others are speaking.',
+          'Multiple students off task or distracted by devices.',
+          'Not following class expectations after reminders.'
+        ],
+        actionPresets: [
+          'Seat changes or independent silent work incoming.',
+          'Loss of partner choice if focus doesn’t improve.',
+          'Devices will be held until end of period.'
+        ]
+      },
+      {
+        id: 'unhappy',
+        label: 'Unhappy',
+        color: '#DC2626',
+        bg: 'rgba(220, 38, 38, 0.12)',
+        whyPresets: [
+          'Students are off task and not following directions.',
+          'Talking over others and disrupting learning.',
+          'Disrespectful behavior or repeated device issues.'
+        ],
+        actionPresets: [
+          'Thinking of sending emails home & loss of privileges incoming.',
+          'Silent independent work — privileges paused.',
+          'Parent/guardian contacts & restorative check-ins.'
+        ]
+      }
+    ];
+
+    const d = widget.data = Object.assign({
+      levelId: 'happy',
+      why: 'Students are on task and working respectfully.',
+      action: 'Keep it up for Husky Bucks today!'
+    }, widget.data);
+
+    function render() {
+      const idx = Math.max(0, LEVELS.findIndex((l) => l.id === d.levelId));
+      const cur = LEVELS[idx];
+
+      body.innerHTML = `
+        <div class="mood-meter-bar" role="radiogroup" aria-label="Teacher Mode Level">
+          ${LEVELS.map((lv) => `
+            <button type="button" class="mood-step ${lv.id === cur.id ? 'active' : ''}"
+              data-mood="${lv.id}" style="--m-color:${lv.color}"
+              role="radio" aria-checked="${lv.id === cur.id}">
+              <span class="mood-dot"></span>
+              <span>${lv.label}</span>
+            </button>
+          `).join('')}
+        </div>
+
+        <div class="mood-status-card" style="--m-color:${cur.color};--m-bg:${cur.bg}">
+          <div class="mood-status-head">
+            <span class="mood-pill">${cur.label}</span>
+            <span class="muted-text" style="font-size:0.74rem">Click any level above to update live</span>
+          </div>
+
+          <label class="field-label" style="margin-top:8px">Why I'm Feeling This Way</label>
+          <input type="text" class="text-input mood-input" data-el="whyIn" value="${U.escapeHtml(d.why)}" placeholder="Explain why...">
+          <div class="mood-presets">
+            ${cur.whyPresets.map((p) => `<button type="button" class="w-chip" data-why="${U.escapeHtml(p)}">${U.escapeHtml(p)}</button>`).join('')}
+          </div>
+
+          <label class="field-label" style="margin-top:9px">Next Action / Coming Up</label>
+          <input type="text" class="text-input mood-input" data-el="actIn" value="${U.escapeHtml(d.action)}" placeholder="e.g., Husky Bucks, emails home, loss of privileges...">
+          <div class="mood-presets">
+            ${cur.actionPresets.map((p) => `<button type="button" class="w-chip" data-action="${U.escapeHtml(p)}">${U.escapeHtml(p)}</button>`).join('')}
+          </div>
+        </div>
+      `;
+
+      body.querySelector('[data-el="whyIn"]').addEventListener('input', (e) => {
+        d.why = e.target.value;
+        ctx.save();
+      });
+      body.querySelector('[data-el="actIn"]').addEventListener('input', (e) => {
+        d.action = e.target.value;
+        ctx.save();
+      });
+    }
+
+    body.addEventListener('click', (e) => {
+      const mBtn = e.target.closest('[data-mood]');
+      if (mBtn) {
+        const lv = LEVELS.find((l) => l.id === mBtn.dataset.mood);
+        if (lv) {
+          d.levelId = lv.id;
+          d.why = lv.whyPresets[0];
+          d.action = lv.actionPresets[0];
+          U.SoundFX.play('pop');
+          ctx.save();
+          render();
+        }
+        return;
+      }
+      const wBtn = e.target.closest('[data-why]');
+      if (wBtn) {
+        d.why = wBtn.dataset.why;
+        ctx.save();
+        render();
+        return;
+      }
+      const aBtn = e.target.closest('[data-action]');
+      if (aBtn) {
+        d.action = aBtn.dataset.action;
+        ctx.save();
+        render();
+      }
+    });
+
+    render();
+  };
+
+  // ------------------------------------------------------------------------
+  // 27. FACT OF THE DAY (Curated Middle-School Facts + Custom Facts)
+  // ------------------------------------------------------------------------
+  const BUILTIN_FACTS = [
+    { cat: 'Pacific Northwest', text: 'Oregon’s Crater Lake is the deepest lake in the United States at 1,949 feet deep—formed nearly 7,700 years ago when Mount Mazama erupted.' },
+    { cat: 'Animals', text: 'Octopuses have three hearts, nine brains (one central brain plus one in each arm), and blue copper-based blood.' },
+    { cat: 'Space', text: 'A single day on Venus (one full rotation) is longer than an entire year on Venus (one orbit around the Sun).' },
+    { cat: 'Science', text: 'Bananas are naturally slightly radioactive because they contain potassium-40—though you would need to eat millions at once to notice!' },
+    { cat: 'Pacific Northwest', text: 'Portland is home to Mill Ends Park, the smallest official park in the world—a circle just 2 feet across.' },
+    { cat: 'Nature', text: 'Honey never spoils. Archaeologists have discovered pots of 3,000-year-old honey in Egyptian tombs that are still completely edible.' },
+    { cat: 'Space', text: 'Neutron stars are so dense that a single teaspoon of neutron star material would weigh roughly 6 billion tons on Earth.' },
+    { cat: 'Animals', text: 'Siberian Huskies can change their metabolism while running long distances, allowing them to run for hours without fatiguing like humans.' },
+    { cat: 'Science', text: 'Lightning strikes Earth roughly 100 times every single second—about 8 million times every day.' },
+    { cat: 'Math', text: 'If you shuffle a standard deck of 52 playing cards thoroughly, the exact order you get has almost certainly never existed before in human history.' },
+    { cat: 'Earth', text: 'More than 80% of Earth’s ocean remains unmapped, unobserved, and unexplored.' },
+    { cat: 'Animals', text: 'Sea otters hold hands while sleeping on their backs so they do not drift apart in the Pacific current.' },
+    { cat: 'History', text: 'Oxford University is older than the Aztec Empire—teaching began at Oxford around 1096, over 300 years before Tenochtitlan was founded.' },
+    { cat: 'Science', text: 'Hot water can sometimes freeze faster than cold water under certain conditions, a phenomenon known as the Mpemba effect.' },
+    { cat: 'Space', text: 'Footprints left by Apollo astronauts on the Moon could last millions of years because there is no wind or rain to erode them.' },
+    { cat: 'Nature', text: 'The largest living organism on Earth is in Oregon! A giant honey fungus in the Malheur National Forest spans over 2,385 acres underground.' },
+    { cat: 'Human Body', text: 'Your brain uses about 20% of your body’s total energy even though it makes up only around 2% of your body weight.' },
+    { cat: 'Animals', text: 'Crows can recognize individual human faces, remember them for years, and even warn other crows about unfriendly people.' },
+    { cat: 'Science', text: 'Sound travels about four times faster through water than through air—and nearly fifteen times faster through steel.' },
+    { cat: 'Math', text: 'The word "hundred" comes from the Old Norse word "hundrath," which originally meant 120, not 100.' },
+    { cat: 'Earth', text: 'Mount Everest grows about 4 millimeters taller each year because tectonic plates continue pushing the Himalayas upward.' },
+    { cat: 'Nature', text: 'Trees in a forest communicate and share nutrients underground through vast networks of fungi often called the "Wood Wide Web."' },
+    { cat: 'Animals', text: 'A group of flamingos is called a "flamboyance," and a group of owls is called a "parliament."' },
+    { cat: 'Space', text: 'There are more trees on Earth (about 3 trillion) than stars in the Milky Way galaxy (about 100–400 billion).' },
+    { cat: 'Science', text: 'Glass is neither a typical solid nor a slow-flowing liquid—it is an amorphous solid whose molecules are locked in a disordered pattern.' },
+    { cat: 'Pacific Northwest', text: 'The Willamette River is one of the few major rivers in North America that flows north.' },
+    { cat: 'Animals', text: 'Hummingbirds are the only birds capable of flying steadily backward—and their wings can beat up to 80 times per second.' },
+    { cat: 'History', text: 'Ancient Romans used crushed volcanic ash mixed with seawater to make concrete that actually gets stronger over thousands of years.' },
+    { cat: 'Math', text: 'Zero is the only number in English that cannot be represented in Roman numerals.' },
+    { cat: 'Science', text: 'Sharks existed on Earth roughly 400 million years ago—making them older than both trees and Saturn’s rings.' }
+  ];
+
+  W.factOfDay = function (body, widget, ctx) {
+    const todaySeed = Math.floor(Date.now() / 86400000);
+    const d = widget.data = Object.assign({
+      offset: 0,
+      customFacts: []
+    }, widget.data);
+
+    function allFacts() {
+      return [...d.customFacts, ...BUILTIN_FACTS];
+    }
+
+    function render() {
+      const pool = allFacts();
+      const idx = ((todaySeed + d.offset) % pool.length + pool.length) % pool.length;
+      const fact = pool[idx];
+
+      body.innerHTML = `
+        <div class="fact-card">
+          <div class="fact-meta">
+            <span class="fact-cat">${U.escapeHtml(fact.cat)}</span>
+            <span class="muted-text">#${idx + 1} of ${pool.length}</span>
+          </div>
+          <p class="fact-text">${U.escapeHtml(fact.text)}</p>
+        </div>
+        <div class="btn-row" style="justify-content:space-between;margin-top:10px;flex-wrap:wrap">
+          <div class="btn-row" style="gap:5px">
+            <button type="button" class="btn-sm" data-act="prev">Prev</button>
+            <button type="button" class="btn-sm" data-act="next">Next</button>
+            <button type="button" class="btn-sm primary" data-act="rand">Random Fact</button>
+          </div>
+          <button type="button" class="w-chip" data-act="add">+ Add Fact</button>
+        </div>
+      `;
+    }
+
+    body.addEventListener('click', (e) => {
+      const act = e.target.closest('[data-act]')?.dataset.act;
+      if (!act) return;
+      const len = allFacts().length;
+      if (act === 'prev') { d.offset--; ctx.save(); render(); }
+      else if (act === 'next') { d.offset++; ctx.save(); render(); }
+      else if (act === 'rand') {
+        d.offset = Math.floor(Math.random() * len);
+        U.SoundFX.play('pop');
+        ctx.save();
+        render();
+      } else if (act === 'add') {
+        const text = window.prompt('Enter a custom Fact of the Day for your class:');
+        if (text && text.trim()) {
+          const cat = window.prompt('Category (e.g., Science, History, Hosford):', 'Teacher Fact') || 'Teacher Fact';
+          d.customFacts.unshift({ cat: cat.trim(), text: text.trim() });
+          d.offset = -(todaySeed % allFacts().length);
+          ctx.save();
+          render();
+          U.toast('Added custom Fact of the Day!');
+        }
+      }
+    });
+
+    render();
+  };
+
+  // ------------------------------------------------------------------------
+  // 28. BRAIN BREAK (Quick Curated Videos + Offline Guided Breathing/Stretch)
+  // ------------------------------------------------------------------------
+  const BRAIN_BREAK_VIDEOS = [
+    { id: 'bb1', title: '2-Minute Box Breathing Reset', dur: '2 min', tag: 'Calm Focus', url: 'https://www.youtube-nocookie.com/embed/tEmt1Znux58' },
+    { id: 'bb2', title: '3-Minute Desk Stretch & Shakeout', dur: '3 min', tag: 'Movement', url: 'https://www.youtube-nocookie.com/embed/6fnLKyRJsrs' },
+    { id: 'bb3', title: 'Would You Rather — Quick Move', dur: '3 min', tag: 'Energizer', url: 'https://www.youtube-nocookie.com/embed/7L0P1E1hY2c' },
+    { id: 'bb4', title: '2-Minute Mindful Reset', dur: '2 min', tag: 'Mindfulness', url: 'https://www.youtube-nocookie.com/embed/inpok4MKVLM' },
+    { id: 'bb5', title: 'Quick Coordination Brain Gym', dur: '2 min', tag: 'Challenge', url: 'https://www.youtube-nocookie.com/embed/O5ChXC-rHLE' }
+  ];
+
+  W.brainBreak = function (body, widget, ctx) {
+    const d = widget.data = Object.assign({
+      mode: 'video', // 'video' | 'guided'
+      activeId: BRAIN_BREAK_VIDEOS[0].id,
+      customUrl: '',
+      customTitle: ''
+    }, widget.data);
+
+    let guideIv = null;
+    let guideSec = 0;
+
+    function parseYouTube(raw) {
+      const clean = U.safeUrl(raw);
+      if (!clean) return '';
+      try {
+        const u = new URL(clean);
+        if (u.hostname.includes('youtu.be')) {
+          const id = u.pathname.slice(1).split('/')[0];
+          return id ? `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}` : '';
+        }
+        if (u.hostname.includes('youtube.com')) {
+          const id = u.searchParams.get('v') || u.pathname.split('/')[2];
+          return id ? `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}` : '';
+        }
+      } catch (_) {}
+      return clean;
+    }
+
+    function stopGuide() {
+      clearInterval(guideIv);
+      guideIv = null;
+    }
+
+    function render() {
+      stopGuide();
+      const curVid = BRAIN_BREAK_VIDEOS.find((v) => v.id === d.activeId) || BRAIN_BREAK_VIDEOS[0];
+      const activeEmbed = d.customUrl ? parseYouTube(d.customUrl) : curVid.url;
+
+      body.innerHTML = `
+        <div class="w-toolbar" style="justify-content:space-between">
+          <div class="btn-row" style="gap:4px">
+            <button type="button" class="w-chip ${d.mode === 'video' ? 'active' : ''}" data-mode="video">Video Break</button>
+            <button type="button" class="w-chip ${d.mode === 'guided' ? 'active' : ''}" data-mode="guided">Offline Breathe</button>
+          </div>
+          <button type="button" class="btn-sm primary" data-act="random">Random Break</button>
+        </div>
+
+        ${d.mode === 'video' ? `
+          <div class="w-pill-row" style="justify-content:flex-start;margin-bottom:8px">
+            ${BRAIN_BREAK_VIDEOS.map((v) => `
+              <button type="button" class="w-chip ${!d.customUrl && d.activeId === v.id ? 'active' : ''}" data-vid="${v.id}" title="${U.escapeHtml(v.title)}">
+                ${U.escapeHtml(v.tag)} (${v.dur})
+              </button>
+            `).join('')}
+          </div>
+          <iframe class="media-frame" src="${U.escapeHtml(activeEmbed)}" title="${U.escapeHtml(d.customTitle || curVid.title)}"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+          <div style="display:flex;gap:5px;margin-top:8px">
+            <input type="url" class="text-input" data-el="urlIn" placeholder="Or paste any YouTube brain break link..." value="${U.escapeHtml(d.customUrl)}" style="padding:5px 8px;font-size:0.78rem">
+            <button type="button" class="btn-sm" data-act="loadCustom">Play</button>
+          </div>
+        ` : `
+          <div class="breathe-stage">
+            <div class="breathe-circle" data-el="bCircle">
+              <span data-el="bPhase">Inhale</span>
+              <strong data-el="bCount">4</strong>
+            </div>
+            <p class="muted-text" style="margin:10px 0 6px;text-align:center">Box Breathing Reset · 4s Inhale · 4s Hold · 4s Exhale · 4s Hold</p>
+            <button type="button" class="btn-sm primary" data-act="startBreathe">Start 1-Minute Reset</button>
+          </div>
+        `}
+      `;
+    }
+
+    body.addEventListener('click', (e) => {
+      const mBtn = e.target.closest('[data-mode]');
+      if (mBtn) {
+        d.mode = mBtn.dataset.mode;
+        ctx.save();
+        render();
+        return;
+      }
+      const vBtn = e.target.closest('[data-vid]');
+      if (vBtn) {
+        d.activeId = vBtn.dataset.vid;
+        d.customUrl = '';
+        d.mode = 'video';
+        ctx.save();
+        render();
+        return;
+      }
+      const act = e.target.closest('[data-act]')?.dataset.act;
+      if (act === 'random') {
+        const pick = BRAIN_BREAK_VIDEOS[Math.floor(Math.random() * BRAIN_BREAK_VIDEOS.length)];
+        d.activeId = pick.id;
+        d.customUrl = '';
+        d.mode = 'video';
+        U.SoundFX.play('pop');
+        ctx.save();
+        render();
+      } else if (act === 'loadCustom') {
+        const raw = body.querySelector('[data-el="urlIn"]').value.trim();
+        if (!parseYouTube(raw)) { U.toast('Paste a valid YouTube link.'); return; }
+        d.customUrl = raw;
+        d.customTitle = 'Custom Brain Break';
+        ctx.save();
+        render();
+      } else if (act === 'startBreathe') {
+        stopGuide();
+        guideSec = 0;
+        const circle = body.querySelector('[data-el="bCircle"]');
+        const phaseEl = body.querySelector('[data-el="bPhase"]');
+        const countEl = body.querySelector('[data-el="bCount"]');
+        const phases = ['Inhale', 'Hold', 'Exhale', 'Hold'];
+        const step = () => {
+          if (guideSec >= 64) {
+            stopGuide();
+            phaseEl.textContent = 'Ready!';
+            countEl.textContent = '✓';
+            circle.classList.remove('expand');
+            U.SoundFX.play('chime');
+            return;
+          }
+          const pIdx = Math.floor((guideSec % 16) / 4);
+          const rem = 4 - (guideSec % 4);
+          phaseEl.textContent = phases[pIdx];
+          countEl.textContent = String(rem);
+          circle.classList.toggle('expand', pIdx === 0 || pIdx === 1);
+          guideSec++;
+        };
+        step();
+        guideIv = setInterval(step, 1000);
+      }
+    });
+
+    render();
+    ctx.onCleanup(() => stopGuide());
+  };
+
+  // ------------------------------------------------------------------------
+  // 29. QUICK RULES REMINDER (Hosford School Rules Checklist + Notes)
+  // ------------------------------------------------------------------------
+  W.rulesReminder = function (body, widget, ctx) {
+    const d = widget.data = Object.assign({
+      spotlightId: '',
+      notes: '',
+      rules: [
+        { id: 'r1', text: 'Electronic devices off and away', checked: false },
+        { id: 'r2', text: 'In seat at start of class and ready to learn', checked: false },
+        { id: 'r3', text: 'No bathroom passes during first or last 10 minutes', checked: false },
+        { id: 'r4', text: 'No backpacks at desks — keep aisles clear', checked: false },
+        { id: 'r5', text: 'Be respectful (Friendship · Learning · Commitment)', checked: false },
+        { id: 'r6', text: 'No talking over others — one voice at a time', checked: false }
+      ]
+    }, widget.data);
+
+    function render() {
+      const metCount = d.rules.filter((r) => r.checked).length;
+      const spot = d.rules.find((r) => r.id === d.spotlightId);
+
+      body.innerHTML = `
+        <div class="w-toolbar" style="justify-content:space-between">
+          <span class="rules-score-pill">${metCount} / ${d.rules.length} Met</span>
+          <div class="btn-row" style="gap:5px">
+            <button type="button" class="w-chip" data-act="resetChecks">Reset Checks</button>
+            <button type="button" class="w-chip" data-act="addRule">+ Rule</button>
+          </div>
+        </div>
+        ${spot ? `
+          <div class="rule-spotlight">
+            <div style="font-size:0.68rem;text-transform:uppercase;letter-spacing:0.08em;opacity:0.85;font-weight:800">Active Reminder</div>
+            <div style="font-size:1.05rem;font-weight:800;margin-top:2px">${U.escapeHtml(spot.text)}</div>
+            <button type="button" class="w-btn" data-act="clearSpot" style="position:absolute;top:6px;right:6px;color:#FFF" title="Clear spotlight">${U.ICONS.close}</button>
+          </div>
+        ` : ''}
+        <div class="rules-list">
+          ${d.rules.map((r) => `
+            <div class="rule-row ${r.checked ? 'is-checked' : ''} ${r.id === d.spotlightId ? 'is-spot' : ''}" data-rid="${r.id}">
+              <input type="checkbox" ${r.checked ? 'checked' : ''} data-act="chk" aria-label="Check off rule">
+              <span class="rule-text">${U.escapeHtml(r.text)}</span>
+              <button type="button" class="w-btn" data-act="spot" title="Spotlight this rule on board" aria-label="Spotlight rule">${U.ICONS.bulb}</button>
+              <button type="button" class="w-btn" data-act="del" title="Remove rule" aria-label="Remove rule">${U.ICONS.close}</button>
+            </div>
+          `).join('')}
+        </div>
+        <div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--widget-border)">
+          <label class="field-label" style="margin:0 0 4px">Class Reminder Notes</label>
+          <textarea class="text-area" rows="2" data-el="notesIn" placeholder="Add period-specific reminders or notes..." style="font-size:0.8rem;padding:6px 8px">${U.escapeHtml(d.notes)}</textarea>
+        </div>
+      `;
+
+      body.querySelector('[data-el="notesIn"]').addEventListener('input', (e) => {
+        d.notes = e.target.value;
+        ctx.save();
+      });
+    }
+
+    body.addEventListener('click', (e) => {
+      const row = e.target.closest('[data-rid]');
+      if (e.target.closest('[data-act="resetChecks"]')) {
+        d.rules.forEach((r) => { r.checked = false; });
+        d.spotlightId = '';
+        ctx.save();
+        render();
+        return;
+      }
+      if (e.target.closest('[data-act="clearSpot"]')) {
+        d.spotlightId = '';
+        ctx.save();
+        render();
+        return;
+      }
+      if (e.target.closest('[data-act="addRule"]')) {
+        const text = window.prompt('Add a classroom rule or expectation:');
+        if (text && text.trim()) {
+          d.rules.push({ id: U.uid('r'), text: text.trim(), checked: false });
+          ctx.save();
+          render();
+        }
+        return;
+      }
+      if (!row) return;
+      const r = d.rules.find((item) => item.id === row.dataset.rid);
+      if (!r) return;
+      if (e.target.matches('[data-act="chk"]')) {
+        r.checked = e.target.checked;
+        if (r.checked) U.SoundFX.play('pop');
+        ctx.save();
+        render();
+      } else if (e.target.closest('[data-act="spot"]')) {
+        d.spotlightId = d.spotlightId === r.id ? '' : r.id;
+        ctx.save();
+        render();
+      } else if (e.target.closest('[data-act="del"]')) {
+        d.rules = d.rules.filter((item) => item.id !== r.id);
+        if (d.spotlightId === r.id) d.spotlightId = '';
+        ctx.save();
+        render();
+      }
+    });
+
+    render();
+  };
+
+  // ------------------------------------------------------------------------
+  // 30. ON-TASK DATA GATHERING & CHART TOOL
+  // ------------------------------------------------------------------------
+  W.onTaskTracker = function (body, widget, ctx) {
+    const d = widget.data = Object.assign({
+      totalStudents: 28,
+      segments: [
+        { id: U.uid('seg'), name: 'Warm-Up', onTask: 25, total: 28 },
+        { id: U.uid('seg'), name: 'Mini-Lesson', onTask: 26, total: 28 },
+        { id: U.uid('seg'), name: 'Partner Work', onTask: 23, total: 28 }
+      ]
+    }, widget.data);
+
+    function barColor(pct) {
+      if (pct >= 85) return '#059669';
+      if (pct >= 70) return '#1B7D9B';
+      if (pct >= 55) return '#D97706';
+      return '#DC2626';
+    }
+
+    function renderChartSvg() {
+      if (!d.segments.length) {
+        return `<div class="muted-text" style="text-align:center;padding:28px 0">Log a lesson segment below to graph on-task data.</div>`;
+      }
+      const w = 420;
+      const h = 155;
+      const padL = 32;
+      const padR = 12;
+      const padT = 18;
+      const padB = 30;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+      const slot = plotW / d.segments.length;
+      const barW = Math.min(44, Math.max(16, slot * 0.56));
+      const y80 = padT + plotH * 0.2;
+
+      const bars = d.segments.map((seg, i) => {
+        const pct = seg.total > 0 ? Math.min(100, Math.round((seg.onTask / seg.total) * 100)) : 0;
+        const bh = (pct / 100) * plotH;
+        const x = padL + i * slot + (slot - barW) / 2;
+        const y = padT + plotH - bh;
+        const shortLabel = seg.name.length > 11 ? seg.name.slice(0, 10) + '…' : seg.name;
+        return `
+          <g>
+            <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(2, bh).toFixed(1)}" rx="5" fill="${barColor(pct)}"/>
+            <text x="${(x + barW / 2).toFixed(1)}" y="${Math.max(11, y - 5).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="800" fill="currentColor">${pct}%</text>
+            <text x="${(x + barW / 2).toFixed(1)}" y="${(h - 10).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--widget-muted)">${U.escapeHtml(shortLabel)}</text>
+          </g>
+        `;
+      }).join('');
+
+      return `
+        <svg viewBox="0 0 ${w} ${h}" class="ontask-svg" aria-label="On-task percentage by lesson segment">
+          <line x1="${padL}" y1="${padT + plotH}" x2="${w - padR}" y2="${padT + plotH}" stroke="var(--widget-border)" stroke-width="1.2"/>
+          <line x1="${padL}" y1="${y80}" x2="${w - padR}" y2="${y80}" stroke="var(--brand)" stroke-dasharray="4 3" stroke-width="1" opacity="0.6"/>
+          <text x="${padL - 5}" y="${y80 + 3}" text-anchor="end" font-size="8.5" fill="var(--brand)" font-weight="700">80%</text>
+          <text x="${padL - 5}" y="${padT + 4}" text-anchor="end" font-size="8.5" fill="var(--widget-muted)">100</text>
+          <text x="${padL - 5}" y="${padT + plotH + 3}" text-anchor="end" font-size="8.5" fill="var(--widget-muted)">0</text>
+          ${bars}
+        </svg>
+      `;
+    }
+
+    function render() {
+      const avg = d.segments.length
+        ? Math.round(d.segments.reduce((s, x) => s + (x.total > 0 ? (x.onTask / x.total) * 100 : 0), 0) / d.segments.length)
+        : 0;
+
+      body.innerHTML = `
+        <div class="w-toolbar" style="justify-content:space-between">
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.78rem;font-weight:700">
+            Class Size:
+            <input type="number" class="timer-num" data-el="totalIn" min="1" max="100" value="${d.totalStudents}" style="width:52px">
+          </label>
+          <div class="btn-row" style="gap:6px">
+            <span class="rules-score-pill">Avg: ${avg}% On-Task</span>
+            <button type="button" class="w-chip" data-act="csv">CSV</button>
+            <button type="button" class="w-chip" data-act="clear">Clear</button>
+          </div>
+        </div>
+
+        <div class="ontask-chart-box">${renderChartSvg()}</div>
+
+        <form data-el="logForm" class="ontask-form">
+          <input type="text" class="text-input" data-el="segName" placeholder="Segment (e.g., Independent Work)" style="flex:1;padding:6px 9px;font-size:0.8rem">
+          <input type="number" class="timer-num" data-el="onTaskIn" min="0" max="${d.totalStudents}" value="${Math.max(0, d.totalStudents - 2)}" title="Students on task" aria-label="Students on task">
+          <span class="muted-text" style="font-size:0.78rem">/ ${d.totalStudents}</span>
+          <button type="submit" class="btn-sm primary">Log</button>
+        </form>
+
+        <div class="ontask-list">
+          ${d.segments.map((s) => {
+            const pct = s.total > 0 ? Math.round((s.onTask / s.total) * 100) : 0;
+            return `
+              <div class="ontask-row" data-sid="${s.id}">
+                <strong>${U.escapeHtml(s.name)}</strong>
+                <span class="muted-text">${s.onTask} / ${s.total} (${pct}%)</span>
+                <button type="button" class="w-btn" data-act="delSeg" title="Delete segment">${U.ICONS.close}</button>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      body.querySelector('[data-el="totalIn"]').addEventListener('change', (e) => {
+        d.totalStudents = Math.max(1, parseInt(e.target.value, 10) || 28);
+        ctx.save();
+        render();
+      });
+
+      body.querySelector('[data-el="logForm"]').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = body.querySelector('[data-el="segName"]').value.trim() || `Segment ${d.segments.length + 1}`;
+        const onTask = Math.max(0, Math.min(d.totalStudents, parseInt(body.querySelector('[data-el="onTaskIn"]').value, 10) || 0));
+        d.segments.push({ id: U.uid('seg'), name, onTask, total: d.totalStudents });
+        U.SoundFX.play('pop');
+        ctx.save();
+        render();
+      });
+    }
+
+    body.addEventListener('click', (e) => {
+      const act = e.target.closest('[data-act]')?.dataset.act;
+      if (act === 'delSeg') {
+        const sid = e.target.closest('[data-sid]').dataset.sid;
+        d.segments = d.segments.filter((s) => s.id !== sid);
+        ctx.save();
+        render();
+      } else if (act === 'clear') {
+        d.segments = [];
+        ctx.save();
+        render();
+      } else if (act === 'csv') {
+        const lines = ['Segment,On Task,Total Students,Percent On Task'];
+        d.segments.forEach((s) => {
+          const pct = s.total > 0 ? Math.round((s.onTask / s.total) * 100) : 0;
+          lines.push(`"${s.name.replace(/"/g, '""')}",${s.onTask},${s.total},${pct}%`);
+        });
+        const blob = new Blob([lines.join('\n')], { type: 'text/csv' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `hosford-ontask-${new Date().toISOString().slice(0, 10)}.csv`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        U.toast('Exported On-Task data (.csv)');
+      }
+    });
+
+    render();
+  };
+
+  // ------------------------------------------------------------------------
+  // 31. SCHOOL DAYS LEFT (Quarter & School Year — School Days Only · PPS 2026-27)
+  // ------------------------------------------------------------------------
+  const PPS_2026_27_HOLIDAYS = [
+    '2026-09-07', // Labor Day
+    '2026-10-09', // Statewide Inservice
+    '2026-10-29', '2026-10-30', // Q1 Grading/Planning
+    '2026-11-11', // Veterans Day
+    '2026-11-23', '2026-11-24', '2026-11-25', '2026-11-26', '2026-11-27', // Conferences & Thanksgiving
+    '2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25', // Winter Break wk 1
+    '2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31', '2027-01-01', // Winter Break wk 2
+    '2027-01-18', // MLK Day
+    '2027-01-25', // Semester Grading Day
+    '2027-02-15', // Presidents Day
+    '2027-03-22', '2027-03-23', '2027-03-24', '2027-03-25', '2027-03-26', // Spring Break
+    '2027-04-05', // Q3 Grading Day
+    '2027-05-31'  // Memorial Day
+  ];
+
+  W.schoolDaysLeft = function (body, widget, ctx) {
+    const d = widget.data = Object.assign({
+      quarters: [
+        { name: 'Quarter 1', end: '2026-10-28' },
+        { name: 'Quarter 2', end: '2027-01-22' },
+        { name: 'Quarter 3', end: '2027-04-02' },
+        { name: 'Quarter 4', end: '2027-06-08' }
+      ],
+      yearEnd: '2027-06-08',
+      holidays: PPS_2026_27_HOLIDAYS.slice(),
+      showEditor: false
+    }, widget.data);
+
+    function toKey(dt) {
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+    }
+
+    function countSchoolDays(endIso, holidaySet) {
+      if (!endIso) return 0;
+      const [ey, em, ed] = endIso.split('-').map(Number);
+      const end = new Date(ey, (em || 1) - 1, ed || 1);
+      const cur = new Date();
+      cur.setHours(0, 0, 0, 0);
+      if (cur > end) return 0;
+      let count = 0;
+      const iter = new Date(cur);
+      while (iter <= end) {
+        const dow = iter.getDay();
+        const key = toKey(iter);
+        if (dow !== 0 && dow !== 6 && !holidaySet.has(key)) {
+          count++;
+        }
+        iter.setDate(iter.getDate() + 1);
+      }
+      return count;
+    }
+
+    function fmtShort(iso) {
+      const [y, m, day] = String(iso || '').split('-').map(Number);
+      if (!y) return iso;
+      return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+        .format(new Date(y, (m || 1) - 1, day || 1));
+    }
+
+    function render() {
+      const holidaySet = new Set(d.holidays);
+      const todayKey = toKey(new Date());
+      const activeQuarter = d.quarters.find((q) => q.end >= todayKey) || d.quarters[d.quarters.length - 1];
+      const qDays = countSchoolDays(activeQuarter.end, holidaySet);
+      const yDays = countSchoolDays(d.yearEnd, holidaySet);
+
+      body.innerHTML = `
+        <div class="sdays-grid">
+          <div class="sdays-card primary">
+            <span class="sdays-eyebrow">${U.escapeHtml(activeQuarter.name)} Ends ${U.escapeHtml(fmtShort(activeQuarter.end))}</span>
+            <div class="sdays-num">${qDays}</div>
+            <span class="sdays-lbl">School Days Left in Quarter</span>
+          </div>
+          <div class="sdays-card">
+            <span class="sdays-eyebrow">Last Day · ${U.escapeHtml(fmtShort(d.yearEnd))}</span>
+            <div class="sdays-num">${yDays}</div>
+            <span class="sdays-lbl">School Days Left in Year</span>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px">
+          <span class="muted-text" style="font-size:0.73rem">Excludes weekends &amp; ${d.holidays.length} PPS non-school days</span>
+          <button type="button" class="w-chip" data-act="toggleEdit">${d.showEditor ? 'Done Editing' : 'Edit Dates'}</button>
+        </div>
+        ${d.showEditor ? `
+          <div class="sdays-editor">
+            <div class="form-grid-2" style="gap:6px">
+              ${d.quarters.map((q, i) => `
+                <label class="field-label" style="margin:0">${U.escapeHtml(q.name)} End
+                  <input type="date" class="text-input" data-qidx="${i}" value="${q.end}" style="padding:4px 6px;font-size:0.76rem">
+                </label>
+              `).join('')}
+            </div>
+            <label class="field-label" style="margin-top:6px">Last Day of School
+              <input type="date" class="text-input" data-el="yearEndIn" value="${d.yearEnd}" style="padding:4px 6px;font-size:0.76rem">
+            </label>
+            <label class="field-label" style="margin-top:6px">Non-School / Holiday Dates (YYYY-MM-DD, comma separated)
+              <textarea class="text-area" rows="2" data-el="holIn" style="font-size:0.72rem;padding:5px">${U.escapeHtml(d.holidays.join(', '))}</textarea>
+            </label>
+          </div>
+        ` : ''}
+      `;
+
+      if (d.showEditor) {
+        body.querySelectorAll('[data-qidx]').forEach((inp) => {
+          inp.addEventListener('change', () => {
+            d.quarters[Number(inp.dataset.qidx)].end = inp.value;
+            ctx.save();
+            render();
+          });
+        });
+        body.querySelector('[data-el="yearEndIn"]').addEventListener('change', (e) => {
+          d.yearEnd = e.target.value;
+          ctx.save();
+          render();
+        });
+        body.querySelector('[data-el="holIn"]').addEventListener('change', (e) => {
+          d.holidays = e.target.value.split(/[,\s]+/).map((s) => s.trim()).filter((s) => /^\d{4}-\d{2}-\d{2}$/.test(s));
+          ctx.save();
+          render();
+        });
+      }
+    }
+
+    body.addEventListener('click', (e) => {
+      if (e.target.closest('[data-act="toggleEdit"]')) {
+        d.showEditor = !d.showEditor;
+        render();
+      }
+    });
+
+    render();
+  };
+
+  // ------------------------------------------------------------------------
+  // 32. HUSKY BUCKS (Hosford School Currency Earning Board)
+  // ------------------------------------------------------------------------
+  W.huskyBucks = function (body, widget, ctx) {
+    const BANK = [
+      'Helping another student',
+      'Being on task all activity',
+      'Clean up & leaving space better',
+      'In seat & ready at the bell',
+      'Showing Friendship',
+      'Showing Commitment',
+      'Respectful listening',
+      'Great partner teamwork'
+    ];
+
+    const d = widget.data = Object.assign({
+      awardedToday: 0,
+      items: [
+        { id: U.uid('hb'), text: 'Helping another student', amount: 1 },
+        { id: U.uid('hb'), text: 'Being on task all activity', amount: 1 },
+        { id: U.uid('hb'), text: 'Clean up & leaving space better', amount: 2 }
+      ]
+    }, widget.data);
+
+    function render() {
+      const existingTexts = new Set(d.items.map((i) => i.text.toLowerCase()));
+
+      body.innerHTML = `
+        <div class="hb-banner">
+          <div class="hb-brand">
+            <img src="assets/hosford-logo.jpg" alt="Husky Bucks" class="hb-logo">
+            <div>
+              <div class="hb-title">Earn Husky Bucks Today</div>
+              <div class="hb-sub">Friendship · Learning · Commitment</div>
+            </div>
+          </div>
+          <div class="hb-counter">
+            <span class="hb-count-val">${d.awardedToday}</span>
+            <button type="button" class="btn-sm primary" data-act="award" title="Record a Husky Buck awarded">+1 Buck</button>
+          </div>
+        </div>
+
+        <div class="hb-list">
+          ${d.items.map((item) => `
+            <div class="hb-row" data-hbid="${item.id}">
+              <span class="hb-amt">+${item.amount} HB</span>
+              <span class="hb-row-text">${U.escapeHtml(item.text)}</span>
+              <button type="button" class="w-btn" data-act="del" title="Remove">${U.ICONS.close}</button>
+            </div>
+          `).join('') || '<div class="muted-text" style="text-align:center;padding:12px">Pick from the bank below or add a custom way to earn Husky Bucks!</div>'}
+        </div>
+
+        <div class="hb-bank">
+          ${BANK.filter((b) => !existingTexts.has(b.toLowerCase())).slice(0, 5).map((b) => `
+            <button type="button" class="w-chip" data-quick="${U.escapeHtml(b)}">+ ${U.escapeHtml(b)}</button>
+          `).join('')}
+        </div>
+
+        <form data-el="addForm" style="display:flex;gap:5px;margin-top:8px;padding-top:8px;border-top:1px solid var(--widget-border)">
+          <input type="text" class="text-input" data-el="txtIn" placeholder="Custom way to earn Husky Bucks today..." style="flex:1;padding:5px 8px;font-size:0.79rem">
+          <select class="select-input" data-el="amtSel" style="width:auto;padding:4px 6px;font-size:0.76rem" aria-label="Husky Buck value">
+            <option value="1">+1 HB</option>
+            <option value="2">+2 HB</option>
+            <option value="3">+3 HB</option>
+            <option value="5">+5 HB</option>
+          </select>
+          <button type="submit" class="btn-sm primary">Add</button>
+        </form>
+      `;
+
+      body.querySelector('[data-el="addForm"]').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const text = body.querySelector('[data-el="txtIn"]').value.trim();
+        const amount = Number(body.querySelector('[data-el="amtSel"]').value) || 1;
+        if (!text) return;
+        d.items.push({ id: U.uid('hb'), text, amount });
+        U.SoundFX.play('pop');
+        ctx.save();
+        render();
+      });
+    }
+
+    body.addEventListener('click', (e) => {
+      const qBtn = e.target.closest('[data-quick]');
+      if (qBtn) {
+        d.items.push({ id: U.uid('hb'), text: qBtn.dataset.quick, amount: 1 });
+        U.SoundFX.play('pop');
+        ctx.save();
+        render();
+        return;
+      }
+      const act = e.target.closest('[data-act]')?.dataset.act;
+      if (act === 'award') {
+        d.awardedToday++;
+        U.SoundFX.play('marimba');
+        ctx.save();
+        render();
+      } else if (act === 'del') {
+        const id = e.target.closest('[data-hbid]').dataset.hbid;
+        d.items = d.items.filter((i) => i.id !== id);
+        ctx.save();
+        render();
+      }
+    });
+
+    render();
+  };
+})(window.HosfordWidgets, window.HosfordUtils);

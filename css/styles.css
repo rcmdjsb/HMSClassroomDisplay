@@ -2810,6 +2810,560 @@ body[data-surface="dark"] .rich-editor h3 {
   to { opacity: 1; transform: translateX(0); }
 }
 
+/* ==========================================================================
+   Hosford Custom Tools & Upgraded Bell Schedule Styles
+   ========================================================================== */
+
+/* Roster Privacy Banner */
+.privacy-callout {
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--brand-soft);
+  border: 1px solid var(--brand-border);
+  border-left: 3.5px solid var(--brand);
+  font-size: 0.8rem;
+  line-height: 1.4;
+  margin-bottom: 10px;
+}
+
+/* Bell Schedule Switcher & Live Telemetry */
+.bell-schedule-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-bottom: 9px;
+}
+
+.bell-telemetry {
+  margin-bottom: 9px;
+}
+
+.bell-tel-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.bell-tel-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 7px 9px;
+  border-radius: 10px;
+  background: var(--widget-sub-bg);
+  border: 1px solid var(--widget-border);
+  min-width: 0;
+}
+
+.bell-tel-card.accent {
+  background: var(--brand-soft);
+  border-color: var(--brand-border);
+}
+
+.bell-tel-lbl {
+  font-size: 0.63rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--widget-muted);
+}
+
+.bell-tel-val {
+  font-family: var(--font-display);
+  font-size: 0.94rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--widget-text);
+  white-space: nowrap;
+}
+
+.bell-tel-card.accent .bell-tel-val {
+  color: var(--brand-deep);
+}
+
+body[data-surface="dark"] .bell-tel-card.accent .bell-tel-val {
+  color: var(--glacier);
+}
+
+.bell-tel-sub {
+  font-size: 0.68rem;
+  color: var(--widget-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bell-progress {
+  height: 5px;
+  border-radius: 99px;
+  background: var(--widget-sub-bg);
+  overflow: hidden;
+  margin-top: 6px;
+}
+
+.bell-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #2BA2C4, #0B4B5E);
+  border-radius: 99px;
+  transition: width 0.5s linear;
+}
+
+.tt-row.bell-row {
+  grid-template-columns: 122px 1fr auto;
+}
+
+.bell-period-name {
+  font-weight: 600;
+}
+
+.bell-dur {
+  font-size: 0.7rem;
+  color: var(--widget-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* 26. Teacher Mode Meter */
+.mood-meter-bar {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+  margin-bottom: 10px;
+}
+
+.mood-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 4px;
+  border-radius: 10px;
+  border: 1.5px solid var(--widget-border);
+  background: var(--widget-sub-bg);
+  color: var(--widget-muted);
+  font-size: 0.67rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.mood-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--m-color);
+  opacity: 0.45;
+  transition: transform 0.14s, opacity 0.14s;
+}
+
+.mood-step.active {
+  border-color: var(--m-color);
+  background: var(--widget-bg);
+  color: var(--widget-text);
+  box-shadow: 0 3px 10px rgba(7, 42, 53, 0.1);
+}
+
+.mood-step.active .mood-dot {
+  opacity: 1;
+  transform: scale(1.22);
+}
+
+.mood-status-card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 11px 12px;
+  border-radius: 13px;
+  background: var(--m-bg);
+  border: 1px solid var(--widget-border);
+  border-left: 4px solid var(--m-color);
+}
+
+.mood-status-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mood-pill {
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--m-color);
+  color: #FFFFFF;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.mood-input {
+  font-size: 0.82rem;
+  padding: 6px 9px;
+  font-weight: 600;
+}
+
+.mood-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.mood-presets .w-chip {
+  font-size: 0.69rem;
+  padding: 3px 8px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 27. Fact of the Day */
+.fact-card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 11px 13px;
+  border-radius: 12px;
+  background: var(--widget-sub-bg);
+  border: 1px solid var(--widget-border);
+  border-left: 4px solid var(--brand);
+}
+
+.fact-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.fact-cat {
+  font-family: var(--font-display);
+  font-size: 0.69rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--brand);
+  background: var(--brand-soft);
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+}
+
+body[data-surface="dark"] .fact-cat {
+  color: var(--glacier);
+}
+
+.fact-text {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 500;
+  line-height: 1.44;
+  color: var(--widget-text);
+}
+
+/* 28. Brain Break (Guided Breathing) */
+.breathe-stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--widget-sub-bg);
+  border: 1px solid var(--widget-border);
+}
+
+.breathe-circle {
+  width: 108px;
+  height: 108px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #2BA2C4, #0B4B5E);
+  color: #FFFFFF;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 26px rgba(11, 75, 94, 0.28);
+  transition: transform 3.8s ease-in-out;
+}
+
+.breathe-circle.expand {
+  transform: scale(1.22);
+}
+
+.breathe-circle span {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  opacity: 0.9;
+}
+
+.breathe-circle strong {
+  font-family: var(--font-display);
+  font-size: 1.9rem;
+  font-weight: 800;
+}
+
+/* 29. Quick Rules Reminder */
+.rules-score-pill {
+  font-family: var(--font-display);
+  font-size: 0.74rem;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--brand-soft);
+  color: var(--brand-deep);
+}
+
+body[data-surface="dark"] .rules-score-pill {
+  color: var(--glacier);
+}
+
+.rule-spotlight {
+  position: relative;
+  padding: 10px 30px 10px 12px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #1B7D9B, #0B4B5E);
+  color: #FFFFFF;
+  margin-bottom: 9px;
+}
+
+.rules-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1;
+  overflow-y: auto;
+}
+
+.rule-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 9px;
+  background: var(--widget-sub-bg);
+  border: 1px solid transparent;
+  font-size: 0.82rem;
+}
+
+.rule-row.is-spot {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+}
+
+.rule-row.is-checked .rule-text {
+  text-decoration: line-through;
+  opacity: 0.56;
+}
+
+/* 30. On-Task Data & Chart */
+.ontask-chart-box {
+  background: var(--widget-sub-bg);
+  border: 1px solid var(--widget-border);
+  border-radius: 12px;
+  padding: 8px;
+  margin-bottom: 9px;
+}
+
+.ontask-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.ontask-form {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.ontask-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 110px;
+  overflow-y: auto;
+}
+
+.ontask-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: var(--widget-sub-bg);
+  font-size: 0.79rem;
+}
+
+/* 31. School Days Left */
+.sdays-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  flex: 1;
+}
+
+.sdays-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 12px 10px;
+  border-radius: 14px;
+  background: var(--widget-sub-bg);
+  border: 1px solid var(--widget-border);
+}
+
+.sdays-card.primary {
+  background: linear-gradient(145deg, rgba(27, 125, 155, 0.14), rgba(11, 75, 94, 0.08));
+  border-color: var(--brand-border);
+}
+
+.sdays-eyebrow {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--widget-muted);
+}
+
+.sdays-num {
+  font-family: var(--font-display);
+  font-size: 2.5rem;
+  font-weight: 800;
+  line-height: 1.05;
+  color: var(--brand);
+  font-variant-numeric: tabular-nums;
+  margin: 4px 0;
+}
+
+body[data-surface="dark"] .sdays-num {
+  color: var(--glacier);
+}
+
+.sdays-lbl {
+  font-size: 0.73rem;
+  font-weight: 700;
+  color: var(--widget-text);
+}
+
+.sdays-editor {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--widget-border);
+}
+
+/* 32. Husky Bucks */
+.hb-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 11px;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #1B7D9B, #0B4B5E);
+  color: #FFFFFF;
+  margin-bottom: 9px;
+}
+
+.hb-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.hb-logo {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  object-fit: cover;
+  border: 1.5px solid rgba(146, 216, 238, 0.7);
+}
+
+.hb-title {
+  font-family: var(--font-display);
+  font-size: 0.88rem;
+  font-weight: 800;
+}
+
+.hb-sub {
+  font-size: 0.66rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #BAE6FD;
+}
+
+.hb-counter {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.hb-counter .btn-sm {
+  white-space: nowrap;
+}
+
+.hb-count-val {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.hb-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1;
+  overflow-y: auto;
+  margin-bottom: 8px;
+}
+
+.hb-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 10px;
+  background: var(--widget-sub-bg);
+  border: 1px solid var(--widget-border);
+  font-size: 0.83rem;
+  font-weight: 600;
+}
+
+.hb-amt {
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: #059669;
+  color: #FFFFFF;
+  white-space: nowrap;
+}
+
+.hb-bank {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.hb-bank .w-chip {
+  font-size: 0.7rem;
+  padding: 3px 8px;
+}
+
 /* Responsive Breakpoints */
 @media (max-width: 1480px) {
   .util-label { display: none; }
