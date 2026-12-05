@@ -8,9 +8,11 @@ A modern, zero-dependency interactive smartboard and projector display designed 
 
 - **Hosford Branding & Live Date/Time:** Always-visible Hosford Middle School header with the official Huskies logo, **Go Huskies** badge, **Friendship · Learning · Commitment** core values, and interactive live Date & Time pill.
 - **Official 2026–2027 Hosford Bell Schedules:** One-click buttons to switch between **Regular**, **Early Release (1:45 PM)**, **2pm Early Release**, and **2-Hour Late Start** schedules (periods only, plus Lunch A / B toggle), paired with a live clock and real-time countdowns for **minutes left in the current period** and **minutes left in the school day**.
-- **12 Custom Hosford Teacher Tools:**
+- **13 Custom Hosford Teacher Tools:**
+  - **Learning Targets & Exit Criteria:** Clean two-section academic board supporting **multiple Learning Targets** (`+ Target`) and checkable Exit Criteria.
+  - **Praise Board (Initials Only — No PII):** Positive shout-out board to recognize students doing the right things with quick reasons, star counters, and strict initials-only validation.
+  - **Top-Bar Red Class Warning Screen (Initials Only — No PII):** One-click full-screen crimson warning overlay alerting the class when off-task and logging follow-up actions (Email Home, Phone Call, Referral) using initials only.
   - **Why This Matters (Motivation Tool):** Four selectable classroom motivators (**The Direct Life Tool**, **Mental Conditioning**, **Foundation Block**, and **Human Perspective**), Spotlight view, and a **Student Voices** board for teachers to capture what students say about how today's learning helps their future.
-  - **Learning Target & Exit Criteria:** Clean two-section academic board dedicated strictly to the daily Learning Target and checkable Exit Criteria.
   - **Class Agenda:** Dedicated sequential lesson-flow widget with step numbering, durations, active-step highlighting, and checkoffs.
   - **Classroom Reactions (Canva Presenter Style):** One-click full-screen classroom effects with sound (*Great Job!* confetti burst, *Mic Drop*, *Applause*, *Drumroll*, *Quiet / Shhh* ripple, *Husky Pride*, *Brilliant!*, and *Calm Bubbles*).
   - **Clean Up Rap:** One-click random YouTube clean-up rap player (featuring *Mr. B's Clean Up Rap*, *Mr. Mike's Clean Up Rap*, *GoNoodle*, *Jack Hartmann*, plus custom YouTube links) with a quick clean-up checklist.

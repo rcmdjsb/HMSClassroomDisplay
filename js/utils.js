@@ -13,6 +13,34 @@ window.HosfordUtils = (function () {
     return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
   }
 
+  // ---- Strict Initials-Only Validator (Prevents Full Names / PII) ----
+  function parseInitialsOnly(raw) {
+    const cleaned = String(raw || '').trim();
+    if (!cleaned) return { ok: false, error: 'Enter student initials (e.g., A.M.).' };
+    // Reject obvious full names: any single word longer than 4 letters, or spaces separating long words
+    const tokens = cleaned.split(/[\s.,/-]+/).filter(Boolean);
+    if (!tokens.length) return { ok: false, error: 'Enter student initials (e.g., A.M.).' };
+    // Allow 1-4 initials (e.g. "AM", "A.M.", "J R K", "A.M.S.") — each token must be 1 letter, OR single 1-4 letter cluster like "AM"
+    const allLettersOnly = tokens.every((t) => /^[a-zA-Z]+$/.test(t));
+    if (!allLettersOnly) {
+      return { ok: false, error: 'Initials only (letters, e.g., A.M.) — no numbers or full names.' };
+    }
+    let letters = '';
+    if (tokens.length === 1) {
+      if (tokens[0].length > 3) {
+        return { ok: false, error: 'Initials only (max 3 letters, e.g., A.M.) — no full names for student privacy.' };
+      }
+      letters = tokens[0].toUpperCase();
+    } else {
+      if (tokens.length > 4 || tokens.some((t) => t.length > 1)) {
+        return { ok: false, error: 'Please enter initials only (e.g., A.M. or J.R.K.) — no full names (No PII).' };
+      }
+      letters = tokens.join('').toUpperCase();
+    }
+    const formatted = letters.split('').join('.') + '.';
+    return { ok: true, value: formatted };
+  }
+
   // ---- Safe HTML escaping & light rich-text sanitization ----
   function escapeHtml(str) {
     return String(str ?? '')
@@ -707,11 +735,14 @@ window.HosfordUtils = (function () {
     motLife: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>`,
     motMental: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
     motBlock: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>`,
-    motHuman: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`
+    motHuman: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`,
+    warning: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
+    praise: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.6 5.6L21 8.5l-4.5 4.4 1.1 6.1L12 16l-5.6 3 1.1-6.1L3 8.5l6.4-.9L12 2z"/></svg>`
   };
 
   return {
     uid,
+    parseInitialsOnly,
     escapeHtml,
     sanitizeHtml,
     safeUrl,

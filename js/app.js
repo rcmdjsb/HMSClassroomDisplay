@@ -762,12 +762,81 @@
     });
 
     // Native <dialog> close buttons & backdrop click
-    document.querySelectorAll('dialog.app-dialog').forEach((dlg) => {
+    document.querySelectorAll('dialog.app-dialog, dialog.warning-dialog').forEach((dlg) => {
       dlg.addEventListener('click', (e) => {
         if (e.target === dlg || e.target.closest('[data-close-dialog]')) {
           dlg.close();
         }
       });
+    });
+
+    // Top-Bar Red Class Warning Screen (Initials Only — No PII)
+    const warningDlg = document.getElementById('modal-warning');
+    const warningMsgEl = document.getElementById('warning-message-text');
+    const warningListEl = document.getElementById('warning-chips-list');
+    const warningForm = document.getElementById('warning-log-form');
+    const warningInitIn = document.getElementById('warning-initials-input');
+    const warningActSel = document.getElementById('warning-action-select');
+
+    function renderWarningLog() {
+      if (!Array.isArray(state.warningLog)) state.warningLog = [];
+      if (state.warningMessage && warningMsgEl) warningMsgEl.textContent = state.warningMessage;
+      if (!state.warningLog.length) {
+        warningListEl.innerHTML = `<div class="warning-empty">No student initials recorded. Enter initials above if emails, calls, or referrals need follow-up.</div>`;
+        return;
+      }
+      warningListEl.innerHTML = state.warningLog.map((entry) => `
+        <div class="warning-chip" data-wid="${entry.id}">
+          <span class="warning-chip-init">${U.escapeHtml(entry.initials)}</span>
+          <span class="warning-chip-act">${U.escapeHtml(entry.action)}</span>
+          <button type="button" class="warning-chip-del" data-del-warn="${entry.id}" aria-label="Remove">✕</button>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('btn-warning-screen').addEventListener('click', () => {
+      renderWarningLog();
+      U.SoundFX.play('alert');
+      warningDlg.showModal();
+    });
+
+    warningMsgEl.addEventListener('input', () => {
+      state.warningMessage = warningMsgEl.textContent.trim();
+      Store.save();
+    });
+
+    warningForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const parsed = U.parseInitialsOnly(warningInitIn.value);
+      if (!parsed.ok) {
+        U.toast(parsed.error, 3400);
+        warningInitIn.focus();
+        return;
+      }
+      if (!Array.isArray(state.warningLog)) state.warningLog = [];
+      state.warningLog.push({
+        id: U.uid('wl'),
+        initials: parsed.value,
+        action: warningActSel.value || 'Email Home'
+      });
+      warningInitIn.value = '';
+      Store.save();
+      renderWarningLog();
+      U.SoundFX.play('pop');
+    });
+
+    warningListEl.addEventListener('click', (e) => {
+      const delBtn = e.target.closest('[data-del-warn]');
+      if (!delBtn) return;
+      state.warningLog = (state.warningLog || []).filter((x) => x.id !== delBtn.dataset.delWarn);
+      Store.save();
+      renderWarningLog();
+    });
+
+    document.getElementById('btn-warning-clear').addEventListener('click', () => {
+      state.warningLog = [];
+      Store.save();
+      renderWarningLog();
     });
 
     // Open Modals

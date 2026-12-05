@@ -71,6 +71,10 @@
       </div>
 
       <div class="utility-actions">
+        <button type="button" class="util-btn warning-trigger" id="btn-warning-screen" title="Open Red Class Off-Task Warning Screen">
+          <span class="util-icon" data-icon="warning"></span>
+          <span class="util-label">Warning</span>
+        </button>
         <button type="button" class="util-btn" id="btn-annotate" title="Annotate over entire screen (A)" aria-pressed="false">
           <span class="util-icon" data-icon="pen"></span>
           <span class="util-label">Annotate</span>
@@ -137,7 +141,7 @@
         <p class="drawer-subtitle">Add interactive tools to your Hosford classroom canvas</p>
       </div>
       <div class="drawer-header-right">
-        <input type="search" id="widget-search" class="widget-search" placeholder="Filter 37 widgets..." aria-label="Search widgets">
+        <input type="search" id="widget-search" class="widget-search" placeholder="Filter 38 widgets..." aria-label="Search widgets">
         <button type="button" class="icon-btn dark-icon" id="btn-close-drawer" aria-label="Close widget drawer">
           <span data-icon="close"></span>
         </button>
@@ -332,6 +336,48 @@
           <div><kbd>W</kbd> Open Widget Library</div>
           <div><kbd>Esc</kbd> Close Drawer / Exit Draw</div>
         </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Native Full-Screen Red Class Warning Overlay (Initials Only — No PII) -->
+  <dialog id="modal-warning" class="warning-dialog" aria-labelledby="warning-screen-title">
+    <div class="warning-screen-inner">
+      <div class="warning-top-row">
+        <span class="warning-badge-pill">
+          <span data-icon="warning" aria-hidden="true"></span>
+          CLASS OFF-TASK WARNING
+        </span>
+        <button type="button" class="warning-close-btn" data-close-dialog>Return to Class (Esc)</button>
+      </div>
+
+      <h2 id="warning-screen-title" class="warning-headline">Pause &amp; Refocus Immediately</h2>
+      <p class="warning-message" contenteditable="true" id="warning-message-text">
+        The class is currently too off task. If classroom expectations are not met immediately, parent emails, phone calls, or referrals will be entered.
+      </p>
+
+      <div class="warning-log-panel">
+        <div class="warning-log-head">
+          <div>
+            <h3>Follow-Up Log — Initials Only (No PII)</h3>
+            <p class="warning-privacy-note">For student privacy, enter <strong>initials only</strong> (e.g., A.M. or J.R.K.) — never full names.</p>
+          </div>
+          <button type="button" class="warning-clear-btn" id="btn-warning-clear">Clear List</button>
+        </div>
+
+        <form id="warning-log-form" class="warning-form">
+          <input type="text" id="warning-initials-input" class="warning-input initials" maxlength="7"
+            placeholder="Initials (e.g., A.M.)" aria-label="Student initials only">
+          <select id="warning-action-select" class="warning-select" aria-label="Follow-up action">
+            <option value="Email Home">Email Home</option>
+            <option value="Phone Call">Phone Call</option>
+            <option value="Referral">Referral</option>
+            <option value="Warning">Warning</option>
+          </select>
+          <button type="submit" class="warning-add-btn">Record Initials</button>
+        </form>
+
+        <div id="warning-chips-list" class="warning-chips-list"></div>
       </div>
     </div>
   </dialog>

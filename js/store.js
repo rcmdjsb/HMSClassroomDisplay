@@ -12,6 +12,7 @@ window.HosfordStore = (function () {
     { type: 'learningTarget', name: 'Learning Target', category: 'Hosford Tools', desc: 'Learning target & exit criteria', icon: 'target', w: 430, h: 315, dock: true },
     { type: 'agenda', name: 'Class Agenda', category: 'Hosford Tools', desc: 'Step-by-step daily lesson flow', icon: 'agenda', w: 365, h: 320, dock: true },
     { type: 'motivation', name: 'Why It Matters', category: 'Hosford Tools', desc: '4 motivators + student voices', icon: 'motivation', w: 500, h: 430, dock: true },
+    { type: 'studentPraise', name: 'Praise Board', category: 'Hosford Tools', desc: 'Shout-outs (initials only, no PII)', icon: 'praise', w: 375, h: 350, dock: true },
     { type: 'reactions', name: 'Reactions', category: 'Hosford Tools', desc: 'Confetti, mic drop, applause & more', icon: 'reactions', w: 365, h: 280, dock: true },
     { type: 'cleanUp', name: 'Clean Up Rap', category: 'Hosford Tools', desc: 'Random YouTube clean-up rap songs', icon: 'cleanUp', w: 420, h: 385, dock: false },
     { type: 'teacherMood', name: 'Teacher Mode', category: 'Hosford Tools', desc: 'Mood meter, why & next action', icon: 'mood', w: 390, h: 350, dock: false },

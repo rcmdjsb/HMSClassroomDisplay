@@ -1113,11 +1113,12 @@ window.HosfordWidgets = window.HosfordWidgets || {};
   };
 
   // ------------------------------------------------------------------------
-  // 35. LEARNING TARGET & EXIT CRITERIA (Focused 2-Section Academic Board)
+  // 35. LEARNING TARGETS & EXIT CRITERIA (Multiple Targets + Exit Criteria)
   // ------------------------------------------------------------------------
   W.learningTarget = function (body, widget, ctx) {
     const d = widget.data = Object.assign({
-      fontSize: 16,
+      fontSize: 15,
+      targets: null,
       targetText: 'I can explain how our key concept works and support my thinking with evidence from today’s investigation.',
       criteria: [
         { id: U.uid('ec'), text: 'Use at least two key vocabulary terms accurately', met: false },
@@ -1126,17 +1127,33 @@ window.HosfordWidgets = window.HosfordWidgets || {};
       ]
     }, widget.data);
 
+    // Seamless migration from single targetText to multiple targets array
+    if (!Array.isArray(d.targets) || !d.targets.length) {
+      d.targets = [
+        { id: U.uid('lt'), text: d.targetText || 'I can explain how our key concept works and support my thinking with evidence.' }
+      ];
+    }
+
     function render() {
       body.innerHTML = `
         <div class="lt-section">
           <div class="lt-section-head">
-            <span class="lt-eyebrow">Learning Target</span>
+            <span class="lt-eyebrow">Learning Target${d.targets.length > 1 ? 's' : ''} (${d.targets.length})</span>
             <div class="btn-row" style="gap:4px">
               <button type="button" class="rich-btn" data-act="smaller" title="Smaller text">A−</button>
               <button type="button" class="rich-btn" data-act="larger" title="Larger text">A+</button>
+              <button type="button" class="w-chip" data-act="addTarget">+ Target</button>
             </div>
           </div>
-          <textarea class="lt-target-input" data-el="targetIn" rows="3" style="font-size:${d.fontSize}px" aria-label="Learning Target">${U.escapeHtml(d.targetText)}</textarea>
+          <div class="lt-targets-stack">
+            ${d.targets.map((t, idx) => `
+              <div class="lt-target-card" data-tid="${t.id}">
+                ${d.targets.length > 1 ? `<span class="lt-badge">LT ${idx + 1}</span>` : ''}
+                <textarea class="lt-target-input" rows="2" style="font-size:${d.fontSize}px" aria-label="Learning Target ${idx + 1}">${U.escapeHtml(t.text)}</textarea>
+                ${d.targets.length > 1 ? `<button type="button" class="w-btn lt-del-btn" data-act="delTarget" title="Remove learning target">${U.ICONS.close}</button>` : ''}
+              </div>
+            `).join('')}
+          </div>
         </div>
 
         <div class="lt-section" style="flex:1;min-height:0;display:flex;flex-direction:column;">
@@ -1156,10 +1173,18 @@ window.HosfordWidgets = window.HosfordWidgets || {};
         </div>
       `;
 
-      body.querySelector('[data-el="targetIn"]').addEventListener('input', (e) => {
-        d.targetText = e.target.value;
-        ctx.save();
+      body.querySelectorAll('.lt-target-card .lt-target-input').forEach((ta) => {
+        ta.addEventListener('input', () => {
+          const tid = ta.closest('[data-tid]').dataset.tid;
+          const item = d.targets.find((t) => t.id === tid);
+          if (item) {
+            item.text = ta.value;
+            d.targetText = d.targets[0]?.text || '';
+            ctx.save();
+          }
+        });
       });
+
       body.querySelectorAll('.lt-crit-input').forEach((inp) => {
         inp.addEventListener('change', () => {
           const cid = inp.closest('[data-cid]').dataset.cid;
@@ -1178,6 +1203,16 @@ window.HosfordWidgets = window.HosfordWidgets || {};
         render();
       } else if (act === 'larger') {
         d.fontSize = Math.min(28, d.fontSize + 1);
+        ctx.save();
+        render();
+      } else if (act === 'addTarget') {
+        d.targets.push({ id: U.uid('lt'), text: 'I can...' });
+        U.SoundFX.play('pop');
+        ctx.save();
+        render();
+      } else if (act === 'delTarget' && d.targets.length > 1) {
+        const tid = e.target.closest('[data-tid]').dataset.tid;
+        d.targets = d.targets.filter((t) => t.id !== tid);
         ctx.save();
         render();
       } else if (act === 'addCrit') {
@@ -1467,6 +1502,127 @@ window.HosfordWidgets = window.HosfordWidgets || {};
       } else if (act === 'clearVoices') {
         d.studentVoices = [];
         d.studentNotes = '';
+        ctx.save();
+        render();
+      }
+    });
+
+    render();
+  };
+
+  // ------------------------------------------------------------------------
+  // 38. PRAISE BOARD (Positive Shout-Outs — Initials Only / No PII)
+  // ------------------------------------------------------------------------
+  W.studentPraise = function (body, widget, ctx) {
+    const PRAISE_REASONS = [
+      'Focused & on task',
+      'Showing Friendship',
+      'Showing Commitment',
+      'Helping a classmate',
+      'Ready in seat at the bell',
+      'Leading by example',
+      'Great participation',
+      'Respectful listening'
+    ];
+
+    const d = widget.data = Object.assign({
+      entries: [
+        { id: U.uid('pr'), initials: 'A.M.', reason: 'Helping a classmate', stars: 1 },
+        { id: U.uid('pr'), initials: 'J.K.', reason: 'Focused & on task', stars: 2 }
+      ]
+    }, widget.data);
+
+    function render() {
+      body.innerHTML = `
+        <div class="praise-privacy-strip">
+          <span><strong>Initials Only</strong> · No full names (No PII)</span>
+          <div class="btn-row" style="gap:4px">
+            <button type="button" class="w-chip" data-act="celebrate" ${!d.entries.length ? 'disabled' : ''}>Celebrate</button>
+            <button type="button" class="w-chip" data-act="clear">Clear</button>
+          </div>
+        </div>
+
+        <form data-el="praiseForm" class="praise-form">
+          <input type="text" class="text-input praise-init-in" data-el="initIn" maxlength="7"
+            placeholder="A.M." title="Student initials only (e.g., A.M.)" aria-label="Student initials only">
+          <input type="text" class="text-input" data-el="reasonIn" list="praise-reasons-${widget.id}"
+            placeholder="Doing the right thing..." style="flex:1;padding:6px 8px;font-size:0.8rem" aria-label="Praise reason">
+          <datalist id="praise-reasons-${widget.id}">
+            ${PRAISE_REASONS.map((r) => `<option value="${U.escapeHtml(r)}"></option>`).join('')}
+          </datalist>
+          <button type="submit" class="btn-sm primary">+ Praise</button>
+        </form>
+
+        <div class="praise-quick-reasons">
+          ${PRAISE_REASONS.slice(0, 4).map((r) => `<button type="button" class="w-chip" data-fill-reason="${U.escapeHtml(r)}">${U.escapeHtml(r)}</button>`).join('')}
+        </div>
+
+        <div class="praise-list">
+          ${d.entries.map((item) => `
+            <div class="praise-card" data-pid="${item.id}">
+              <span class="praise-avatar">${U.escapeHtml(item.initials)}</span>
+              <div class="praise-info">
+                <div class="praise-reason">${U.escapeHtml(item.reason)}</div>
+              </div>
+              <button type="button" class="praise-star-btn" data-act="star" title="Add another star">
+                ★ ${item.stars}
+              </button>
+              <button type="button" class="w-btn" data-act="del" title="Remove">${U.ICONS.close}</button>
+            </div>
+          `).join('') || '<div class="muted-text" style="text-align:center;padding:18px 8px">Recognize Huskies doing the right things! Enter student initials above.</div>'}
+        </div>
+      `;
+
+      body.querySelector('[data-el="praiseForm"]').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const initInput = body.querySelector('[data-el="initIn"]');
+        const reasonInput = body.querySelector('[data-el="reasonIn"]');
+        const parsed = U.parseInitialsOnly(initInput.value);
+        if (!parsed.ok) {
+          U.toast(parsed.error, 3200);
+          initInput.focus();
+          return;
+        }
+        const reason = reasonInput.value.trim() || 'Doing the right thing!';
+        const existing = d.entries.find((x) => x.initials === parsed.value && x.reason.toLowerCase() === reason.toLowerCase());
+        if (existing) {
+          existing.stars++;
+        } else {
+          d.entries.unshift({ id: U.uid('pr'), initials: parsed.value, reason, stars: 1 });
+        }
+        U.SoundFX.play('marimba');
+        ctx.save();
+        render();
+      });
+    }
+
+    body.addEventListener('click', (e) => {
+      const fill = e.target.closest('[data-fill-reason]');
+      if (fill) {
+        const rIn = body.querySelector('[data-el="reasonIn"]');
+        if (rIn) { rIn.value = fill.dataset.fillReason; body.querySelector('[data-el="initIn"]')?.focus(); }
+        return;
+      }
+      const act = e.target.closest('[data-act]')?.dataset.act;
+      if (!act) return;
+      if (act === 'celebrate' && d.entries.length) {
+        U.triggerReaction('greatJob');
+      } else if (act === 'clear') {
+        d.entries = [];
+        ctx.save();
+        render();
+      } else if (act === 'star') {
+        const pid = e.target.closest('[data-pid]').dataset.pid;
+        const item = d.entries.find((x) => x.id === pid);
+        if (item) {
+          item.stars++;
+          U.SoundFX.play('pop');
+          ctx.save();
+          render();
+        }
+      } else if (act === 'del') {
+        const pid = e.target.closest('[data-pid]').dataset.pid;
+        d.entries = d.entries.filter((x) => x.id !== pid);
         ctx.save();
         render();
       }
