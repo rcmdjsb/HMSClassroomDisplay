@@ -4689,6 +4689,170 @@ body[data-surface="dark"] .praise-star-btn,
   color: #FCD34D;
 }
 
+/* 39. High School Grade Pathways (8th Grade Transition Audit) */
+.hsp-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.hsp-eyebrow {
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--brand);
+}
+
+.hsp-lead {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--widget-text);
+  margin-top: 2px;
+}
+
+.hsp-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  flex: 1;
+  min-height: 245px;
+}
+
+.hsp-grid.is-focused {
+  grid-template-columns: 1fr;
+}
+
+.hsp-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1.5px solid var(--p-border, var(--widget-border));
+  background: var(--p-bg, var(--widget-sub-bg));
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.hsp-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(7, 42, 53, 0.14);
+}
+
+.hsp-card.tone-danger {
+  --p-head: linear-gradient(135deg, #DC2626, #991B1B);
+  --p-bg: rgba(254, 242, 242, 0.94);
+  --p-border: rgba(220, 38, 38, 0.34);
+  --p-foot-bg: rgba(220, 38, 38, 0.13);
+  --p-foot-text: #991B1B;
+}
+
+.hsp-card.tone-borderline {
+  --p-head: linear-gradient(135deg, #D97706, #B45309);
+  --p-bg: rgba(255, 251, 235, 0.95);
+  --p-border: rgba(217, 119, 6, 0.36);
+  --p-foot-bg: rgba(217, 119, 6, 0.14);
+  --p-foot-text: #92400E;
+}
+
+.hsp-card.tone-opportunity {
+  --p-head: linear-gradient(135deg, #059669, #0B4B5E);
+  --p-bg: rgba(236, 253, 245, 0.95);
+  --p-border: rgba(5, 150, 105, 0.36);
+  --p-foot-bg: rgba(5, 150, 105, 0.15);
+  --p-foot-text: #065F46;
+}
+
+body[data-surface="dark"] .hsp-card.tone-danger,
+.widget[data-wtheme="pine"] .hsp-card.tone-danger,
+.widget[data-wtheme="slate"] .hsp-card.tone-danger {
+  --p-bg: rgba(127, 29, 29, 0.32);
+  --p-foot-text: #FECACA;
+}
+
+body[data-surface="dark"] .hsp-card.tone-borderline,
+.widget[data-wtheme="pine"] .hsp-card.tone-borderline,
+.widget[data-wtheme="slate"] .hsp-card.tone-borderline {
+  --p-bg: rgba(146, 64, 14, 0.3);
+  --p-foot-text: #FDE68A;
+}
+
+body[data-surface="dark"] .hsp-card.tone-opportunity,
+.widget[data-wtheme="pine"] .hsp-card.tone-opportunity,
+.widget[data-wtheme="slate"] .hsp-card.tone-opportunity {
+  --p-bg: rgba(6, 78, 59, 0.35);
+  --p-foot-text: #A7F3D0;
+}
+
+.hsp-card-head {
+  padding: 10px 11px;
+  background: var(--p-head);
+  color: #FFFFFF;
+  text-align: center;
+}
+
+.hsp-card-head h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.hsp-bullets {
+  margin: 0;
+  padding: 11px 12px 10px 24px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--widget-text);
+}
+
+.hsp-grid.is-focused .hsp-bullets {
+  font-size: 0.96rem;
+  gap: 9px;
+}
+
+.hsp-card-foot {
+  padding: 7px 10px;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 0.67rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  background: var(--p-foot-bg);
+  color: var(--p-foot-text);
+}
+
+.hsp-reflection-box {
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px solid var(--widget-border);
+}
+
+.hsp-ref-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 5px;
+}
+
+.hsp-ref-q {
+  font-family: var(--font-display);
+  font-size: 0.88rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+  color: var(--widget-text);
+}
+
 /* Responsive Breakpoints */
 @media (max-width: 1480px) {
   .util-label { display: none; }

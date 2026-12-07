@@ -19,6 +19,7 @@ window.HosfordStore = (function () {
     { type: 'rulesReminder', name: 'Rules Reminder', category: 'Hosford Tools', desc: 'Hosford checklist, spotlight & notes', icon: 'rules', w: 370, h: 380, dock: false },
     { type: 'huskyBucks', name: 'Husky Bucks', category: 'Hosford Tools', desc: 'How to earn school currency today', icon: 'bucks', w: 370, h: 365, dock: false },
     { type: 'schoolDaysLeft', name: 'School Days', category: 'Hosford Tools', desc: 'Q1–Q4, 8th grade promotion & HS checklist', icon: 'schoolDays', w: 465, h: 385, dock: true },
+    { type: 'hsPathways', name: 'HS Pathways', category: 'Hosford Tools', desc: 'Danger Zone, Borderline & Opportunity', icon: 'pathways', w: 680, h: 435, dock: false },
     { type: 'onTaskTracker', name: 'On-Task Chart', category: 'Hosford Tools', desc: 'Track on-task students by segment', icon: 'chart', w: 450, h: 400, dock: false },
     { type: 'factOfDay', name: 'Fact of the Day', category: 'Hosford Tools', desc: 'Daily fun fact + custom facts', icon: 'fact', w: 365, h: 270, dock: false },
     { type: 'brainBreak', name: 'Brain Break', category: 'Hosford Tools', desc: 'Quick break videos & box breathing', icon: 'brain', w: 430, h: 365, dock: false },

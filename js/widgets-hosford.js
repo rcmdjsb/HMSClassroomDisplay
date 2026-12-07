@@ -1726,4 +1726,149 @@ window.HosfordWidgets = window.HosfordWidgets || {};
 
     render();
   };
+
+  // ------------------------------------------------------------------------
+  // 39. HIGH SCHOOL GRADE PATHWAYS (8th Grade Transition Audit)
+  // ------------------------------------------------------------------------
+  const HS_PATHWAYS = [
+    {
+      id: 'danger',
+      title: 'The Danger Zone',
+      tone: 'danger',
+      bullets: [
+        'You are not ready for high school.',
+        'You don’t pass some classes.',
+        'You will need to make up credits or you will NOT graduate.',
+        'You will not be eligible for sports.'
+      ],
+      footer: 'THIS OPTION IS NOT RECOMMENDED'
+    },
+    {
+      id: 'borderline',
+      title: 'The Borderline Pathway',
+      tone: 'borderline',
+      bullets: [
+        'You are somewhat ready for high school.',
+        'You get mostly Cs.',
+        'You may be academically eligible to play sports, but it will be close if your grades drop.',
+        'Fewer four-year direct options and limited merit scholarships out of high school.'
+      ],
+      footer: 'LIMITED OPTIONS · STAY ALERT'
+    },
+    {
+      id: 'opportunity',
+      title: 'The Opportunity Pathway',
+      tone: 'opportunity',
+      bullets: [
+        'You are completely ready for high school.',
+        'You earn As and Bs.',
+        'You will be in a position to apply to and go to college.',
+        'You have many different options for your future.'
+      ],
+      footer: 'THIS IS THE RECOMMENDED OPTION'
+    }
+  ];
+
+  const HS_REFLECTIONS = [
+    'Which pathway gives you the most options?',
+    'What obstacles stand between you and the Opportunity Pathway?',
+    'Why is it important to not wait until the 4th quarter to lock in your high school habits?'
+  ];
+
+  W.hsPathways = function (body, widget, ctx) {
+    const d = widget.data = Object.assign({
+      focusedId: '',
+      showReflection: false,
+      reflectionIdx: 0,
+      notes: ''
+    }, widget.data);
+
+    function render() {
+      const visible = d.focusedId
+        ? HS_PATHWAYS.filter((p) => p.id === d.focusedId)
+        : HS_PATHWAYS;
+
+      body.innerHTML = `
+        <div class="hsp-banner">
+          <div>
+            <div class="hsp-eyebrow">8th Grade Transition Audit · High School Pathways</div>
+            <div class="hsp-lead">Your actions now in 8th grade put you on a pathway in high school.</div>
+          </div>
+          <div class="btn-row" style="gap:5px;flex-shrink:0">
+            ${d.focusedId ? '<button type="button" class="w-chip active" data-act="showAll">Show All 3</button>' : ''}
+            <button type="button" class="w-chip ${d.showReflection ? 'active' : ''}" data-act="toggleRef">Reflection</button>
+            <button type="button" class="w-chip" data-act="openChecklist">HS Checklist</button>
+          </div>
+        </div>
+
+        <div class="hsp-grid ${d.focusedId ? 'is-focused' : ''}">
+          ${visible.map((p) => `
+            <article class="hsp-card tone-${p.tone} ${d.focusedId === p.id ? 'focused' : ''}" data-path="${p.id}" tabindex="0" role="button" title="Click to focus or compare all 3 pathways">
+              <header class="hsp-card-head">
+                <h3>${U.escapeHtml(p.title)}</h3>
+              </header>
+              <ul class="hsp-bullets">
+                ${p.bullets.map((b) => `<li>${U.escapeHtml(b)}</li>`).join('')}
+              </ul>
+              <footer class="hsp-card-foot">${U.escapeHtml(p.footer)}</footer>
+            </article>
+          `).join('')}
+        </div>
+
+        ${d.showReflection ? `
+          <div class="hsp-reflection-box">
+            <div class="hsp-ref-head">
+              <span class="lt-eyebrow">Class Reflection Prompt (${d.reflectionIdx + 1} / ${HS_REFLECTIONS.length})</span>
+              <button type="button" class="w-chip" data-act="nextPrompt">Next Question</button>
+            </div>
+            <div class="hsp-ref-q">${U.escapeHtml(HS_REFLECTIONS[d.reflectionIdx % HS_REFLECTIONS.length])}</div>
+            <textarea class="text-area" rows="2" data-el="refNotes" placeholder="Type class discussion takeaways..." style="font-size:0.8rem;padding:6px 9px">${U.escapeHtml(d.notes)}</textarea>
+          </div>
+        ` : ''}
+      `;
+
+      const notesEl = body.querySelector('[data-el="refNotes"]');
+      if (notesEl) {
+        notesEl.addEventListener('input', (e) => {
+          d.notes = e.target.value;
+          ctx.save();
+        });
+      }
+    }
+
+    body.addEventListener('click', (e) => {
+      const act = e.target.closest('[data-act]')?.dataset.act;
+      if (act === 'showAll') {
+        d.focusedId = '';
+        ctx.save();
+        render();
+        return;
+      }
+      if (act === 'toggleRef') {
+        d.showReflection = !d.showReflection;
+        ctx.save();
+        render();
+        return;
+      }
+      if (act === 'nextPrompt') {
+        d.reflectionIdx = (d.reflectionIdx + 1) % HS_REFLECTIONS.length;
+        ctx.save();
+        render();
+        return;
+      }
+      if (act === 'openChecklist') {
+        window.HosfordApp?.openHsChecklist();
+        return;
+      }
+      const card = e.target.closest('[data-path]');
+      if (card) {
+        d.focusedId = d.focusedId === card.dataset.path ? '' : card.dataset.path;
+        U.SoundFX.play('pop');
+        ctx.save();
+        render();
+      }
+    });
+
+    render();
+  };
 })(window.HosfordWidgets, window.HosfordUtils);
