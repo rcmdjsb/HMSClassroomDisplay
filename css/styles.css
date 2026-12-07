@@ -153,6 +153,18 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .bg-layer {
   background-size: cover;
   background-position: center;
+  background-repeat: no-repeat;
+}
+
+body.has-custom-bg-image .bg-layer {
+  background-size: cover !important;
+  background-position: center center !important;
+  background-repeat: no-repeat !important;
+}
+
+body.has-custom-bg-image .bg-pattern,
+body.has-custom-bg-image .bg-horizon {
+  display: none;
 }
 
 /* Delicate PNW pine mountain silhouette accent along bottom horizon */

@@ -42,14 +42,25 @@
     document.body.classList.toggle('compact-header', !!s.compactHeader);
     U.SoundFX.enabled = s.soundEnabled !== false;
 
+    document.body.classList.toggle('has-custom-bg-image', Boolean(s.customBgImage));
+
     if (s.customBgImage) {
       bgLayer.style.backgroundImage = `url("${s.customBgImage}")`;
-      bgLayer.style.backgroundColor = '';
+      bgLayer.style.backgroundSize = 'cover';
+      bgLayer.style.backgroundPosition = 'center center';
+      bgLayer.style.backgroundRepeat = 'no-repeat';
+      bgLayer.style.backgroundColor = '#072A35';
     } else if (s.customBgColor) {
       bgLayer.style.backgroundImage = 'none';
+      bgLayer.style.backgroundSize = '';
+      bgLayer.style.backgroundPosition = '';
+      bgLayer.style.backgroundRepeat = '';
       bgLayer.style.backgroundColor = s.customBgColor;
     } else {
       bgLayer.style.backgroundImage = '';
+      bgLayer.style.backgroundSize = '';
+      bgLayer.style.backgroundPosition = '';
+      bgLayer.style.backgroundRepeat = '';
       bgLayer.style.backgroundColor = '';
     }
 
