@@ -686,54 +686,76 @@ window.HosfordWidgets = window.HosfordWidgets || {};
   };
 
   // ------------------------------------------------------------------------
-  // 31. SCHOOL DAYS LEFT (Quarter & School Year — School Days Only · PPS 2026-27)
+  // 31. SCHOOL DAYS COUNTDOWN (PPS & Hosford 2026-27 · Per-Quarter, Full Year
+  //     & Separate 8th Grade Early Promotion + High School Readiness Checklist)
   // ------------------------------------------------------------------------
   const PPS_2026_27_HOLIDAYS = [
     '2026-09-07', // Labor Day
     '2026-10-09', // Statewide Inservice
-    '2026-10-29', '2026-10-30', // Q1 Grading/Planning
+    '2026-10-29', '2026-10-30', // Q1 Grading & Planning Days
     '2026-11-11', // Veterans Day
     '2026-11-23', '2026-11-24', '2026-11-25', '2026-11-26', '2026-11-27', // Conferences & Thanksgiving
     '2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25', // Winter Break wk 1
     '2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31', '2027-01-01', // Winter Break wk 2
-    '2027-01-18', // MLK Day
-    '2027-01-25', // Semester Grading Day
+    '2027-01-18', // MLK Jr. Day
+    '2027-01-25', // Semester 1 Grading Day
     '2027-02-15', // Presidents Day
     '2027-03-22', '2027-03-23', '2027-03-24', '2027-03-25', '2027-03-26', // Spring Break
-    '2027-04-05', // Q3 Grading Day
+    '2027-04-08', '2027-04-09', // Q3 Grading & Planning Days
     '2027-05-31'  // Memorial Day
+  ];
+
+  const DEFAULT_PPS_QUARTERS = [
+    { name: 'Q1', label: 'Quarter 1', start: '2026-08-26', end: '2026-10-28' },
+    { name: 'Q2', label: 'Quarter 2', start: '2026-11-02', end: '2027-01-22' },
+    { name: 'Q3', label: 'Quarter 3', start: '2027-01-26', end: '2027-04-07' },
+    { name: 'Q4', label: 'Quarter 4', start: '2027-04-12', end: '2027-06-08' }
   ];
 
   W.schoolDaysLeft = function (body, widget, ctx) {
     const d = widget.data = Object.assign({
-      quarters: [
-        { name: 'Quarter 1', end: '2026-10-28' },
-        { name: 'Quarter 2', end: '2027-01-22' },
-        { name: 'Quarter 3', end: '2027-04-02' },
-        { name: 'Quarter 4', end: '2027-06-08' }
-      ],
+      yearStart: '2026-08-26',
+      quarters: JSON.parse(JSON.stringify(DEFAULT_PPS_QUARTERS)),
       yearEnd: '2027-06-08',
+      eighthPromoDate: '2027-06-04',
       holidays: PPS_2026_27_HOLIDAYS.slice(),
       showEditor: false
     }, widget.data);
+
+    // Upgrade older saved schoolDaysLeft data cleanly without losing custom dates
+    if (!d.yearStart) d.yearStart = '2026-08-26';
+    if (!d.eighthPromoDate) d.eighthPromoDate = '2027-06-04';
+    d.quarters = d.quarters.map((q, idx) => ({
+      name: q.name && q.name.startsWith('Q') && q.name.length <= 2 ? q.name : `Q${idx + 1}`,
+      label: q.label || `Quarter ${idx + 1}`,
+      start: q.start || DEFAULT_PPS_QUARTERS[idx]?.start || '2026-08-26',
+      end: q.end || DEFAULT_PPS_QUARTERS[idx]?.end || '2027-06-08'
+    }));
+    // Ensure Q3 uses updated PPS Apr 7 end if still on old placeholder Apr 2
+    if (d.quarters[2] && d.quarters[2].end === '2027-04-02') {
+      d.quarters[2].end = '2027-04-07';
+    }
+
+    function parseIso(iso) {
+      const [y, m, day] = String(iso || '').split('-').map(Number);
+      return new Date(y || 2026, (m || 1) - 1, day || 1);
+    }
 
     function toKey(dt) {
       return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
     }
 
-    function countSchoolDays(endIso, holidaySet) {
-      if (!endIso) return 0;
-      const [ey, em, ed] = endIso.split('-').map(Number);
-      const end = new Date(ey, (em || 1) - 1, ed || 1);
-      const cur = new Date();
-      cur.setHours(0, 0, 0, 0);
-      if (cur > end) return 0;
+    function countSchoolDaysBetween(startDt, endDt, holidaySet) {
+      const s = new Date(startDt);
+      const e = new Date(endDt);
+      s.setHours(0, 0, 0, 0);
+      e.setHours(0, 0, 0, 0);
+      if (s > e) return 0;
       let count = 0;
-      const iter = new Date(cur);
-      while (iter <= end) {
+      const iter = new Date(s);
+      while (iter <= e) {
         const dow = iter.getDay();
-        const key = toKey(iter);
-        if (dow !== 0 && dow !== 6 && !holidaySet.has(key)) {
+        if (dow !== 0 && dow !== 6 && !holidaySet.has(toKey(iter))) {
           count++;
         }
         iter.setDate(iter.getDate() + 1);
@@ -742,56 +764,129 @@ window.HosfordWidgets = window.HosfordWidgets || {};
     }
 
     function fmtShort(iso) {
-      const [y, m, day] = String(iso || '').split('-').map(Number);
-      if (!y) return iso;
-      return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
-        .format(new Date(y, (m || 1) - 1, day || 1));
+      if (!iso) return '';
+      return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' }).format(parseIso(iso));
     }
 
     function render() {
       const holidaySet = new Set(d.holidays);
-      const todayKey = toKey(new Date());
-      const activeQuarter = d.quarters.find((q) => q.end >= todayKey) || d.quarters[d.quarters.length - 1];
-      const qDays = countSchoolDays(activeQuarter.end, holidaySet);
-      const yDays = countSchoolDays(d.yearEnd, holidaySet);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const todayKey = toKey(today);
+
+      const yearStartDt = parseIso(d.yearStart);
+      const yearEndDt = parseIso(d.yearEnd);
+      const eighthEndDt = parseIso(d.eighthPromoDate);
+
+      const totalYearDays = Math.max(1, countSchoolDaysBetween(yearStartDt, yearEndDt, holidaySet));
+      const remYearDays = countSchoolDaysBetween(today, yearEndDt, holidaySet);
+      const yearPct = Math.max(0, Math.min(100, Math.round(((totalYearDays - remYearDays) / totalYearDays) * 100)));
+
+      const total8thDays = Math.max(1, countSchoolDaysBetween(yearStartDt, eighthEndDt, holidaySet));
+      const rem8thDays = countSchoolDaysBetween(today, eighthEndDt, holidaySet);
+      const eighthPct = Math.max(0, Math.min(100, Math.round(((total8thDays - rem8thDays) / total8thDays) * 100)));
+
+      const activeQ = d.quarters.find((q) => q.end >= todayKey) || d.quarters[d.quarters.length - 1];
+      const activeQRem = countSchoolDaysBetween(today, parseIso(activeQ.end), holidaySet);
+
+      const quarterCards = d.quarters.map((q, idx) => {
+        const qStart = parseIso(q.start);
+        const qEnd = parseIso(q.end);
+        const isLastQ = idx === d.quarters.length - 1;
+        const qTotal = Math.max(1, countSchoolDaysBetween(qStart, qEnd, holidaySet));
+        let status = 'Upcoming';
+        let rem = qTotal;
+        let eighthQRem = isLastQ ? countSchoolDaysBetween(qStart, eighthEndDt, holidaySet) : qTotal;
+
+        if (todayKey > q.end) {
+          status = 'Done';
+          rem = 0;
+          eighthQRem = 0;
+        } else if (todayKey >= q.start && todayKey <= q.end) {
+          status = 'Now';
+          rem = countSchoolDaysBetween(today, qEnd, holidaySet);
+          eighthQRem = isLastQ ? countSchoolDaysBetween(today, eighthEndDt, holidaySet) : rem;
+        }
+
+        const qPct = status === 'Done' ? 100 : status === 'Upcoming' ? 0 : Math.round(((qTotal - rem) / qTotal) * 100);
+        return `
+          <div class="sdays-qcard ${status === 'Now' ? 'is-now' : ''} ${status === 'Done' ? 'is-done' : ''}">
+            <div class="sdays-qhead">
+              <strong>${U.escapeHtml(q.name)}</strong>
+              <span class="sdays-qstatus">${status}</span>
+            </div>
+            <div class="sdays-qnum">${rem}</div>
+            <div class="sdays-qsub">${isLastQ ? `8th: ${eighthQRem}d` : `of ${qTotal}d`}</div>
+            <div class="sdays-qdate">Ends ${U.escapeHtml(fmtShort(q.end))}</div>
+            <div class="sdays-qbar"><div style="width:${qPct}%"></div></div>
+          </div>
+        `;
+      }).join('');
 
       body.innerHTML = `
-        <div class="sdays-grid">
-          <div class="sdays-card primary">
-            <span class="sdays-eyebrow">${U.escapeHtml(activeQuarter.name)} Ends ${U.escapeHtml(fmtShort(activeQuarter.end))}</span>
-            <div class="sdays-num">${qDays}</div>
-            <span class="sdays-lbl">School Days Left in Quarter</span>
+        <div class="sdays-hero-grid">
+          <div class="sdays-card eighth-focus">
+            <div class="sdays-top-tag">8th Grade · Early Promotion</div>
+            <div class="sdays-num">${rem8thDays}</div>
+            <span class="sdays-lbl">School Days Until High School</span>
+            <span class="sdays-eyebrow">Promotion ${U.escapeHtml(fmtShort(d.eighthPromoDate))} · ${eighthPct}% of 8th Grade gone</span>
+            <div class="sdays-progress"><div style="width:${eighthPct}%"></div></div>
           </div>
           <div class="sdays-card">
-            <span class="sdays-eyebrow">Last Day · ${U.escapeHtml(fmtShort(d.yearEnd))}</span>
-            <div class="sdays-num">${yDays}</div>
+            <div class="sdays-top-tag subtle">6th &amp; 7th · Full School Year</div>
+            <div class="sdays-num">${remYearDays}</div>
             <span class="sdays-lbl">School Days Left in Year</span>
+            <span class="sdays-eyebrow">Last Day ${U.escapeHtml(fmtShort(d.yearEnd))} · ${yearPct}% complete</span>
+            <div class="sdays-progress subtle"><div style="width:${yearPct}%"></div></div>
           </div>
         </div>
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px">
-          <span class="muted-text" style="font-size:0.73rem">Excludes weekends &amp; ${d.holidays.length} PPS non-school days</span>
-          <button type="button" class="w-chip" data-act="toggleEdit">${d.showEditor ? 'Done Editing' : 'Edit Dates'}</button>
+
+        <div class="sdays-q-section">
+          <div class="sdays-q-label">School Days Left by Quarter (PPS 2026–27)</div>
+          <div class="sdays-q-grid">${quarterCards}</div>
         </div>
+
+        <div class="sdays-footer-bar">
+          <button type="button" class="btn-sm primary hs-check-btn" data-act="openHsChecklist">
+            ${U.ICONS.rules} High School Readiness Checklist
+          </button>
+          <button type="button" class="w-chip" data-act="toggleEdit">${d.showEditor ? 'Done' : 'Edit Dates'}</button>
+        </div>
+
         ${d.showEditor ? `
           <div class="sdays-editor">
             <div class="form-grid-2" style="gap:6px">
+              <label class="field-label" style="margin:0">8th Grade Promotion Date
+                <input type="date" class="text-input" data-el="eighthIn" value="${d.eighthPromoDate}" style="padding:4px 6px;font-size:0.76rem">
+              </label>
+              <label class="field-label" style="margin:0">Last Day of School (6th–7th)
+                <input type="date" class="text-input" data-el="yearEndIn" value="${d.yearEnd}" style="padding:4px 6px;font-size:0.76rem">
+              </label>
               ${d.quarters.map((q, i) => `
-                <label class="field-label" style="margin:0">${U.escapeHtml(q.name)} End
+                <label class="field-label" style="margin:0">${U.escapeHtml(q.name)} End Date
                   <input type="date" class="text-input" data-qidx="${i}" value="${q.end}" style="padding:4px 6px;font-size:0.76rem">
                 </label>
               `).join('')}
             </div>
-            <label class="field-label" style="margin-top:6px">Last Day of School
-              <input type="date" class="text-input" data-el="yearEndIn" value="${d.yearEnd}" style="padding:4px 6px;font-size:0.76rem">
-            </label>
-            <label class="field-label" style="margin-top:6px">Non-School / Holiday Dates (YYYY-MM-DD, comma separated)
-              <textarea class="text-area" rows="2" data-el="holIn" style="font-size:0.72rem;padding:5px">${U.escapeHtml(d.holidays.join(', '))}</textarea>
+            <label class="field-label" style="margin-top:6px">PPS Non-School / Holiday Dates (${d.holidays.length} days · YYYY-MM-DD)
+              <textarea class="text-area" rows="2" data-el="holIn" style="font-size:0.71rem;padding:5px">${U.escapeHtml(d.holidays.join(', '))}</textarea>
             </label>
           </div>
         ` : ''}
       `;
 
       if (d.showEditor) {
+        body.querySelector('[data-el="eighthIn"]').addEventListener('change', (e) => {
+          d.eighthPromoDate = e.target.value;
+          ctx.save();
+          render();
+        });
+        body.querySelector('[data-el="yearEndIn"]').addEventListener('change', (e) => {
+          d.yearEnd = e.target.value;
+          if (d.quarters[3]) d.quarters[3].end = e.target.value;
+          ctx.save();
+          render();
+        });
         body.querySelectorAll('[data-qidx]').forEach((inp) => {
           inp.addEventListener('change', () => {
             d.quarters[Number(inp.dataset.qidx)].end = inp.value;
@@ -799,23 +894,24 @@ window.HosfordWidgets = window.HosfordWidgets || {};
             render();
           });
         });
-        body.querySelector('[data-el="yearEndIn"]').addEventListener('change', (e) => {
-          d.yearEnd = e.target.value;
-          ctx.save();
-          render();
-        });
         body.querySelector('[data-el="holIn"]').addEventListener('change', (e) => {
           d.holidays = e.target.value.split(/[,\s]+/).map((s) => s.trim()).filter((s) => /^\d{4}-\d{2}-\d{2}$/.test(s));
           ctx.save();
           render();
         });
       }
+
+      // Keep latest callout text ready for the HS Readiness Checklist modal
+      body.dataset.hsCallout = `Only ${rem8thDays} school days left until 8th Grade Promotion (${fmtShort(d.eighthPromoDate)}) and ${activeQRem} school days left in ${activeQ.label}!`;
     }
 
     body.addEventListener('click', (e) => {
-      if (e.target.closest('[data-act="toggleEdit"]')) {
+      const act = e.target.closest('[data-act]')?.dataset.act;
+      if (act === 'toggleEdit') {
         d.showEditor = !d.showEditor;
         render();
+      } else if (act === 'openHsChecklist') {
+        window.HosfordApp?.openHsChecklist(body.dataset.hsCallout);
       }
     });
 

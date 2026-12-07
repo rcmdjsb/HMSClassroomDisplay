@@ -839,6 +839,111 @@
       renderWarningLog();
     });
 
+    // High School Readiness Checklist Modal (8th Grade Transition)
+    const HS_CHECKLIST_SECTIONS = [
+      {
+        title: 'Time & Responsibility',
+        accent: '#1B7D9B',
+        icon: 'clock',
+        items: [
+          { id: 'hs1', label: 'Punctuality', desc: 'Arriving to class on time and seated before the bell.' },
+          { id: 'hs2', label: 'Organization', desc: 'Tracking your own assignments, tests, and project deadlines.' },
+          { id: 'hs3', label: 'Self-Management', desc: 'Starting homework without needing multiple reminders.' }
+        ]
+      },
+      {
+        title: 'Mindset & Focus',
+        accent: '#059669',
+        icon: 'motMental',
+        items: [
+          { id: 'hs4', label: 'Sustained Focus', desc: 'Getting right to work and staying focused through class.' },
+          { id: 'hs5', label: 'Curiosity', desc: 'Asking thoughtful questions and diving deeper into topics.' },
+          { id: 'hs6', label: 'Distraction Control', desc: 'Stashing phones and devices out of sight during instruction.' }
+        ]
+      },
+      {
+        title: 'Communication & Growth',
+        accent: '#7C3AED',
+        icon: 'workSymbols',
+        items: [
+          { id: 'hs7', label: 'Self-Advocacy', desc: 'Emailing or talking to teachers directly when you need help or miss class.' },
+          { id: 'hs8', label: 'Collaboration', desc: 'Working respectfully and productively in team projects.' },
+          { id: 'hs9', label: 'Resilience', desc: 'Learning from mistakes and trying new study strategies when challenged.' }
+        ]
+      }
+    ];
+
+    const hsDlg = document.getElementById('modal-hs-checklist');
+    const hsGroupsEl = document.getElementById('hs-checklist-groups');
+    const hsProgressEl = document.getElementById('hs-progress-pill');
+    const hsCalloutEl = document.getElementById('hs-countdown-callout');
+    const hsInteractiveView = document.getElementById('hs-interactive-view');
+    const hsPosterView = document.getElementById('hs-poster-view');
+    const hsTabs = document.getElementById('hs-view-tabs');
+
+    function renderHsChecklist(calloutText) {
+      if (!state.hsChecklistChecks || typeof state.hsChecklistChecks !== 'object') {
+        state.hsChecklistChecks = {};
+      }
+      if (calloutText && hsCalloutEl) hsCalloutEl.textContent = calloutText;
+
+      const totalItems = HS_CHECKLIST_SECTIONS.reduce((sum, s) => sum + s.items.length, 0);
+      const checkedCount = Object.values(state.hsChecklistChecks).filter(Boolean).length;
+      if (hsProgressEl) hsProgressEl.textContent = `${checkedCount} / ${totalItems} Ready`;
+
+      hsGroupsEl.innerHTML = HS_CHECKLIST_SECTIONS.map((sec) => `
+        <section class="hs-section-card" style="--hs-accent:${sec.accent}">
+          <h3 class="hs-section-title">
+            <span class="hs-sec-icon">${U.ICONS[sec.icon] || ''}</span>
+            ${U.escapeHtml(sec.title)}
+          </h3>
+          <div class="hs-items-list">
+            ${sec.items.map((it) => {
+              const checked = !!state.hsChecklistChecks[it.id];
+              return `
+                <label class="hs-item-row ${checked ? 'is-checked' : ''}">
+                  <input type="checkbox" data-hs-id="${it.id}" ${checked ? 'checked' : ''}>
+                  <span><strong>${U.escapeHtml(it.label)}:</strong> ${U.escapeHtml(it.desc)}</span>
+                </label>
+              `;
+            }).join('')}
+          </div>
+        </section>
+      `).join('');
+    }
+
+    hsGroupsEl.addEventListener('change', (e) => {
+      const id = e.target.dataset?.hsId;
+      if (!id) return;
+      if (!state.hsChecklistChecks) state.hsChecklistChecks = {};
+      state.hsChecklistChecks[id] = e.target.checked;
+      if (e.target.checked) U.SoundFX.play('pop');
+      Store.save();
+      renderHsChecklist();
+    });
+
+    document.getElementById('btn-hs-reset').addEventListener('click', () => {
+      state.hsChecklistChecks = {};
+      Store.save();
+      renderHsChecklist();
+    });
+
+    hsTabs.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-hs-view]');
+      if (!btn) return;
+      const view = btn.dataset.hsView;
+      hsTabs.querySelectorAll('[data-hs-view]').forEach((b) => b.classList.toggle('active', b === btn));
+      hsInteractiveView.hidden = view !== 'interactive';
+      hsPosterView.hidden = view !== 'poster';
+    });
+
+    window.HosfordApp = Object.assign(window.HosfordApp || {}, {
+      openHsChecklist(calloutText) {
+        renderHsChecklist(calloutText);
+        hsDlg.showModal();
+      }
+    });
+
     // Open Modals
     document.getElementById('btn-rosters').addEventListener('click', openRostersModal);
     document.getElementById('btn-backgrounds').addEventListener('click', () => {

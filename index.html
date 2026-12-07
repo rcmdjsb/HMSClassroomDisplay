@@ -382,6 +382,48 @@
     </div>
   </dialog>
 
+  <!-- Native Dialog: High School Readiness Checklist (8th Grade Focus) -->
+  <dialog id="modal-hs-checklist" class="app-dialog hs-checklist-dialog" aria-labelledby="hs-checklist-title">
+    <div class="hs-dialog-banner">
+      <div>
+        <div class="hs-eyebrow">Hosford Middle School · 8th Grade Transition</div>
+        <h2 id="hs-checklist-title">High School Readiness Checklist</h2>
+        <p class="hs-subtitle">Which of these habits do you still need to develop before High School?</p>
+      </div>
+      <div class="hs-banner-actions">
+        <div class="segmented-control hs-view-tabs" id="hs-view-tabs">
+          <button type="button" class="seg-btn active" data-hs-view="interactive">Interactive Checklist</button>
+          <button type="button" class="seg-btn" data-hs-view="poster">Poster Slide</button>
+        </div>
+        <button type="button" class="icon-btn" data-close-dialog aria-label="Close"><span data-icon="close"></span></button>
+      </div>
+    </div>
+
+    <div class="dialog-body hs-dialog-body">
+      <div id="hs-interactive-view">
+        <div class="hs-top-meta">
+          <div class="hs-thought-bubble">
+            <strong>8th Grade Reality Check:</strong> <span id="hs-countdown-callout">Every school day counts toward being ready for High School!</span>
+          </div>
+          <div class="btn-row" style="gap:6px;flex-shrink:0">
+            <span id="hs-progress-pill" class="rules-score-pill">0 / 9 Ready</span>
+            <button type="button" class="btn-sm" id="btn-hs-reset">Reset Checks</button>
+          </div>
+        </div>
+
+        <div class="hs-groups-stack" id="hs-checklist-groups">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+
+      <div id="hs-poster-view" hidden>
+        <div class="hs-poster-frame">
+          <img src="assets/hs-readiness-checklist.jpg" alt="High School Readiness Checklist: Time & Responsibility, Mindset & Focus, Communication & Growth">
+        </div>
+      </div>
+    </div>
+  </dialog>
+
   <!-- Toast notification region -->
   <div id="toast-region" class="toast-region" role="status" aria-live="polite"></div>
 

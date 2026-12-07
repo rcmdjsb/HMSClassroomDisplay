@@ -18,7 +18,7 @@ window.HosfordStore = (function () {
     { type: 'teacherMood', name: 'Teacher Mode', category: 'Hosford Tools', desc: 'Mood meter, why & next action', icon: 'mood', w: 390, h: 350, dock: false },
     { type: 'rulesReminder', name: 'Rules Reminder', category: 'Hosford Tools', desc: 'Hosford checklist, spotlight & notes', icon: 'rules', w: 370, h: 380, dock: false },
     { type: 'huskyBucks', name: 'Husky Bucks', category: 'Hosford Tools', desc: 'How to earn school currency today', icon: 'bucks', w: 370, h: 365, dock: false },
-    { type: 'schoolDaysLeft', name: 'School Days Left', category: 'Hosford Tools', desc: 'Quarter & year (school days only)', icon: 'schoolDays', w: 360, h: 245, dock: false },
+    { type: 'schoolDaysLeft', name: 'School Days', category: 'Hosford Tools', desc: 'Q1–Q4, 8th grade promotion & HS checklist', icon: 'schoolDays', w: 465, h: 385, dock: true },
     { type: 'onTaskTracker', name: 'On-Task Chart', category: 'Hosford Tools', desc: 'Track on-task students by segment', icon: 'chart', w: 450, h: 400, dock: false },
     { type: 'factOfDay', name: 'Fact of the Day', category: 'Hosford Tools', desc: 'Daily fun fact + custom facts', icon: 'fact', w: 365, h: 270, dock: false },
     { type: 'brainBreak', name: 'Brain Break', category: 'Hosford Tools', desc: 'Quick break videos & box breathing', icon: 'brain', w: 430, h: 365, dock: false },
@@ -36,13 +36,13 @@ window.HosfordStore = (function () {
     { type: 'randomizer', name: 'Randomizer', category: 'Student Engagement', desc: 'Fair student name picker', icon: 'randomizer', w: 320, h: 295, dock: true },
     { type: 'groups', name: 'Group Maker', category: 'Student Engagement', desc: 'Auto-sort teams & groups', icon: 'groups', w: 440, h: 360, dock: false },
     { type: 'scoreboard', name: 'Scoreboard', category: 'Student Engagement', desc: 'Team & Husky Pack points', icon: 'scoreboard', w: 400, h: 270, dock: false },
-    { type: 'dice', name: 'Dice', category: 'Student Engagement', desc: 'Roll 1–3 standard or d20 dice', icon: 'dice', w: 300, h: 275, dock: true },
+    { type: 'dice', name: 'Dice', category: 'Student Engagement', desc: 'Roll 1–3 standard or d20 dice', icon: 'dice', w: 300, h: 275, dock: false },
     { type: 'poll', name: 'Poll', category: 'Student Engagement', desc: 'Quick class check-in vote', icon: 'poll', w: 350, h: 340, dock: false },
     { type: 'stickers', name: 'Stickers', category: 'Student Engagement', desc: 'Stamp Husky praise badges', icon: 'stickers', w: 200, h: 175, dock: false },
 
     // 3. Classroom Management & Behavior
     { type: 'traffic', name: 'Traffic Light', category: 'Classroom Management', desc: 'Red / Yellow / Green signal', icon: 'traffic', w: 225, h: 345, dock: true },
-    { type: 'sound', name: 'Sound Level', category: 'Classroom Management', desc: 'Live mic noise monitor', icon: 'sound', w: 330, h: 290, dock: true },
+    { type: 'sound', name: 'Sound Level', category: 'Classroom Management', desc: 'Live mic noise monitor', icon: 'sound', w: 330, h: 290, dock: false },
     { type: 'workSymbols', name: 'Work Symbols', category: 'Classroom Management', desc: 'Silence, Whisper, Collaborate', icon: 'workSymbols', w: 325, h: 280, dock: true },
     { type: 'webcam', name: 'Webcam', category: 'Classroom Management', desc: 'Camera mirror / doc cam', icon: 'webcam', w: 360, h: 310, dock: false },
 
@@ -166,7 +166,7 @@ window.HosfordStore = (function () {
         },
         {
           id: uid('w'), type: 'schoolDaysLeft', title: 'School Days Countdown', bgTheme: 'sky',
-          x: pad, y: 456, w: col1W + 40, h: 240, z: 5, data: {}
+          x: pad, y: 456, w: col1W + 40, h: 365, z: 5, data: {}
         },
         {
           id: uid('w'), type: 'factOfDay', title: 'Fact of the Day', bgTheme: 'lavender',
