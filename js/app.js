@@ -734,9 +734,135 @@
       el.innerHTML = U.ICONS[el.dataset.icon] || '';
     });
 
-    // Click date or time in header -> spawn Calendar or Clock
+    // Click date or time in header -> spawn Calendar or Clock; click weather -> Live Forecast modal
     document.getElementById('btn-header-date').addEventListener('click', () => spawnWidget('calendar'));
     document.getElementById('btn-header-time').addEventListener('click', () => spawnWidget('clock'));
+
+    // Live SE Portland / Hosford Weather Header Pill & Forecast Modal
+    const weatherDlg = document.getElementById('modal-weather');
+    const weatherBody = document.getElementById('weather-modal-body');
+    const weatherUpdLbl = document.getElementById('weather-updated-label');
+    const headerWxIcon = document.getElementById('header-weather-icon');
+    const headerWxTemp = document.getElementById('header-weather-temp');
+
+    async function refreshHeaderWeather(force = false) {
+      try {
+        const data = await U.WeatherService.fetchLive(force);
+        const cur = data.current || {};
+        const desc = U.WeatherService.describe(cur.weather_code);
+        const temp = Math.round(cur.temperature_2m ?? 0);
+        if (headerWxIcon) headerWxIcon.textContent = desc.icon;
+        if (headerWxTemp) headerWxTemp.textContent = `${temp}°F`;
+        return data;
+      } catch (_) {
+        if (headerWxTemp) headerWxTemp.textContent = 'Weather';
+        return null;
+      }
+    }
+
+    function renderWeatherModal(data) {
+      const cur = data.current || {};
+      const daily = data.daily || {};
+      const hourly = data.hourly || {};
+      const desc = U.WeatherService.describe(cur.weather_code);
+      const temp = Math.round(cur.temperature_2m ?? 0);
+      const feels = Math.round(cur.apparent_temperature ?? temp);
+      const wind = Math.round(cur.wind_speed_10m ?? 0);
+      const hi = Math.round(daily.temperature_2m_max?.[0] ?? temp);
+      const lo = Math.round(daily.temperature_2m_min?.[0] ?? temp);
+      const rainPct = Math.round(daily.precipitation_probability_max?.[0] ?? cur.precipitation_probability ?? 0);
+
+      if (weatherUpdLbl) {
+        weatherUpdLbl.textContent = `Updated ${U.formatTime(new Date())} · Open-Meteo Live SE Portland Forecast`;
+      }
+
+      // Pick school-day hours (9 AM, 11 AM, 12 PM Lunch, 2 PM, 4 PM) from today's hourly array
+      const todayIso = (daily.time && daily.time[0]) || new Date().toISOString().slice(0, 10);
+      const schoolSlots = [
+        { h: '09:00', lbl: '9 AM (Bell)' },
+        { h: '11:00', lbl: '11 AM' },
+        { h: '12:00', lbl: '12 PM (Lunch)' },
+        { h: '14:00', lbl: '2 PM' },
+        { h: '16:00', lbl: '4 PM (Dismiss)' }
+      ].map((slot) => {
+        const idx = (hourly.time || []).indexOf(`${todayIso}T${slot.h}`);
+        if (idx < 0) return '';
+        const hDesc = U.WeatherService.describe(hourly.weather_code?.[idx]);
+        const hTemp = Math.round(hourly.temperature_2m?.[idx] ?? 0);
+        const hRain = Math.round(hourly.precipitation_probability?.[idx] ?? 0);
+        return `
+          <div class="wx-day-col">
+            <span class="wx-day-name">${slot.lbl}</span>
+            <span class="wx-day-icon">${hDesc.icon}</span>
+            <strong class="wx-day-hi">${hTemp}°F</strong>
+            <span class="wx-day-rain">${hRain}% rain</span>
+          </div>
+        `;
+      }).join('');
+
+      const daysHtml = (daily.time || []).slice(0, 5).map((iso, i) => {
+        const dt = new Date(`${iso}T12:00:00`);
+        const dow = i === 0 ? 'Today' : new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric' }).format(dt);
+        const wd = U.WeatherService.describe(daily.weather_code?.[i]);
+        const dHi = Math.round(daily.temperature_2m_max?.[i] ?? 0);
+        const dLo = Math.round(daily.temperature_2m_min?.[i] ?? 0);
+        const dRain = Math.round(daily.precipitation_probability_max?.[i] ?? 0);
+        return `
+          <div class="wx-day-col">
+            <span class="wx-day-name">${dow}</span>
+            <span class="wx-day-icon">${wd.icon}</span>
+            <strong class="wx-day-hi">${dHi}°</strong>
+            <span class="wx-day-lo">${dLo}°</span>
+            <span class="wx-day-rain">${dRain}% rain</span>
+          </div>
+        `;
+      }).join('');
+
+      weatherBody.innerHTML = `
+        <div class="wx-hero modal">
+          <div class="wx-hero-left">
+            <span class="wx-big-icon" style="font-size:3rem">${desc.icon}</span>
+            <div>
+              <div class="wx-big-temp" style="font-size:2.4rem">${temp}°F</div>
+              <div class="wx-cond">${U.escapeHtml(desc.label)} · Feels like ${feels}°F</div>
+            </div>
+          </div>
+          <div class="wx-stats">
+            <span>High ${hi}°F · Low ${lo}°F</span>
+            <span>Rain Chance: ${rainPct}%</span>
+            <span>Wind: ${wind} mph</span>
+          </div>
+        </div>
+        <div class="wx-advisory ${desc.rain || rainPct >= 50 ? 'is-rain' : ''}" style="margin:12px 0">
+          ${desc.rain || rainPct >= 50
+            ? 'Wet Weather Advisory — rain gear recommended; check covered lunch & recess areas.'
+            : 'Mild Conditions — great weather for outdoor Husky recess & passing!'}
+        </div>
+        ${schoolSlots ? `<div class="settings-section"><h3>Today's School-Day Forecast</h3><div class="wx-5day">${schoolSlots}</div></div>` : ''}
+        <div class="settings-section"><h3>5-Day SE Portland Forecast</h3><div class="wx-5day">${daysHtml}</div></div>
+      `;
+    }
+
+    async function openWeatherModal(force = false) {
+      weatherDlg.showModal();
+      weatherBody.innerHTML = `<div class="muted-text" style="text-align:center;padding:28px">Loading live SE Portland forecast...</div>`;
+      const data = await refreshHeaderWeather(force);
+      if (data) {
+        renderWeatherModal(data);
+      } else {
+        weatherBody.innerHTML = `<div class="media-dropzone"><strong>Live Weather Unavailable</strong><div class="muted-text">Could not reach Open-Meteo (check internet connection or network policy) and try Refresh.</div></div>`;
+      }
+    }
+
+    document.getElementById('btn-header-weather').addEventListener('click', () => openWeatherModal(false));
+    document.getElementById('btn-weather-refresh').addEventListener('click', () => openWeatherModal(true));
+    document.getElementById('btn-weather-spawn').addEventListener('click', () => {
+      weatherDlg.close();
+      spawnWidget('weather');
+    });
+
+    refreshHeaderWeather(false);
+    setInterval(() => refreshHeaderWeather(true), 15 * 60 * 1000);
 
     // Dock collapse toggle
     document.getElementById('btn-toggle-dock').addEventListener('click', () => {

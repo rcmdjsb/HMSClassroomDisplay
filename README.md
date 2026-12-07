@@ -19,6 +19,16 @@ A modern, zero-dependency interactive smartboard and projector display designed 
   - **Teacher Mode Meter:** Rate your current mode (Thrilled → Unhappy) with editable reasons and next-action presets (e.g., Husky Bucks, positive emails home, or parent emails / loss of privileges incoming).
   - **Quick Rules Reminder:** Interactive checklist of Hosford expectations (devices off & away, in seat & ready, no bathroom first/last 10, no backpacks, respectful, no talking over others) with rule spotlighting and teacher notes.
   - **Husky Bucks:** Display how students can earn Husky Bucks today using a quick-pick bank + custom items and an awarded counter.
+  - **Weekly Planner:** Mon–Fri school-week overview highlighting today automatically, with checkable daily items and `.txt` export.
+  - **Virtual Fridge Magnets:** Interactive magnetic board with draggable Poetry/Spirit, Academic Vocabulary, and A–Z letter tiles plus custom colored magnets.
+  - **Positive Behavior Jar (`Behavior Jar`):** Glass Mason jar with a customizable period goal and colorful **smiley-face marbles** (`+1`, `+3`, `−1`) that celebrate with confetti when the goal is reached.
+  - **Entry Task:** Do Now prompt tool with quick presets, built-in countdown timer, and checkable **Materials Needed** pills.
+  - **Classroom Points Tracker:** Track points **By Student** (synced to initials-only rosters) or **By Group / Table** (`−1`, `+1`, `+5`) with class totals.
+  - **Live SE Portland Weather Button & Forecast:** Keyless Open-Meteo live temperature pill right in the header that opens a school-day hourly & 5-day forecast modal (with wet-weather recess advisory and pin-as-widget option).
+  - **Exit Ticket Button & Tool:** Pinned to the bottom dock with editable prompt, 4 quick reflection presets, built-in 2/3/5-minute countdown timer, turn-in selector, and optional scannable QR code link.
+  - **KWL Chart:** Interactive 3-column class discussion board (**K — What We Know**, **W — Want to Know** with answered checkoffs, **L — What We Learned**) with editable topic and `.txt` export.
+  - **Sentence Frames (`Sentence Starters`):** Categorized academic discussion frames (*Agree & Build*, *Disagree*, *Evidence*, *Question*, *Summarize*, *Custom*) with large spotlight display (`A−` / `A+`).
+  - **Classroom Jobs:** Middle-school leadership roles synced with your saved **Class Rosters** (initials/nicknames only) with one-click **Rotate Jobs** and **Random** assignment.
   - **High School Grade Pathways (`HS Pathways`):** 8th Grade Transition Audit showing **The Danger Zone**, **The Borderline Pathway**, and **The Opportunity Pathway** side-by-side with click-to-focus spotlighting, discussion reflection prompts, and a direct link to the High School Readiness Checklist.
   - **School Days Countdown (PPS & Hosford 2026–27):** Counts **only instructional school days** remaining in every quarter (`Q1`, `Q2`, `Q3`, `Q4`), the full school year (6th & 7th grade), and a dedicated **8th Grade Early Promotion** countdown with a one-click **High School Readiness Checklist** modal (interactive checklist + poster slide view).
   - **On-Task Data & Chart:** Track total students vs. students on-task across lesson segments with a live SVG percentage chart and CSV export.

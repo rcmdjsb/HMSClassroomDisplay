@@ -1871,4 +1871,1392 @@ window.HosfordWidgets = window.HosfordWidgets || {};
 
     render();
   };
+
+  // ------------------------------------------------------------------------
+  // 40. KWL CHART (Interactive 3-Column Class Discussion Board)
+  // ------------------------------------------------------------------------
+  W.kwlChart = function (body, widget, ctx) {
+    const COLS = [
+      { key: 'k', letter: 'K', title: 'What We Know', placeholder: 'Add prior knowledge...', tone: 'k' },
+      { key: 'w', letter: 'W', title: 'Want to Know', placeholder: 'Add a class question...', tone: 'w', checkable: true },
+      { key: 'l', letter: 'L', title: 'What We Learned', placeholder: 'Add a takeaway...', tone: 'l' }
+    ];
+
+    const d = widget.data = Object.assign({
+      topic: '',
+      k: [],
+      w: [],
+      l: []
+    }, widget.data);
+
+    function render() {
+      body.innerHTML = `
+        <div class="kwl-top-bar">
+          <input type="text" class="text-input kwl-topic-in" data-el="topicIn"
+            value="${U.escapeHtml(d.topic)}"
+            placeholder="Topic (e.g., Plate Tectonics, Fractions, Civil Rights)..."
+            aria-label="KWL Chart Topic">
+          <button type="button" class="w-chip" data-act="export">Export</button>
+          <button type="button" class="w-chip" data-act="clear">Clear</button>
+        </div>
+
+        <div class="kwl-grid">
+          ${COLS.map((col) => {
+            const items = Array.isArray(d[col.key]) ? d[col.key] : [];
+            return `
+              <section class="kwl-col tone-${col.tone}" data-col="${col.key}">
+                <header class="kwl-col-head">
+                  <span class="kwl-letter">${col.letter}</span>
+                  <div class="kwl-head-text">
+                    <strong>${col.title}</strong>
+                    <span class="kwl-count">${items.length}</span>
+                  </div>
+                </header>
+                <div class="kwl-items">
+                  ${items.length ? items.map((it) => `
+                    <div class="kwl-item ${it.answered ? 'is-answered' : ''}" data-kid="${it.id}">
+                      ${col.checkable ? `<input type="checkbox" ${it.answered ? 'checked' : ''} data-act="chk" title="Mark question answered" aria-label="Mark answered">` : ''}
+                      <span class="kwl-item-text">${U.escapeHtml(it.text)}</span>
+                      <button type="button" class="w-btn" data-act="del" title="Remove item">${U.ICONS.close}</button>
+                    </div>
+                  `).join('') : `<div class="kwl-empty">No entries yet</div>`}
+                </div>
+                <form class="kwl-add-form" data-add-col="${col.key}">
+                  <input type="text" class="text-input kwl-add-in" placeholder="${col.placeholder}" aria-label="${col.title} entry">
+                  <button type="submit" class="btn-sm primary" title="Add to ${col.letter}">+</button>
+                </form>
+              </section>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      body.querySelector('[data-el="topicIn"]').addEventListener('input', (e) => {
+        d.topic = e.target.value;
+        ctx.save();
+      });
+
+      body.querySelectorAll('[data-add-col]').forEach((form) => {
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const colKey = form.dataset.addCol;
+          const inp = form.querySelector('.kwl-add-in');
+          const text = inp.value.trim();
+          if (!text) return;
+          if (!Array.isArray(d[colKey])) d[colKey] = [];
+          d[colKey].push({ id: U.uid('kwl'), text, answered: false });
+          U.SoundFX.play('pop');
+          ctx.save();
+          render();
+          body.querySelector(`[data-add-col="${colKey}"] .kwl-add-in`)?.focus();
+        });
+      });
+    }
+
+    body.addEventListener('click', (e) => {
+      const act = e.target.closest('[data-act]')?.dataset.act;
+      if (!act) return;
+
+      if (act === 'clear') {
+        if ((d.k.length + d.w.length + d.l.length) > 0 && !window.confirm('Clear all entries from this KWL Chart?')) return;
+        d.k = [];
+        d.w = [];
+        d.l = [];
+        ctx.save();
+        render();
+        return;
+      }
+
+      if (act === 'export') {
+        const lines = [
+          `Hosford Middle School — KWL Chart`,
+          `Topic: ${d.topic || '(Untitled Topic)'}`,
+          `Date: ${new Date().toLocaleDateString()}`,
+          '',
+          'K — WHAT WE KNOW:',
+          ...(d.k.length ? d.k.map((i) => `- ${i.text}`) : ['(none)']),
+          '',
+          'W — WANT TO KNOW:',
+          ...(d.w.length ? d.w.map((i) => `- [${i.answered ? 'x' : ' '}] ${i.text}`) : ['(none)']),
+          '',
+          'L — WHAT WE LEARNED:',
+          ...(d.l.length ? d.l.map((i) => `- ${i.text}`) : ['(none)'])
+        ];
+        const blob = new Blob([lines.join('\n')], { type: 'text/plain' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `hosford-kwl-${(d.topic || 'chart').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 32)}.txt`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        U.toast('Exported KWL Chart (.txt)');
+        return;
+      }
+
+      const colEl = e.target.closest('[data-col]');
+      const itemEl = e.target.closest('[data-kid]');
+      if (!colEl || !itemEl) return;
+      const colKey = colEl.dataset.col;
+      const kid = itemEl.dataset.kid;
+
+      if (act === 'del') {
+        d[colKey] = (d[colKey] || []).filter((x) => x.id !== kid);
+        ctx.save();
+        render();
+      } else if (act === 'chk') {
+        const item = (d[colKey] || []).find((x) => x.id === kid);
+        if (item) {
+          item.answered = e.target.checked;
+          if (item.answered) U.SoundFX.play('pop');
+          ctx.save();
+          render();
+        }
+      }
+    });
+
+    render();
+  };
+
+  // ------------------------------------------------------------------------
+  // 41. SENTENCE STARTERS & ACADEMIC SENTENCE FRAMES
+  // ------------------------------------------------------------------------
+  const BUILTIN_FRAMES = [
+    { id: 'sf1', cat: 'Agree & Build', text: 'I agree with ______ because ______.' },
+    { id: 'sf2', cat: 'Agree & Build', text: 'Building on ______’s idea, I also noticed ______.' },
+    { id: 'sf3', cat: 'Agree & Build', text: 'Another piece of evidence that supports this is ______.' },
+    { id: 'sf4', cat: 'Disagree', text: 'I see your point, however I think ______ because ______.' },
+    { id: 'sf5', cat: 'Disagree', text: 'I respectfully disagree because the evidence shows ______.' },
+    { id: 'sf6', cat: 'Disagree', text: 'Have we considered the possibility that ______?' },
+    { id: 'sf7', cat: 'Evidence', text: 'According to the text/data, ______ shows that ______.' },
+    { id: 'sf8', cat: 'Evidence', text: 'My evidence for this claim is ______, which proves ______.' },
+    { id: 'sf9', cat: 'Evidence', text: 'This detail is important because ______.' },
+    { id: 'sf10', cat: 'Question', text: 'Could you explain what you mean by ______?' },
+    { id: 'sf11', cat: 'Question', text: 'Can you give an example of ______?' },
+    { id: 'sf12', cat: 'Question', text: 'One question I still have is ______.' },
+    { id: 'sf13', cat: 'Summarize', text: 'The main takeaway from today’s lesson is ______.' },
+    { id: 'sf14', cat: 'Summarize', text: 'In my own words, this concept means ______.' },
+    { id: 'sf15', cat: 'Summarize', text: 'First ______, then ______, which resulted in ______.' }
+  ];
+
+  W.sentenceStarters = function (body, widget, ctx) {
+    const CATS = ['All', 'Agree & Build', 'Disagree', 'Evidence', 'Question', 'Summarize', 'Custom'];
+    const d = widget.data = Object.assign({
+      activeCat: 'All',
+      spotlightId: 'sf1',
+      fontSize: 17,
+      customFrames: []
+    }, widget.data);
+
+    function allFrames() {
+      return [...d.customFrames, ...BUILTIN_FRAMES];
+    }
+
+    function render() {
+      const pool = allFrames();
+      const filtered = d.activeCat === 'All'
+        ? pool
+        : pool.filter((f) => f.cat === d.activeCat);
+      const spot = pool.find((f) => f.id === d.spotlightId) || filtered[0] || pool[0];
+
+      body.innerHTML = `
+        <div class="w-toolbar" style="justify-content:space-between">
+          <div class="w-pill-row" style="justify-content:flex-start;gap:4px">
+            ${CATS.map((c) => `<button type="button" class="w-chip ${d.activeCat === c ? 'active' : ''}" data-cat="${c}">${c}</button>`).join('')}
+          </div>
+          <div class="btn-row" style="gap:4px">
+            <button type="button" class="rich-btn" data-act="smaller" title="Smaller spotlight text">A−</button>
+            <button type="button" class="rich-btn" data-act="larger" title="Larger spotlight text">A+</button>
+          </div>
+        </div>
+
+        ${spot ? `
+          <div class="sf-spotlight">
+            <div class="sf-spot-eyebrow">${U.escapeHtml(spot.cat)} · Active Sentence Frame</div>
+            <div class="sf-spot-text" style="font-size:${d.fontSize}px">“${U.escapeHtml(spot.text)}”</div>
+          </div>
+        ` : ''}
+
+        <div class="sf-list">
+          ${filtered.length ? filtered.map((f) => `
+            <div class="sf-row ${spot && f.id === spot.id ? 'is-active' : ''}" data-fid="${f.id}">
+              <button type="button" class="sf-pick-btn" data-act="pick">
+                <span class="sf-cat-tag">${U.escapeHtml(f.cat)}</span>
+                <span class="sf-text">${U.escapeHtml(f.text)}</span>
+              </button>
+              ${f.cat === 'Custom' ? `<button type="button" class="w-btn" data-act="del" title="Remove frame">${U.ICONS.close}</button>` : ''}
+            </div>
+          `).join('') : '<div class="muted-text" style="text-align:center;padding:14px">No custom sentence frames yet — add one below!</div>'}
+        </div>
+
+        <form data-el="addForm" style="display:flex;gap:5px;margin-top:8px;padding-top:8px;border-top:1px solid var(--widget-border)">
+          <input type="text" class="text-input" data-el="frameIn" placeholder="Add custom sentence starter (e.g., Based on the lab, I predict ____)..." style="flex:1;padding:5px 8px;font-size:0.79rem">
+          <button type="submit" class="btn-sm primary">+ Add</button>
+        </form>
+      `;
+
+      body.querySelector('[data-el="addForm"]').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inp = body.querySelector('[data-el="frameIn"]');
+        const text = inp.value.trim();
+        if (!text) return;
+        const item = { id: U.uid('sfc'), cat: 'Custom', text };
+        d.customFrames.unshift(item);
+        d.spotlightId = item.id;
+        U.SoundFX.play('pop');
+        ctx.save();
+        render();
+      });
+    }
+
+    body.addEventListener('click', (e) => {
+      const catBtn = e.target.closest('[data-cat]');
+      if (catBtn) {
+        d.activeCat = catBtn.dataset.cat;
+        ctx.save();
+        render();
+        return;
+      }
+      const act = e.target.closest('[data-act]')?.dataset.act;
+      if (!act) return;
+      if (act === 'smaller') {
+        d.fontSize = Math.max(13, d.fontSize - 1);
+        ctx.save();
+        render();
+      } else if (act === 'larger') {
+        d.fontSize = Math.min(28, d.fontSize + 1);
+        ctx.save();
+        render();
+      } else if (act === 'pick') {
+        d.spotlightId = e.target.closest('[data-fid]').dataset.fid;
+        U.SoundFX.play('pop');
+        ctx.save();
+        render();
+      } else if (act === 'del') {
+        const fid = e.target.closest('[data-fid]').dataset.fid;
+        d.customFrames = d.customFrames.filter((f) => f.id !== fid);
+        ctx.save();
+        render();
+      }
+    });
+
+    render();
+  };
+
+  // ------------------------------------------------------------------------
+  // 42. CLASSROOM JOBS (Middle School Leadership Roles · Initials Only)
+  // ------------------------------------------------------------------------
+  W.classroomJobs = function (body, widget, ctx) {
+    const rosters = ctx.getRosters();
+    const d = widget.data = Object.assign({
+      rosterId: rosters[0]?.id || '',
+      rotationOffset: 0,
+      jobs: [
+        { id: 'jb1', title: 'Materials Manager', desc: 'Distributes & collects supplies', student: '' },
+        { id: 'jb2', title: 'Tech & Cart Helper', desc: 'Checks Chromebooks & chargers', student: '' },
+        { id: 'jb3', title: 'Agenda & Board Scribe', desc: 'Checks off agenda & updates board', student: '' },
+        { id: 'jb4', title: 'Timekeeper', desc: 'Gives 2-minute wrap-up cues', student: '' },
+        { id: 'jb5', title: 'Clean-Up Captain', desc: 'Checks aisles, desks & recycling', student: '' },
+        { id: 'jb6', title: 'Absent Buddy', desc: 'Saves handouts for absent peers', student: '' }
+      ]
+    }, widget.data);
+
+    function getActiveRoster() {
+      const list = ctx.getRosters();
+      return list.find((r) => r.id === d.rosterId) || list[0] || { id: '', name: 'Period 1', names: [] };
+    }
+
+    function rotateAssignments(shuffle = false) {
+      const roster = getActiveRoster();
+      if (!roster.names.length) {
+        U.toast('Add student initials in Rosters first!');
+        return;
+      }
+      let pool = roster.names.slice();
+      if (shuffle) {
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [pool[i], pool[j]] = [pool[j], pool[i]];
+        }
+      } else {
+        d.rotationOffset = (d.rotationOffset + 1) % pool.length;
+        pool = [...pool.slice(d.rotationOffset), ...pool.slice(0, d.rotationOffset)];
+      }
+      d.jobs.forEach((job, idx) => {
+        job.student = pool[idx % pool.length] || '';
+      });
+      U.SoundFX.play('pop');
+      ctx.save();
+    }
+
+    function render() {
+      const list = ctx.getRosters();
+      const active = getActiveRoster();
+      d.rosterId = active.id;
+
+      body.innerHTML = `
+        <div class="w-toolbar" style="justify-content:space-between">
+          <select class="select-input" data-el="rosterSel" style="flex:1;min-width:110px;padding:5px 8px;font-size:0.78rem" aria-label="Select roster">
+            ${list.map((r) => `<option value="${U.escapeHtml(r.id)}" ${r.id === active.id ? 'selected' : ''}>${U.escapeHtml(r.name)} (${r.names.length})</option>`).join('')}
+          </select>
+          <div class="btn-row" style="gap:5px">
+            <button type="button" class="btn-sm primary" data-act="rotate" title="Rotate jobs to next students in roster">Rotate Jobs</button>
+            <button type="button" class="btn-sm" data-act="shuffle" title="Randomly assign jobs from roster">Random</button>
+            <button type="button" class="w-chip" data-act="clearAssigned">Clear</button>
+          </div>
+        </div>
+
+        <div class="muted-text" style="font-size:0.72rem;margin-bottom:7px">
+          <strong>Privacy reminder:</strong> Use student initials or nicknames only (no full names).
+        </div>
+
+        <div class="jobs-grid">
+          ${d.jobs.map((job) => `
+            <div class="job-card" data-jid="${job.id}">
+              <div class="job-head">
+                <strong class="job-title">${U.escapeHtml(job.title)}</strong>
+                <button type="button" class="w-btn" data-act="delJob" title="Remove job">${U.ICONS.close}</button>
+              </div>
+              <div class="job-desc">${U.escapeHtml(job.desc)}</div>
+              <input type="text" class="text-input job-student-in" value="${U.escapeHtml(job.student)}"
+                maxlength="12" placeholder="Initials / Nickname" aria-label="${U.escapeHtml(job.title)} student">
+            </div>
+          `).join('')}
+        </div>
+
+        <form data-el="addJobForm" style="display:flex;gap:5px;margin-top:8px;padding-top:8px;border-top:1px solid var(--widget-border)">
+          <input type="text" class="text-input" data-el="jobTitleIn" placeholder="New job title..." style="flex:1;padding:5px 8px;font-size:0.78rem">
+          <input type="text" class="text-input" data-el="jobDescIn" placeholder="Short duty..." style="flex:1;padding:5px 8px;font-size:0.78rem">
+          <button type="submit" class="btn-sm primary">+ Job</button>
+        </form>
+      `;
+
+      body.querySelector('[data-el="rosterSel"]').addEventListener('change', (e) => {
+        d.rosterId = e.target.value;
+        ctx.save();
+        render();
+      });
+
+      body.querySelectorAll('.job-student-in').forEach((inp) => {
+        inp.addEventListener('change', () => {
+          const jid = inp.closest('[data-jid]').dataset.jid;
+          const job = d.jobs.find((j) => j.id === jid);
+          if (job) { job.student = inp.value.trim(); ctx.save(); }
+        });
+      });
+
+      body.querySelector('[data-el="addJobForm"]').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = body.querySelector('[data-el="jobTitleIn"]').value.trim();
+        const desc = body.querySelector('[data-el="jobDescIn"]').value.trim() || 'Classroom leadership role';
+        if (!title) return;
+        d.jobs.push({ id: U.uid('jb'), title, desc, student: '' });
+        U.SoundFX.play('pop');
+        ctx.save();
+        render();
+      });
+    }
+
+    body.addEventListener('click', (e) => {
+      const act = e.target.closest('[data-act]')?.dataset.act;
+      if (!act) return;
+      if (act === 'rotate') {
+        rotateAssignments(false);
+        render();
+      } else if (act === 'shuffle') {
+        rotateAssignments(true);
+        render();
+      } else if (act === 'clearAssigned') {
+        d.jobs.forEach((j) => { j.student = ''; });
+        ctx.save();
+        render();
+      } else if (act === 'delJob') {
+        const jid = e.target.closest('[data-jid]').dataset.jid;
+        d.jobs = d.jobs.filter((j) => j.id !== jid);
+        ctx.save();
+        render();
+      }
+    });
+
+    render();
+  };
+
+  // ------------------------------------------------------------------------
+  // 43. LIVE WEATHER WIDGET (SE Portland / Hosford Middle School · Open-Meteo)
+  // ------------------------------------------------------------------------
+  W.weather = function (body, widget, ctx) {
+    function renderWeather(data) {
+      const cur = data.current || {};
+      const daily = data.daily || {};
+      const desc = U.WeatherService.describe(cur.weather_code);
+      const temp = Math.round(cur.temperature_2m ?? 0);
+      const feels = Math.round(cur.apparent_temperature ?? temp);
+      const wind = Math.round(cur.wind_speed_10m ?? 0);
+      const hi = Math.round(daily.temperature_2m_max?.[0] ?? temp);
+      const lo = Math.round(daily.temperature_2m_min?.[0] ?? temp);
+      const rainPct = Math.round(daily.precipitation_probability_max?.[0] ?? cur.precipitation_probability ?? 0);
+
+      const daysHtml = (daily.time || []).slice(0, 5).map((iso, i) => {
+        const dt = new Date(`${iso}T12:00:00`);
+        const dow = i === 0 ? 'Today' : new Intl.DateTimeFormat('en-US', { weekday: 'short' }).format(dt);
+        const wd = U.WeatherService.describe(daily.weather_code?.[i]);
+        const dHi = Math.round(daily.temperature_2m_max?.[i] ?? 0);
+        const dLo = Math.round(daily.temperature_2m_min?.[i] ?? 0);
+        const dRain = Math.round(daily.precipitation_probability_max?.[i] ?? 0);
+        return `
+          <div class="wx-day-col">
+            <span class="wx-day-name">${dow}</span>
+            <span class="wx-day-icon">${wd.icon}</span>
+            <strong class="wx-day-hi">${dHi}°</strong>
+            <span class="wx-day-lo">${dLo}°</span>
+            <span class="wx-day-rain">${dRain}%</span>
+          </div>
+        `;
+      }).join('');
+
+      body.innerHTML = `
+        <div class="wx-hero">
+          <div class="wx-hero-left">
+            <span class="wx-big-icon">${desc.icon}</span>
+            <div>
+              <div class="wx-big-temp">${temp}°F</div>
+              <div class="wx-cond">${U.escapeHtml(desc.label)} · SE Portland</div>
+            </div>
+          </div>
+          <div class="wx-stats">
+            <span>Feels ${feels}°F</span>
+            <span>H ${hi}° · L ${lo}°</span>
+            <span>Rain ${rainPct}% · ${wind} mph</span>
+          </div>
+        </div>
+        <div class="wx-advisory ${desc.rain || rainPct >= 50 ? 'is-rain' : ''}">
+          ${desc.rain || rainPct >= 50
+            ? 'Rain / Wet Weather Advisory — check covered lunch & recess areas.'
+            : 'Clear / Mild Conditions — great weather for outdoor Husky recess!'}
+        </div>
+        <div class="wx-5day">${daysHtml}</div>
+        <div style="display:flex;justify-content:flex-end;margin-top:8px">
+          <button type="button" class="w-chip" data-act="refresh">Refresh Live</button>
+        </div>
+      `;
+    }
+
+    async function load(force = false) {
+      body.innerHTML = `<div class="muted-text" style="text-align:center;padding:24px">Loading live SE Portland weather...</div>`;
+      try {
+        const data = await U.WeatherService.fetchLive(force);
+        renderWeather(data);
+      } catch (_) {
+        body.innerHTML = `
+          <div class="media-dropzone">
+            <strong>Weather Unavailable Offline</strong>
+            <div class="muted-text">Connect to internet to load live SE Portland weather from Open-Meteo.</div>
+            <button type="button" class="btn-sm primary" data-act="refresh">Retry</button>
+          </div>
+        `;
+      }
+    }
+
+    body.addEventListener('click', (e) => {
+      if (e.target.closest('[data-act="refresh"]')) load(true);
+    });
+
+    load(false);
+  };
+
+  // ------------------------------------------------------------------------
+  // 44. EXIT TICKET TOOL (Prompt, Presets, Turn-In Mode, Timer & Optional QR)
+  // ------------------------------------------------------------------------
+  W.exitTicket = function (body, widget, ctx) {
+    const PRESETS = [
+      { label: '3-2-1 Reflection', text: 'Write 3 things you learned today, 2 questions you still have, and 1 connection to real life.' },
+      { label: 'Takeaway + Question', text: 'What is your biggest takeaway from today’s lesson, and what is one question you still have?' },
+      { label: 'Explain to a Friend', text: 'Explain today’s key concept in 2–3 sentences as if you were teaching an absent friend.' },
+      { label: 'Confidence 1–4', text: 'Rate your confidence (1–4) on today’s learning target and explain why in one sentence.' }
+    ];
+
+    const TURN_INS = [
+      'Paper Slip → Period Tray',
+      'Google Classroom / Canvas',
+      'Sticky Note on Door',
+      'Notebook Check at Desk'
+    ];
+
+    const d = widget.data = Object.assign({
+      prompt: '',
+      turnIn: TURN_INS[0],
+      qrUrl: '',
+      showQr: false,
+      fontSize: 16,
+      timerSec: 180
+    }, widget.data);
+
+    let running = false;
+    let remaining = d.timerSec;
+    let iv = null;
+
+    function stopTimer() {
+      clearInterval(iv);
+      iv = null;
+      running = false;
+    }
+
+    function updateTimerLabel() {
+      const el = body.querySelector('[data-el="etClock"]');
+      const btn = body.querySelector('[data-act="toggleTimer"]');
+      if (el) el.textContent = U.formatDurationMMSS(remaining);
+      if (btn) btn.textContent = running ? 'Pause' : 'Start';
+    }
+
+    function render() {
+      body.innerHTML = `
+        <div class="et-top-strip">
+          <div class="et-timer-bar">
+            <span class="et-badge">EXIT TICKET</span>
+            <span class="big-digits et-clock" data-el="etClock">${U.formatDurationMMSS(remaining)}</span>
+            <button type="button" class="w-chip" data-tsec="120">2m</button>
+            <button type="button" class="w-chip" data-tsec="180">3m</button>
+            <button type="button" class="w-chip" data-tsec="300">5m</button>
+            <button type="button" class="btn-sm primary" data-act="toggleTimer" style="padding:3px 10px">${running ? 'Pause' : 'Start'}</button>
+          </div>
+          <div class="btn-row" style="gap:4px">
+            <button type="button" class="rich-btn" data-act="smaller">A−</button>
+            <button type="button" class="rich-btn" data-act="larger">A+</button>
+            <button type="button" class="w-chip ${d.showQr ? 'active' : ''}" data-act="toggleQr">QR Link</button>
+          </div>
+        </div>
+
+        <div class="et-presets">
+          ${PRESETS.map((p, i) => `<button type="button" class="w-chip" data-preset-idx="${i}">${p.label}</button>`).join('')}
+        </div>
+
+        <div class="et-main-area ${d.showQr ? 'with-qr' : ''}">
+          <textarea class="lt-target-input et-prompt-in" data-el="promptIn" rows="4"
+            style="font-size:${d.fontSize}px"
+            placeholder="Type today's Exit Ticket question (or pick a preset above)...">${U.escapeHtml(d.prompt)}</textarea>
+          ${d.showQr ? `
+            <div class="et-qr-side">
+              <canvas data-el="etQrCanvas" aria-label="Exit Ticket QR Code"></canvas>
+              <input type="url" class="text-input" data-el="qrIn" value="${U.escapeHtml(d.qrUrl)}" placeholder="Paste form/link URL..." style="padding:4px 6px;font-size:0.72rem;margin-top:5px">
+            </div>
+          ` : ''}
+        </div>
+
+        <div class="et-turnin-bar">
+          <span class="muted-text" style="font-weight:700;font-size:0.73rem;white-space:nowrap">Turn In:</span>
+          <select class="select-input" data-el="turnInSel" style="flex:1;padding:5px 8px;font-size:0.78rem;font-weight:700" aria-label="Turn in instructions">
+            ${TURN_INS.map((t) => `<option value="${U.escapeHtml(t)}" ${d.turnIn === t ? 'selected' : ''}>${U.escapeHtml(t)}</option>`).join('')}
+          </select>
+        </div>
+      `;
+
+      body.querySelector('[data-el="promptIn"]').addEventListener('input', (e) => {
+        d.prompt = e.target.value;
+        ctx.save();
+      });
+
+      body.querySelector('[data-el="turnInSel"]').addEventListener('change', (e) => {
+        d.turnIn = e.target.value;
+        ctx.save();
+      });
+
+      if (d.showQr) {
+        const c = body.querySelector('[data-el="etQrCanvas"]');
+        const qIn = body.querySelector('[data-el="qrIn"]');
+        const paintQr = () => U.QRCodeEngine.renderToCanvas(c, d.qrUrl || 'https://classroom.google.com', 120);
+        paintQr();
+        qIn.addEventListener('input', () => {
+          d.qrUrl = qIn.value;
+          paintQr();
+          ctx.save();
+        });
+      }
+    }
+
+    body.addEventListener('click', (e) => {
+      const pIdx = e.target.closest('[data-preset-idx]');
+      if (pIdx) {
+        d.prompt = PRESETS[Number(pIdx.dataset.presetIdx)].text;
+        U.SoundFX.play('pop');
+        ctx.save();
+        render();
+        return;
+      }
+      const tBtn = e.target.closest('[data-tsec]');
+      if (tBtn) {
+        stopTimer();
+        d.timerSec = Number(tBtn.dataset.tsec);
+        remaining = d.timerSec;
+        ctx.save();
+        updateTimerLabel();
+        return;
+      }
+      const act = e.target.closest('[data-act]')?.dataset.act;
+      if (!act) return;
+      if (act === 'smaller') {
+        d.fontSize = Math.max(12, d.fontSize - 1);
+        ctx.save();
+        render();
+      } else if (act === 'larger') {
+        d.fontSize = Math.min(28, d.fontSize + 1);
+        ctx.save();
+        render();
+      } else if (act === 'toggleQr') {
+        d.showQr = !d.showQr;
+        ctx.save();
+        render();
+      } else if (act === 'toggleTimer') {
+        if (running) {
+          stopTimer();
+          updateTimerLabel();
+        } else {
+          if (remaining <= 0) remaining = d.timerSec;
+          running = true;
+          updateTimerLabel();
+          iv = setInterval(() => {
+            remaining--;
+            if (remaining <= 0) {
+              remaining = 0;
+              stopTimer();
+              U.SoundFX.play('chime');
+              U.toast('Exit Ticket time is up!');
+            }
+            updateTimerLabel();
+          }, 1000);
+        }
+      }
+    });
+
+    render();
+    ctx.onCleanup(() => stopTimer());
+  };
+
+  // ------------------------------------------------------------------------
+  // 45. CLASSROOM POINTS TRACKER (By Student Initials & By Group)
+  // ------------------------------------------------------------------------
+  W.pointsTracker = function (body, widget, ctx) {
+    const rosters = ctx.getRosters();
+    const d = widget.data = Object.assign({
+      mode: 'student', // 'student' | 'group'
+      rosterId: rosters[0]?.id || '',
+      studentScores: {},
+      groups: [
+        { id: 'gp1', name: 'Table 1', score: 0 },
+        { id: 'gp2', name: 'Table 2', score: 0 },
+        { id: 'gp3', name: 'Table 3', score: 0 },
+        { id: 'gp4', name: 'Table 4', score: 0 },
+        { id: 'gp5', name: 'Table 5', score: 0 },
+        { id: 'gp6', name: 'Table 6', score: 0 }
+      ]
+    }, widget.data);
+
+    function getActiveRoster() {
+      const list = ctx.getRosters();
+      return list.find((r) => r.id === d.rosterId) || list[0] || { id: '', name: 'Period 1', names: [] };
+    }
+
+    function render() {
+      const list = ctx.getRosters();
+      const active = getActiveRoster();
+      d.rosterId = active.id;
+
+      const totalPts = d.mode === 'student'
+        ? active.names.reduce((s, n) => s + (d.studentScores[n] || 0), 0)
+        : d.groups.reduce((s, g) => s + (g.score || 0), 0);
+
+      body.innerHTML = `
+        <div class="w-toolbar" style="justify-content:space-between">
+          <div class="btn-row" style="gap:4px">
+            <button type="button" class="w-chip ${d.mode === 'student' ? 'active' : ''}" data-pmode="student">By Student</button>
+            <button type="button" class="w-chip ${d.mode === 'group' ? 'active' : ''}" data-pmode="group">By Group</button>
+          </div>
+          <div class="btn-row" style="gap:5px">
+            <span class="rules-score-pill">Total: ${totalPts}</span>
+            <button type="button" class="w-chip" data-act="resetPts">Reset</button>
+          </div>
+        </div>
+
+        ${d.mode === 'student' ? `
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px">
+            <select class="select-input" data-el="rosterSel" style="flex:1;padding:4px 8px;font-size:0.78rem" aria-label="Select roster">
+              ${list.map((r) => `<option value="${U.escapeHtml(r.id)}" ${r.id === active.id ? 'selected' : ''}>${U.escapeHtml(r.name)} (${r.names.length})</option>`).join('')}
+            </select>
+            <button type="button" class="btn-sm" data-act="editRosters">Edit Roster</button>
+          </div>
+          <div class="pts-student-grid">
+            ${active.names.map((nm) => {
+              const sc = d.studentScores[nm] || 0;
+              return `
+                <div class="pts-card ${sc > 0 ? 'has-pts' : ''}" data-sname="${U.escapeHtml(nm)}">
+                  <span class="pts-name">${U.escapeHtml(nm)}</span>
+                  <strong class="pts-val">${sc}</strong>
+                  <div class="pts-btns">
+                    <button type="button" class="pts-btn" data-sdelta="-1">−</button>
+                    <button type="button" class="pts-btn plus" data-sdelta="1">+1</button>
+                  </div>
+                </div>
+              `;
+            }).join('') || '<div class="muted-text" style="grid-column:1/-1;text-align:center;padding:16px">Add student initials in Rosters to track student points.</div>'}
+          </div>
+        ` : `
+          <div class="pts-group-grid">
+            ${d.groups.map((g) => `
+              <div class="pts-group-card" data-gid="${g.id}">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:4px">
+                  <input type="text" class="pts-group-name" value="${U.escapeHtml(g.name)}" aria-label="Group name">
+                  ${d.groups.length > 2 ? `<button type="button" class="w-btn" data-act="delGrp" title="Remove group">${U.ICONS.close}</button>` : ''}
+                </div>
+                <strong class="pts-group-val">${g.score}</strong>
+                <div class="pts-btns">
+                  <button type="button" class="pts-btn" data-gdelta="-1">−1</button>
+                  <button type="button" class="pts-btn plus" data-gdelta="1">+1</button>
+                  <button type="button" class="pts-btn" data-gdelta="5">+5</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+          <div style="display:flex;justify-content:flex-end;margin-top:8px">
+            <button type="button" class="btn-sm" data-act="addGrp">+ Add Group</button>
+          </div>
+        `}
+      `;
+
+      const rSel = body.querySelector('[data-el="rosterSel"]');
+      if (rSel) {
+        rSel.addEventListener('change', (e) => {
+          d.rosterId = e.target.value;
+          ctx.save();
+          render();
+        });
+      }
+      body.querySelectorAll('.pts-group-name').forEach((inp) => {
+        inp.addEventListener('change', () => {
+          const gid = inp.closest('[data-gid]').dataset.gid;
+          const g = d.groups.find((x) => x.id === gid);
+          if (g) { g.name = inp.value.trim() || g.name; ctx.save(); }
+        });
+      });
+    }
+
+    body.addEventListener('click', (e) => {
+      const mBtn = e.target.closest('[data-pmode]');
+      if (mBtn) {
+        d.mode = mBtn.dataset.pmode;
+        ctx.save();
+        render();
+        return;
+      }
+      const sBtn = e.target.closest('[data-sdelta]');
+      if (sBtn) {
+        const nm = sBtn.closest('[data-sname]').dataset.sname;
+        const delta = Number(sBtn.dataset.sdelta);
+        d.studentScores[nm] = Math.max(0, (d.studentScores[nm] || 0) + delta);
+        if (delta > 0) U.SoundFX.play('pop');
+        ctx.save();
+        render();
+        return;
+      }
+      const gBtn = e.target.closest('[data-gdelta]');
+      if (gBtn) {
+        const gid = gBtn.closest('[data-gid]').dataset.gid;
+        const g = d.groups.find((x) => x.id === gid);
+        if (g) {
+          const delta = Number(gBtn.dataset.gdelta);
+          g.score = Math.max(0, g.score + delta);
+          if (delta > 0) U.SoundFX.play('pop');
+          ctx.save();
+          render();
+        }
+        return;
+      }
+      const act = e.target.closest('[data-act]')?.dataset.act;
+      if (act === 'editRosters') {
+        ctx.openRosters();
+      } else if (act === 'addGrp') {
+        d.groups.push({ id: U.uid('gp'), name: `Table ${d.groups.length + 1}`, score: 0 });
+        ctx.save();
+        render();
+      } else if (act === 'delGrp') {
+        const gid = e.target.closest('[data-gid]').dataset.gid;
+        d.groups = d.groups.filter((x) => x.id !== gid);
+        ctx.save();
+        render();
+      } else if (act === 'resetPts') {
+        if (d.mode === 'student') d.studentScores = {};
+        else d.groups.forEach((g) => { g.score = 0; });
+        ctx.save();
+        render();
+      }
+    });
+
+    render();
+  };
+
+  // ------------------------------------------------------------------------
+  // 46. ENTRY TASK TOOL (Do Now Prompt, Materials Needed & Start Timer)
+  // ------------------------------------------------------------------------
+  W.entryTask = function (body, widget, ctx) {
+    const ENTRY_PRESETS = [
+      { label: 'Notice & Wonder', text: 'Look at the prompt/image on the board and write 2 things you NOTICE and 1 thing you WONDER.' },
+      { label: 'Quick Review', text: 'Without checking your notes first, summarize 2 key ideas from yesterday’s lesson in your notebook.' },
+      { label: 'Warm-Up Problem', text: 'Copy today’s warm-up question into your notebook and try at least one strategy before the timer ends.' },
+      { label: 'Silent Reading', text: 'Take out your independent reading book and read silently until the entry timer chimes.' }
+    ];
+
+    const ALL_MATERIALS = ['Notebook', 'Pencil', 'Chromebook', 'Handout', 'Devices Away', 'Planner'];
+
+    const d = widget.data = Object.assign({
+      prompt: '',
+      materials: ['Notebook', 'Pencil', 'Devices Away'],
+      fontSize: 16,
+      timerSec: 300
+    }, widget.data);
+
+    let running = false;
+    let remaining = d.timerSec;
+    let iv = null;
+
+    function stopTimer() {
+      clearInterval(iv);
+      iv = null;
+      running = false;
+    }
+
+    function updateTimerLabel() {
+      const el = body.querySelector('[data-el="enClock"]');
+      const btn = body.querySelector('[data-act="toggleTimer"]');
+      if (el) el.textContent = U.formatDurationMMSS(remaining);
+      if (btn) btn.textContent = running ? 'Pause' : 'Start';
+    }
+
+    function render() {
+      const matSet = new Set(d.materials || []);
+      body.innerHTML = `
+        <div class="et-top-strip">
+          <div class="et-timer-bar">
+            <span class="et-badge" style="background:#059669">ENTRY TASK</span>
+            <span class="big-digits et-clock" data-el="enClock">${U.formatDurationMMSS(remaining)}</span>
+            <button type="button" class="w-chip" data-tsec="180">3m</button>
+            <button type="button" class="w-chip" data-tsec="300">5m</button>
+            <button type="button" class="w-chip" data-tsec="420">7m</button>
+            <button type="button" class="btn-sm primary" data-act="toggleTimer" style="padding:3px 10px">${running ? 'Pause' : 'Start'}</button>
+          </div>
+          <div class="btn-row" style="gap:4px">
+            <button type="button" class="rich-btn" data-act="smaller">A−</button>
+            <button type="button" class="rich-btn" data-act="larger">A+</button>
+          </div>
+        </div>
+
+        <div class="et-presets">
+          ${ENTRY_PRESETS.map((p, i) => `<button type="button" class="w-chip" data-preset-idx="${i}">${p.label}</button>`).join('')}
+        </div>
+
+        <textarea class="lt-target-input et-prompt-in" data-el="promptIn" rows="4"
+          style="font-size:${d.fontSize}px;margin-bottom:9px"
+          placeholder="Type today's Entry Task / Do Now directions (or pick a preset above)...">${U.escapeHtml(d.prompt)}</textarea>
+
+        <div class="entry-materials-box">
+          <span class="lt-eyebrow" style="display:block;margin-bottom:5px">Materials Needed at Your Desk</span>
+          <div class="w-pill-row" style="justify-content:flex-start;gap:5px">
+            ${ALL_MATERIALS.map((m) => `
+              <button type="button" class="w-chip ${matSet.has(m) ? 'active' : ''}" data-mat="${U.escapeHtml(m)}">
+                ${matSet.has(m) ? '✓ ' : ''}${U.escapeHtml(m)}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      body.querySelector('[data-el="promptIn"]').addEventListener('input', (e) => {
+        d.prompt = e.target.value;
+        ctx.save();
+      });
+    }
+
+    body.addEventListener('click', (e) => {
+      const pIdx = e.target.closest('[data-preset-idx]');
+      if (pIdx) {
+        d.prompt = ENTRY_PRESETS[Number(pIdx.dataset.presetIdx)].text;
+        U.SoundFX.play('pop');
+        ctx.save();
+        render();
+        return;
+      }
+      const mBtn = e.target.closest('[data-mat]');
+      if (mBtn) {
+        const m = mBtn.dataset.mat;
+        if (d.materials.includes(m)) d.materials = d.materials.filter((x) => x !== m);
+        else d.materials.push(m);
+        ctx.save();
+        render();
+        return;
+      }
+      const tBtn = e.target.closest('[data-tsec]');
+      if (tBtn) {
+        stopTimer();
+        d.timerSec = Number(tBtn.dataset.tsec);
+        remaining = d.timerSec;
+        ctx.save();
+        updateTimerLabel();
+        return;
+      }
+      const act = e.target.closest('[data-act]')?.dataset.act;
+      if (act === 'smaller') {
+        d.fontSize = Math.max(12, d.fontSize - 1);
+        ctx.save();
+        render();
+      } else if (act === 'larger') {
+        d.fontSize = Math.min(28, d.fontSize + 1);
+        ctx.save();
+        render();
+      } else if (act === 'toggleTimer') {
+        if (running) {
+          stopTimer();
+          updateTimerLabel();
+        } else {
+          if (remaining <= 0) remaining = d.timerSec;
+          running = true;
+          updateTimerLabel();
+          iv = setInterval(() => {
+            remaining--;
+            if (remaining <= 0) {
+              remaining = 0;
+              stopTimer();
+              U.SoundFX.play('chime');
+              U.toast('Entry Task time is up!');
+            }
+            updateTimerLabel();
+          }, 1000);
+        }
+      }
+    });
+
+    render();
+    ctx.onCleanup(() => stopTimer());
+  };
+
+  // ------------------------------------------------------------------------
+  // 47. POSITIVE BEHAVIOR JAR (Period Goal + Smiley-Face Marbles)
+  // ------------------------------------------------------------------------
+  W.behaviorJar = function (body, widget, ctx) {
+    const MARBLE_COLORS = [
+      'radial-gradient(circle at 32% 28%, #93E5F8, #1B7D9B 62%, #0B4B5E)',
+      'radial-gradient(circle at 32% 28%, #A7F3D0, #10B981 62%, #047857)',
+      'radial-gradient(circle at 32% 28%, #FDE68A, #F59E0B 62%, #B45309)',
+      'radial-gradient(circle at 32% 28%, #BFDBFE, #3B82F6 62%, #1D4ED8)',
+      'radial-gradient(circle at 32% 28%, #DDD6FE, #8B5CF6 62%, #5B21B6)',
+      'radial-gradient(circle at 32% 28%, #FBCFE8, #EC4899 62%, #BE185D)'
+    ];
+
+    const SMILEY_SVG = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="rgba(255,255,255,0.95)" stroke-width="2.2" stroke-linecap="round"><circle cx="9" cy="10" r="1.1" fill="rgba(255,255,255,0.95)" stroke="none"/><circle cx="15" cy="10" r="1.1" fill="rgba(255,255,255,0.95)" stroke="none"/><path d="M8.5 14.2c1 1.6 2.2 2.2 3.5 2.2s2.5-.6 3.5-2.2"/></svg>`;
+
+    const d = widget.data = Object.assign({
+      goalText: 'Period Goal: Earn 5 min music / choice time!',
+      goalCount: 15,
+      marbles: 5
+    }, widget.data);
+
+    function render(celebrate = false) {
+      const goal = Math.max(1, Number(d.goalCount) || 15);
+      const count = Math.max(0, Math.min(60, Number(d.marbles) || 0));
+      const pct = Math.min(100, Math.round((count / goal) * 100));
+      const reached = count >= goal;
+
+      const marblesHtml = Array.from({ length: count }, (_, i) => `
+        <div class="smiley-marble ${i === count - 1 && celebrate ? 'pop-in' : ''}"
+          style="background:${MARBLE_COLORS[i % MARBLE_COLORS.length]}" title="Smiley Marble #${i + 1}">
+          ${SMILEY_SVG}
+        </div>
+      `).join('');
+
+      body.innerHTML = `
+        <div class="jar-goal-bar">
+          <input type="text" class="text-input jar-goal-in" data-el="goalTxt" value="${U.escapeHtml(d.goalText)}" placeholder="Set period goal / reward..." aria-label="Period behavior goal">
+          <label class="jar-goal-num-wrap" title="Target marbles for this period">
+            <span>Goal:</span>
+            <input type="number" class="timer-num" data-el="goalNum" min="3" max="50" value="${goal}" style="width:48px">
+          </label>
+        </div>
+
+        <div class="jar-stage">
+          <div class="mason-jar ${reached ? 'goal-reached' : ''}">
+            <div class="jar-lid"></div>
+            <div class="jar-neck"></div>
+            <div class="jar-glass">
+              <div class="jar-goal-line" style="bottom:${Math.min(92, Math.max(20, (goal / Math.max(goal, count)) * 88))}%">
+                <span>Goal: ${goal}</span>
+              </div>
+              <div class="jar-marbles-tray">${marblesHtml}</div>
+            </div>
+          </div>
+          ${reached ? '<div class="jar-celebrate-banner">GOAL REACHED! WAY TO GO, HUSKIES!</div>' : ''}
+        </div>
+
+        <div class="jar-progress-row">
+          <strong style="font-size:0.84rem">${count} / ${goal} Smiley Marbles</strong>
+          <span class="muted-text" style="font-weight:700">${pct}%</span>
+        </div>
+        <div class="sdays-progress" style="margin:3px 0 9px"><div style="width:${pct}%"></div></div>
+
+        <div class="btn-row" style="justify-content:center;flex-wrap:wrap">
+          <button type="button" class="btn-sm danger-outline" data-delta="-1">−1 Marble</button>
+          <button type="button" class="btn-sm primary" data-delta="1">+1 Smiley Marble</button>
+          <button type="button" class="btn-sm" data-delta="3">+3</button>
+          <button type="button" class="w-chip" data-act="resetJar">Reset</button>
+        </div>
+      `;
+
+      body.querySelector('[data-el="goalTxt"]').addEventListener('input', (e) => {
+        d.goalText = e.target.value;
+        ctx.save();
+      });
+      body.querySelector('[data-el="goalNum"]').addEventListener('change', (e) => {
+        d.goalCount = Math.max(3, Math.min(50, parseInt(e.target.value, 10) || 15));
+        ctx.save();
+        render(false);
+      });
+    }
+
+    body.addEventListener('click', (e) => {
+      const dBtn = e.target.closest('[data-delta]');
+      if (dBtn) {
+        const prev = d.marbles;
+        const delta = Number(dBtn.dataset.delta);
+        d.marbles = Math.max(0, Math.min(60, d.marbles + delta));
+        if (delta > 0) {
+          U.SoundFX.play(d.marbles >= d.goalCount && prev < d.goalCount ? 'fanfare' : 'pop');
+          if (d.marbles >= d.goalCount && prev < d.goalCount) {
+            U.triggerReaction('greatJob');
+          }
+        } else {
+          U.SoundFX.play('alert');
+        }
+        ctx.save();
+        render(delta > 0);
+        return;
+      }
+      if (e.target.closest('[data-act="resetJar"]')) {
+        d.marbles = 0;
+        ctx.save();
+        render(false);
+      }
+    });
+
+    render(false);
+  };
+
+  // ------------------------------------------------------------------------
+  // 48. WEEKLY PLANNER (Mon–Fri School Week Board)
+  // ------------------------------------------------------------------------
+  W.weeklyPlanner = function (body, widget, ctx) {
+    const DAYS = [
+      { key: 'mon', label: 'Mon', dow: 1 },
+      { key: 'tue', label: 'Tue', dow: 2 },
+      { key: 'wed', label: 'Wed', dow: 3 },
+      { key: 'thu', label: 'Thu', dow: 4 },
+      { key: 'fri', label: 'Fri', dow: 5 }
+    ];
+
+    const todayDow = new Date().getDay();
+    const d = widget.data = Object.assign({
+      weekTitle: `Week of ${new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' }).format(new Date())}`,
+      days: { mon: [], tue: [], wed: [], thu: [], fri: [] }
+    }, widget.data);
+
+    function render() {
+      body.innerHTML = `
+        <div class="kwl-top-bar">
+          <input type="text" class="text-input kwl-topic-in" data-el="weekIn" value="${U.escapeHtml(d.weekTitle)}" placeholder="Week title..." aria-label="Week title">
+          <button type="button" class="w-chip" data-act="export">Export</button>
+          <button type="button" class="w-chip" data-act="clear">Clear Week</button>
+        </div>
+
+        <div class="wp-grid">
+          ${DAYS.map((day) => {
+            const list = Array.isArray(d.days[day.key]) ? d.days[day.key] : [];
+            const isToday = day.dow === todayDow;
+            return `
+              <section class="wp-col ${isToday ? 'is-today' : ''}" data-day="${day.key}">
+                <header class="wp-col-head">
+                  <strong>${day.label}</strong>
+                  ${isToday ? '<span class="wp-today-pill">Today</span>' : `<span class="wp-cnt">${list.length}</span>`}
+                </header>
+                <div class="wp-items">
+                  ${list.length ? list.map((it) => `
+                    <div class="wp-item ${it.done ? 'is-done' : ''}" data-wid="${it.id}">
+                      <input type="checkbox" ${it.done ? 'checked' : ''} data-act="chk" aria-label="Complete item">
+                      <span class="wp-item-text">${U.escapeHtml(it.text)}</span>
+                      <button type="button" class="w-btn" data-act="del" title="Remove">${U.ICONS.close}</button>
+                    </div>
+                  `).join('') : '<div class="kwl-empty">—</div>'}
+                </div>
+                <form class="wp-add-form" data-add-day="${day.key}">
+                  <input type="text" class="text-input wp-add-in" placeholder="Add..." aria-label="Add to ${day.label}">
+                  <button type="submit" class="btn-sm primary" style="padding:3px 7px">+</button>
+                </form>
+              </section>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      body.querySelector('[data-el="weekIn"]').addEventListener('input', (e) => {
+        d.weekTitle = e.target.value;
+        ctx.save();
+      });
+
+      body.querySelectorAll('[data-add-day]').forEach((form) => {
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const dayKey = form.dataset.addDay;
+          const inp = form.querySelector('.wp-add-in');
+          const text = inp.value.trim();
+          if (!text) return;
+          if (!Array.isArray(d.days[dayKey])) d.days[dayKey] = [];
+          d.days[dayKey].push({ id: U.uid('wp'), text, done: false });
+          U.SoundFX.play('pop');
+          ctx.save();
+          render();
+          body.querySelector(`[data-add-day="${dayKey}"] .wp-add-in`)?.focus();
+        });
+      });
+    }
+
+    body.addEventListener('click', (e) => {
+      const act = e.target.closest('[data-act]')?.dataset.act;
+      if (!act) return;
+      if (act === 'clear') {
+        if (!window.confirm('Clear all items from this Weekly Planner?')) return;
+        d.days = { mon: [], tue: [], wed: [], thu: [], fri: [] };
+        ctx.save();
+        render();
+        return;
+      }
+      if (act === 'export') {
+        const lines = [`Hosford Weekly Planner — ${d.weekTitle}`, ''];
+        DAYS.forEach((day) => {
+          lines.push(`${day.label.toUpperCase()}:`);
+          const list = d.days[day.key] || [];
+          if (!list.length) lines.push('  (none)');
+          else list.forEach((i) => lines.push(`  - [${i.done ? 'x' : ' '}] ${i.text}`));
+        });
+        const blob = new Blob([lines.join('\n')], { type: 'text/plain' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `hosford-weekly-planner-${new Date().toISOString().slice(0, 10)}.txt`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        U.toast('Exported Weekly Planner (.txt)');
+        return;
+      }
+      const dayEl = e.target.closest('[data-day]');
+      const itemEl = e.target.closest('[data-wid]');
+      if (!dayEl || !itemEl) return;
+      const key = dayEl.dataset.day;
+      const id = itemEl.dataset.wid;
+      if (act === 'del') {
+        d.days[key] = (d.days[key] || []).filter((x) => x.id !== id);
+        ctx.save();
+        render();
+      } else if (act === 'chk') {
+        const it = (d.days[key] || []).find((x) => x.id === id);
+        if (it) { it.done = e.target.checked; ctx.save(); render(); }
+      }
+    });
+
+    render();
+  };
+
+  // ------------------------------------------------------------------------
+  // 49. VIRTUAL FRIDGE MAGNETS (Draggable Word & Letter Tiles)
+  // ------------------------------------------------------------------------
+  W.fridgeMagnets = function (body, widget, ctx) {
+    const PACKS = {
+      poetry: ['Go', 'Huskies', 'Friendship', 'Learning', 'Commitment', 'curious', 'spark', 'discover', 'together', 'brave', 'river', 'mountain', 'build', 'create', 'voice', 'dream', 'think', 'future', 'bright', 'and', 'the', 'is', 'we', 'can'],
+      academic: ['Claim', 'Evidence', 'Reasoning', 'Observe', 'Pattern', 'System', 'Cause', 'Effect', 'Compare', 'Analyze', 'Model', 'Data', 'Hypothesis', 'Because', 'However', 'Therefore', 'Proves', 'Shows'],
+      alphabet: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'R', 'S', 'T', 'U', 'W', 'Y', '!', '?']
+    };
+
+    const COLORS = ['white', 'teal', 'amber', 'mint', 'coral'];
+
+    function makePackTiles(packKey) {
+      const words = PACKS[packKey] || PACKS.poetry;
+      let curX = 12;
+      let curY = 12;
+      const maxRowW = 490;
+      return words.map((word, idx) => {
+        const estW = Math.max(36, word.length * 9 + 26);
+        if (curX + estW > maxRowW) {
+          curX = 12;
+          curY += 40;
+        }
+        const tile = {
+          id: U.uid('mg'),
+          text: word,
+          color: idx < 5 && packKey === 'poetry' ? 'teal' : 'white',
+          x: curX,
+          y: curY,
+          rot: ((idx % 5) - 2) * 1.2
+        };
+        curX += estW + 8;
+        return tile;
+      });
+    }
+
+    const d = widget.data = Object.assign({
+      pack: 'poetry',
+      tiles: null
+    }, widget.data);
+
+    if (!Array.isArray(d.tiles) || !d.tiles.length) {
+      d.tiles = makePackTiles(d.pack);
+    }
+
+    function render() {
+      body.innerHTML = `
+        <div class="w-toolbar" style="justify-content:space-between">
+          <div class="btn-row" style="gap:4px">
+            <button type="button" class="w-chip ${d.pack === 'poetry' ? 'active' : ''}" data-pack="poetry">Poetry &amp; Spirit</button>
+            <button type="button" class="w-chip ${d.pack === 'academic' ? 'active' : ''}" data-pack="academic">Academic</button>
+            <button type="button" class="w-chip ${d.pack === 'alphabet' ? 'active' : ''}" data-pack="alphabet">A–Z Tiles</button>
+          </div>
+          <div class="btn-row" style="gap:4px">
+            <button type="button" class="w-chip" data-act="tidy">Tidy</button>
+            <button type="button" class="w-chip" data-act="scatter">Scatter</button>
+            <button type="button" class="w-chip" data-act="clearBoard">Clear</button>
+          </div>
+        </div>
+
+        <div class="fridge-board" data-el="board" aria-label="Magnetic fridge board">
+          ${d.tiles.map((t) => `
+            <div class="magnet-tile c-${U.escapeHtml(t.color || 'white')}" data-mid="${t.id}"
+              style="left:${t.x}px;top:${t.y}px;transform:rotate(${t.rot || 0}deg)" title="Drag magnet (double-click to remove)">
+              ${U.escapeHtml(t.text)}
+            </div>
+          `).join('')}
+        </div>
+
+        <form data-el="addMagForm" style="display:flex;gap:5px;margin-top:8px">
+          <input type="text" class="text-input" data-el="magIn" placeholder="Type a custom magnet word or letter..." style="flex:1;padding:5px 8px;font-size:0.79rem">
+          <select class="select-input" data-el="magCol" style="width:auto;padding:4px 6px;font-size:0.75rem" aria-label="Magnet color">
+            <option value="white">Classic White</option>
+            <option value="teal">Hosford Teal</option>
+            <option value="amber">Gold</option>
+            <option value="mint">Mint</option>
+            <option value="coral">Coral</option>
+          </select>
+          <button type="submit" class="btn-sm primary">+ Magnet</button>
+        </form>
+      `;
+
+      const board = body.querySelector('[data-el="board"]');
+      let topZ = 10;
+
+      board.querySelectorAll('.magnet-tile').forEach((tileEl) => {
+        tileEl.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          tileEl.setPointerCapture(e.pointerId);
+          tileEl.style.zIndex = String(++topZ);
+          tileEl.classList.add('dragging');
+          const mid = tileEl.dataset.mid;
+          const tileObj = d.tiles.find((t) => t.id === mid);
+          if (!tileObj) return;
+          const startX = e.clientX;
+          const startY = e.clientY;
+          const origX = tileObj.x;
+          const origY = tileObj.y;
+
+          const onMove = (ev) => {
+            const maxX = Math.max(10, board.clientWidth - tileEl.offsetWidth - 6);
+            const maxY = Math.max(10, board.clientHeight - tileEl.offsetHeight - 6);
+            tileObj.x = Math.max(4, Math.min(maxX, Math.round(origX + (ev.clientX - startX))));
+            tileObj.y = Math.max(4, Math.min(maxY, Math.round(origY + (ev.clientY - startY))));
+            tileEl.style.left = `${tileObj.x}px`;
+            tileEl.style.top = `${tileObj.y}px`;
+          };
+
+          const onUp = () => {
+            tileEl.classList.remove('dragging');
+            tileEl.removeEventListener('pointermove', onMove);
+            tileEl.removeEventListener('pointerup', onUp);
+            tileEl.removeEventListener('pointercancel', onUp);
+            ctx.save();
+          };
+
+          tileEl.addEventListener('pointermove', onMove);
+          tileEl.addEventListener('pointerup', onUp);
+          tileEl.addEventListener('pointercancel', onUp);
+        });
+
+        tileEl.addEventListener('dblclick', () => {
+          const mid = tileEl.dataset.mid;
+          d.tiles = d.tiles.filter((t) => t.id !== mid);
+          ctx.save();
+          render();
+        });
+      });
+
+      body.querySelector('[data-el="addMagForm"]').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inp = body.querySelector('[data-el="magIn"]');
+        const col = body.querySelector('[data-el="magCol"]').value || 'white';
+        const txt = inp.value.trim();
+        if (!txt) return;
+        d.tiles.push({
+          id: U.uid('mg'),
+          text: txt,
+          color: col,
+          x: 20 + Math.floor(Math.random() * Math.max(80, (board.clientWidth || 380) - 120)),
+          y: 16 + Math.floor(Math.random() * Math.max(60, (board.clientHeight || 200) - 55)),
+          rot: (Math.random() - 0.5) * 4
+        });
+        U.SoundFX.play('pop');
+        ctx.save();
+        render();
+      });
+    }
+
+    body.addEventListener('click', (e) => {
+      const pBtn = e.target.closest('[data-pack]');
+      if (pBtn) {
+        d.pack = pBtn.dataset.pack;
+        d.tiles = makePackTiles(d.pack);
+        U.SoundFX.play('pop');
+        ctx.save();
+        render();
+        return;
+      }
+      const act = e.target.closest('[data-act]')?.dataset.act;
+      const board = body.querySelector('[data-el="board"]');
+      if (act === 'tidy') {
+        const bw = Math.max(240, board?.clientWidth || 460);
+        const cols = Math.max(3, Math.floor((bw - 16) / 86));
+        d.tiles.forEach((t, idx) => {
+          t.x = 12 + (idx % cols) * 84;
+          t.y = 12 + Math.floor(idx / cols) * 38;
+          t.rot = 0;
+        });
+        ctx.save();
+        render();
+      } else if (act === 'scatter') {
+        const bw = Math.max(200, (board?.clientWidth || 460) - 96);
+        const bh = Math.max(120, (board?.clientHeight || 220) - 44);
+        d.tiles.forEach((t) => {
+          t.x = 10 + Math.floor(Math.random() * bw);
+          t.y = 10 + Math.floor(Math.random() * bh);
+          t.rot = Math.round((Math.random() - 0.5) * 10);
+        });
+        U.SoundFX.play('pop');
+        ctx.save();
+        render();
+      } else if (act === 'clearBoard') {
+        d.tiles = [];
+        ctx.save();
+        render();
+      }
+    });
+
+    render();
+  };
 })(window.HosfordWidgets, window.HosfordUtils);

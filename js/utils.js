@@ -740,7 +740,64 @@ window.HosfordUtils = (function () {
     praise: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.6 5.6L21 8.5l-4.5 4.4 1.1 6.1L12 16l-5.6 3 1.1-6.1L3 8.5l6.4-.9L12 2z"/></svg>`,
     save: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>`,
     trash: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>`,
-    pathways: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V9"/><path d="M12 9L5 4"/><path d="M12 9l7-5"/><polyline points="5 8 5 4 9 4"/><polyline points="15 4 19 4 19 8"/><polyline points="9 6 12 3 15 6"/></svg>`
+    pathways: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V9"/><path d="M12 9L5 4"/><path d="M12 9l7-5"/><polyline points="5 8 5 4 9 4"/><polyline points="15 4 19 4 19 8"/><polyline points="9 6 12 3 15 6"/></svg>`,
+    kwl: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/><line x1="3" y1="9" x2="21" y2="9"/></svg>`,
+    sentence: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="13" y2="14"/></svg>`,
+    jobs: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><path d="M12 12v4M10 14h4"/></svg>`,
+    weather: `<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a5 5 0 0 1-.5-9.98A6 6 0 0 1 20 11a4 4 0 0 1-2.5 8z"/></svg>`,
+    exitTicket: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2M13 17v2M13 11v2"/></svg>`,
+    points: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>`,
+    entryTask: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>`,
+    marbleJar: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8"/><path d="M7 6h10l1 3v10a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V9l1-3z"/><circle cx="10" cy="15" r="1.4"/><circle cx="14.2" cy="16" r="1.4"/><circle cx="12" cy="12.2" r="1.4"/></svg>`,
+    planner: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="8" y1="2" x2="8" y2="5"/><line x1="16" y1="2" x2="16" y2="5"/><line x1="9" y1="9" x2="9" y2="21"/><line x1="15" y1="9" x2="15" y2="21"/></svg>`,
+    magnet: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15V5a2 2 0 0 1 2-2h1a2 2 0 0 1 2 2v10a1 1 0 0 0 2 0V5a2 2 0 0 1 2-2h1a2 2 0 0 1 2 2v10a6 6 0 0 1-12 0z"/><line x1="6" y1="8" x2="11" y2="8"/><line x1="13" y1="8" x2="18" y2="8"/></svg>`
+  };
+
+  // ---- Live SE Portland / Hosford Weather Helper (Keyless Open-Meteo) ----
+  const WeatherService = {
+    cache: null,
+    lastFetch: 0,
+    WMO: {
+      0: { label: 'Clear Sky', icon: '☀️', rain: false },
+      1: { label: 'Mostly Clear', icon: '🌤️', rain: false },
+      2: { label: 'Partly Cloudy', icon: '⛅', rain: false },
+      3: { label: 'Overcast', icon: '☁️', rain: false },
+      45: { label: 'Foggy', icon: '🌫️', rain: false },
+      48: { label: 'Freezing Fog', icon: '🌫️', rain: false },
+      51: { label: 'Light Drizzle', icon: '🌦️', rain: true },
+      53: { label: 'Drizzle', icon: '🌦️', rain: true },
+      55: { label: 'Heavy Drizzle', icon: '🌧️', rain: true },
+      61: { label: 'Light Rain', icon: '🌧️', rain: true },
+      63: { label: 'Rain', icon: '🌧️', rain: true },
+      65: { label: 'Heavy Rain', icon: '🌧️', rain: true },
+      71: { label: 'Light Snow', icon: '🌨️', rain: true },
+      73: { label: 'Snow', icon: '❄️', rain: true },
+      75: { label: 'Heavy Snow', icon: '❄️', rain: true },
+      80: { label: 'Rain Showers', icon: '🌦️', rain: true },
+      81: { label: 'Showers', icon: '🌧️', rain: true },
+      82: { label: 'Heavy Showers', icon: '⛈️', rain: true },
+      95: { label: 'Thunderstorm', icon: '⛈️', rain: true }
+    },
+    describe(code) {
+      return this.WMO[code] || { label: 'Portland Weather', icon: '🌤️', rain: false };
+    },
+    async fetchLive(force = false) {
+      if (!force && this.cache && Date.now() - this.lastFetch < 10 * 60 * 1000) {
+        return this.cache;
+      }
+      // Hosford Middle School, SE Portland, OR (45.5025, -122.6417) — Open-Meteo (no API key required)
+      const url = 'https://api.open-meteo.com/v1/forecast?latitude=45.5025&longitude=-122.6417' +
+        '&current=temperature_2m,apparent_temperature,precipitation_probability,weather_code,wind_speed_10m' +
+        '&hourly=temperature_2m,precipitation_probability,weather_code' +
+        '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max' +
+        '&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=America%2FLos_Angeles&forecast_days=5';
+      const resp = await fetch(url);
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const data = await resp.json();
+      this.cache = data;
+      this.lastFetch = Date.now();
+      return data;
+    }
   };
 
   return {
@@ -756,6 +813,7 @@ window.HosfordUtils = (function () {
     SoundFX,
     launchConfetti,
     triggerReaction,
+    WeatherService,
     QRCodeEngine,
     HUSKY_CREST_SVG,
     ICONS
