@@ -19,6 +19,7 @@ A modern, zero-dependency interactive smartboard and projector display designed 
   - **Teacher Mode Meter:** Rate your current mode (Thrilled → Unhappy) with editable reasons and next-action presets (e.g., Husky Bucks, positive emails home, or parent emails / loss of privileges incoming).
   - **Quick Rules Reminder:** Interactive checklist of Hosford expectations (devices off & away, in seat & ready, no bathroom first/last 10, no backpacks, respectful, no talking over others) with rule spotlighting and teacher notes.
   - **Husky Bucks:** Display how students can earn Husky Bucks today using a quick-pick bank + custom items and an awarded counter.
+  - **Talk Modes (`Talk Structures`):** Pinned to the bottom dock with **9 structured discussion protocols** (*A / B Partners* with auto-swap speaker chime, *Table Group*, *Stand Up · Share Out · Sit Down*, *Cruising Around the Room*, *Think – Pair – Share*, *Four Corners*, *Inside / Outside Circles*, *Gallery Walk*, and *Fishbowl / Socratic Circle*) plus an editable prompt and built-in turn timer.
   - **Weekly Planner:** Mon–Fri school-week overview highlighting today automatically, with checkable daily items and `.txt` export.
   - **Virtual Fridge Magnets:** Interactive magnetic board with draggable Poetry/Spirit, Academic Vocabulary, and A–Z letter tiles plus custom colored magnets.
   - **Positive Behavior Jar (`Behavior Jar`):** Glass Mason jar with a customizable period goal and colorful **smiley-face marbles** (`+1`, `+3`, `−1`) that celebrate with confetti when the goal is reached.

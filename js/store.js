@@ -24,6 +24,7 @@ window.HosfordStore = (function () {
     { type: 'sentenceStarters', name: 'Sentence Frames', category: 'Hosford Tools', desc: 'Academic discussion sentence starters', icon: 'sentence', w: 480, h: 405, dock: false },
     { type: 'classroomJobs', name: 'Classroom Jobs', category: 'Hosford Tools', desc: 'Rotate student jobs (initials only)', icon: 'jobs', w: 490, h: 405, dock: false },
     { type: 'exitTicket', name: 'Exit Ticket', category: 'Hosford Tools', desc: 'Prompt, presets, timer & QR turn-in', icon: 'exitTicket', w: 440, h: 375, dock: true },
+    { type: 'talkStructures', name: 'Talk Modes', category: 'Hosford Tools', desc: '9 classroom talk structures + turn timer', icon: 'talk', w: 480, h: 390, dock: true },
     { type: 'entryTask', name: 'Entry Task', category: 'Hosford Tools', desc: 'Do Now prompt, materials & timer', icon: 'entryTask', w: 440, h: 360, dock: false },
     { type: 'behaviorJar', name: 'Behavior Jar', category: 'Hosford Tools', desc: 'Smiley-face marble jar + period goal', icon: 'marbleJar', w: 360, h: 425, dock: false },
     { type: 'pointsTracker', name: 'Points Tracker', category: 'Hosford Tools', desc: 'Track points by student or group', icon: 'points', w: 460, h: 390, dock: false },
@@ -58,7 +59,7 @@ window.HosfordStore = (function () {
     { type: 'webcam', name: 'Webcam', category: 'Classroom Management', desc: 'Camera mirror / doc cam', icon: 'webcam', w: 360, h: 310, dock: false },
 
     // 4. Lesson Delivery & Media
-    { type: 'text', name: 'Text', category: 'Lesson & Media', desc: 'Rich instructions & agenda', icon: 'text', w: 440, h: 330, dock: true },
+    { type: 'text', name: 'Text', category: 'Lesson & Media', desc: 'Rich instructions & agenda', icon: 'text', w: 440, h: 330, dock: false },
     { type: 'draw', name: 'Draw', category: 'Lesson & Media', desc: 'Interactive whiteboard canvas', icon: 'draw', w: 500, h: 380, dock: true },
     { type: 'image', name: 'Image', category: 'Lesson & Media', desc: 'Display diagrams & photos', icon: 'image', w: 360, h: 320, dock: false },
     { type: 'video', name: 'Video', category: 'Lesson & Media', desc: 'Embed YouTube or local video', icon: 'video', w: 420, h: 315, dock: false },

@@ -5785,6 +5785,92 @@ body[data-surface="dark"] .pts-val,
 .magnet-tile.c-mint { background: #D1FAE5; color: #065F46; border-color: #059669; }
 .magnet-tile.c-coral { background: #FFE4E6; color: #881337; border-color: #E11D48; }
 
+/* 50. Talk Structures (9 Classroom Discourse Protocols) */
+.ts-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 9px;
+}
+
+.ts-pills .w-chip {
+  font-size: 0.7rem;
+  padding: 3px 8px;
+}
+
+.ts-hero {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 12px 14px;
+  border-radius: 13px;
+  background: var(--widget-sub-bg);
+  border: 1.5px solid var(--widget-border);
+  border-left: 5px solid var(--ts-accent, var(--brand));
+  margin-bottom: 9px;
+}
+
+.ts-hero-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.ts-eyebrow {
+  font-family: var(--font-display);
+  font-size: 0.66rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ts-accent, var(--brand));
+}
+
+.ts-title {
+  margin: 2px 0 0;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.ts-speaker-pill {
+  border: 1px solid var(--brand-border);
+  background: var(--brand);
+  color: #FFFFFF;
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ts-steps {
+  margin: 0;
+  padding: 0 0 0 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 0.84rem;
+  line-height: 1.42;
+}
+
+.ts-prompt-in {
+  padding: 6px 9px;
+  font-size: 0.81rem;
+  margin-bottom: 8px;
+}
+
+.ts-timer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
 /* Responsive Breakpoints */
 @media (max-width: 1480px) {
   .util-label { display: none; }

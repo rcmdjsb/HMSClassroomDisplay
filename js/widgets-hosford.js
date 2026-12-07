@@ -3259,4 +3259,260 @@ window.HosfordWidgets = window.HosfordWidgets || {};
 
     render();
   };
+
+  // ------------------------------------------------------------------------
+  // 50. TALK STRUCTURES (9 Middle-School Discussion Protocols + Turn Timer)
+  // ------------------------------------------------------------------------
+  const TALK_STRUCTURES = [
+    {
+      id: 'ab',
+      name: 'A / B Partners',
+      short: 'A/B Partners',
+      voice: 'Partner Voice',
+      accent: '#1B7D9B',
+      steps: [
+        'Partner A shares first while Partner B listens actively.',
+        'At the chime, swap roles — Partner B shares & builds on Partner A.',
+        'Be ready to share one takeaway from your partner.'
+      ],
+      hasSpeaker: true
+    },
+    {
+      id: 'table',
+      name: 'Table Group',
+      short: 'Table Group',
+      voice: 'Table Voice',
+      accent: '#059669',
+      steps: [
+        'Take turns sharing around your table — one voice at a time.',
+        'Invite quieter voices in and ask clarifying questions.',
+        'Agree on 1–2 key ideas to represent your table.'
+      ]
+    },
+    {
+      id: 'standShare',
+      name: 'Stand Up · Share Out · Sit Down',
+      short: 'Stand & Share',
+      voice: 'Whole Class',
+      accent: '#D97706',
+      steps: [
+        'Everyone stands up with their notes or idea ready.',
+        'Share one new idea (or listen closely until your idea is shared).',
+        'Sit down once you or your group has contributed.'
+      ]
+    },
+    {
+      id: 'cruising',
+      name: 'Cruising Around the Room',
+      short: 'Room Cruise',
+      voice: 'Mingle Voice',
+      accent: '#7C3AED',
+      steps: [
+        'Stand up and cruise to a partner from a different table.',
+        'Share your thinking and listen to theirs, then say thank you.',
+        'On the signal, cruise to a brand-new partner!'
+      ]
+    },
+    {
+      id: 'tps',
+      name: 'Think – Pair – Share',
+      short: 'Think-Pair-Share',
+      voice: 'Silent → Partner',
+      accent: '#0284C7',
+      steps: [
+        'THINK: Silent independent thinking & jotting notes first.',
+        'PAIR: Turn to your elbow partner and compare ideas.',
+        'SHARE: Be ready to share with the whole class.'
+      ]
+    },
+    {
+      id: 'fourCorners',
+      name: 'Four Corners',
+      short: 'Four Corners',
+      voice: 'Corner Group',
+      accent: '#BE185D',
+      steps: [
+        'Move to the corner of the room that matches your claim or choice.',
+        'Discuss your evidence with classmates in your corner.',
+        'Pick one spokesperson to share your corner’s strongest reason.'
+      ]
+    },
+    {
+      id: 'circles',
+      name: 'Inside / Outside Circles',
+      short: 'Inside/Outside',
+      voice: 'Partner Voice',
+      accent: '#0D566B',
+      steps: [
+        'Form two facing circles — inside circle faces out, outside faces in.',
+        'Share your answer with the person directly across from you.',
+        'At the chime, the outside circle rotates one person to the right!'
+      ]
+    },
+    {
+      id: 'gallery',
+      name: 'Gallery Walk',
+      short: 'Gallery Walk',
+      voice: 'Whisper / Quiet',
+      accent: '#0891B2',
+      steps: [
+        'Walk calmly around the room to examine classmates’ posters or work.',
+        'Notice patterns, strong evidence, and new perspectives.',
+        'Leave a respectful sticky note, compliment, or question.'
+      ]
+    },
+    {
+      id: 'fishbowl',
+      name: 'Fishbowl / Socratic Circle',
+      short: 'Fishbowl',
+      voice: 'Inner Circle Only',
+      accent: '#4F46E5',
+      steps: [
+        'Inner circle leads an evidence-based discussion using sentence frames.',
+        'Outer circle stays silent, listens closely, and tracks strong points.',
+        'Swap inner and outer circles at the halfway chime!'
+      ]
+    }
+  ];
+
+  W.talkStructures = function (body, widget, ctx) {
+    const d = widget.data = Object.assign({
+      activeId: 'ab',
+      speaker: 'Partner A',
+      prompt: '',
+      timerSec: 60
+    }, widget.data);
+
+    let running = false;
+    let remaining = d.timerSec;
+    let iv = null;
+
+    function stopTimer() {
+      clearInterval(iv);
+      iv = null;
+      running = false;
+    }
+
+    function updateClock() {
+      const el = body.querySelector('[data-el="tsClock"]');
+      const btn = body.querySelector('[data-act="toggleTimer"]');
+      if (el) el.textContent = U.formatDurationMMSS(remaining);
+      if (btn) btn.textContent = running ? 'Pause' : 'Start';
+    }
+
+    function render() {
+      const cur = TALK_STRUCTURES.find((t) => t.id === d.activeId) || TALK_STRUCTURES[0];
+
+      body.innerHTML = `
+        <div class="ts-pills">
+          ${TALK_STRUCTURES.map((t) => `
+            <button type="button" class="w-chip ${t.id === cur.id ? 'active' : ''}" data-ts-id="${t.id}">
+              ${U.escapeHtml(t.short)}
+            </button>
+          `).join('')}
+        </div>
+
+        <div class="ts-hero" style="--ts-accent:${cur.accent}">
+          <div class="ts-hero-top">
+            <div>
+              <div class="ts-eyebrow">${U.escapeHtml(cur.voice)}</div>
+              <h3 class="ts-title">${U.escapeHtml(cur.name)}</h3>
+            </div>
+            ${cur.hasSpeaker ? `
+              <button type="button" class="ts-speaker-pill" data-act="swapSpeaker" title="Click to switch active speaker">
+                Speaking: <strong>${U.escapeHtml(d.speaker)}</strong> ⇄
+              </button>
+            ` : ''}
+          </div>
+          <ol class="ts-steps">
+            ${cur.steps.map((st) => `<li>${U.escapeHtml(st)}</li>`).join('')}
+          </ol>
+        </div>
+
+        <input type="text" class="text-input ts-prompt-in" data-el="promptIn"
+          value="${U.escapeHtml(d.prompt)}"
+          placeholder="Optional discussion question or prompt..."
+          aria-label="Discussion prompt">
+
+        <div class="ts-timer-row">
+          <div class="btn-row" style="gap:5px">
+            <span class="big-digits et-clock" data-el="tsClock">${U.formatDurationMMSS(remaining)}</span>
+            <button type="button" class="w-chip" data-tsec="60">1m</button>
+            <button type="button" class="w-chip" data-tsec="120">2m</button>
+            <button type="button" class="w-chip" data-tsec="180">3m</button>
+          </div>
+          <div class="btn-row" style="gap:5px">
+            <button type="button" class="btn-sm" data-act="randMode">Random</button>
+            <button type="button" class="btn-sm primary" data-act="toggleTimer">${running ? 'Pause' : 'Start'}</button>
+          </div>
+        </div>
+      `;
+
+      body.querySelector('[data-el="promptIn"]').addEventListener('input', (e) => {
+        d.prompt = e.target.value;
+        ctx.save();
+      });
+    }
+
+    body.addEventListener('click', (e) => {
+      const mBtn = e.target.closest('[data-ts-id]');
+      if (mBtn) {
+        d.activeId = mBtn.dataset.tsId;
+        U.SoundFX.play('pop');
+        ctx.save();
+        render();
+        return;
+      }
+      const tBtn = e.target.closest('[data-tsec]');
+      if (tBtn) {
+        stopTimer();
+        d.timerSec = Number(tBtn.dataset.tsec);
+        remaining = d.timerSec;
+        ctx.save();
+        updateClock();
+        return;
+      }
+      const act = e.target.closest('[data-act]')?.dataset.act;
+      if (act === 'swapSpeaker') {
+        d.speaker = d.speaker === 'Partner A' ? 'Partner B' : 'Partner A';
+        U.SoundFX.play('pop');
+        ctx.save();
+        render();
+      } else if (act === 'randMode') {
+        const pick = TALK_STRUCTURES[Math.floor(Math.random() * TALK_STRUCTURES.length)];
+        d.activeId = pick.id;
+        U.SoundFX.play('pop');
+        ctx.save();
+        render();
+      } else if (act === 'toggleTimer') {
+        if (running) {
+          stopTimer();
+          updateClock();
+        } else {
+          if (remaining <= 0) remaining = d.timerSec;
+          running = true;
+          updateClock();
+          iv = setInterval(() => {
+            remaining--;
+            if (remaining <= 0) {
+              remaining = 0;
+              stopTimer();
+              U.SoundFX.play('chime');
+              if (d.activeId === 'ab') {
+                d.speaker = d.speaker === 'Partner A' ? 'Partner B' : 'Partner A';
+                render();
+                U.toast(`Time to swap — ${d.speaker} speaks next!`);
+              } else {
+                U.toast('Discussion turn complete!');
+              }
+            }
+            updateClock();
+          }, 1000);
+        }
+      }
+    });
+
+    render();
+    ctx.onCleanup(() => stopTimer());
+  };
 })(window.HosfordWidgets, window.HosfordUtils);
