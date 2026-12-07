@@ -4310,6 +4310,30 @@ body[data-surface="dark"] .lt-eyebrow {
   color: #FFFFFF;
 }
 
+.util-btn.save-trigger {
+  background: rgba(16, 185, 129, 0.2);
+  border-color: rgba(110, 231, 183, 0.4);
+  color: #D1FAE5;
+}
+
+.util-btn.save-trigger:hover {
+  background: #059669;
+  border-color: #6EE7B7;
+  color: #FFFFFF;
+}
+
+.util-btn.save-trigger.just-saved {
+  background: #059669;
+  border-color: #A7F3D0;
+  color: #FFFFFF;
+}
+
+.util-btn.clear-trigger:hover {
+  background: rgba(220, 38, 38, 0.72);
+  border-color: rgba(252, 165, 165, 0.55);
+  color: #FFFFFF;
+}
+
 /* Full-Screen Red Warning Dialog */
 .warning-dialog {
   width: 100vw;
@@ -4656,13 +4680,17 @@ body[data-surface="dark"] .praise-star-btn,
 /* Responsive Breakpoints */
 @media (max-width: 1480px) {
   .util-label { display: none; }
+  .save-trigger .util-label,
+  .clear-trigger .util-label { display: inline; }
   .util-btn { padding: 6px 8px; }
-  .screen-name-btn { max-width: 145px; }
+  .screen-name-btn { max-width: 135px; }
   .datetime-btn { font-size: 0.83rem; }
   .time-pill { font-size: 0.82rem; padding: 4px 10px; }
 }
 
 @media (max-width: 1180px) {
+  .save-trigger .util-label,
+  .clear-trigger .util-label { display: none; }
   .header-weekday, .header-date-sep { display: none; }
   .school-name { font-size: 0.94rem; }
   .spirit-pill { font-size: 0.64rem; padding: 2px 8px; }

@@ -583,7 +583,12 @@
     window.addEventListener('resize', resize);
     resize();
 
-    return { toggle: () => setActive(!active), close: () => setActive(false), isActive: () => active };
+    return {
+      toggle: () => setActive(!active),
+      close: () => setActive(false),
+      clear: () => c2d.clearRect(0, 0, canvas.width, canvas.height),
+      isActive: () => active
+    };
   }
 
   // ========================================================================
@@ -963,6 +968,36 @@
       document.getElementById('modal-help').showModal();
     });
 
+    // Quick Save & Clear Current Screen Buttons
+    const quickSaveBtn = document.getElementById('btn-quick-save');
+    function triggerQuickSave() {
+      Store.saveNow();
+      U.SoundFX.play('pop');
+      const nowStr = U.formatTime(new Date());
+      quickSaveBtn.classList.add('just-saved');
+      quickSaveBtn.title = `Saved at ${nowStr} (Ctrl/Cmd+S)`;
+      setTimeout(() => quickSaveBtn.classList.remove('just-saved'), 1200);
+      U.toast(`Saved at ${nowStr} — stored in this browser.`);
+    }
+    quickSaveBtn.addEventListener('click', triggerQuickSave);
+
+    document.getElementById('btn-quick-clear').addEventListener('click', () => {
+      const scr = Store.getCurrentScreen();
+      if (!scr.widgets.length) {
+        anno.clear();
+        U.toast('Screen is already clear.');
+        return;
+      }
+      if (!window.confirm(`Clear all ${scr.widgets.length} widgets from "${scr.name}"? Your other screens and rosters stay saved.`)) {
+        return;
+      }
+      scr.widgets = [];
+      anno.clear();
+      Store.saveNow();
+      renderCurrentScreen();
+      U.toast(`Cleared "${scr.name}".`);
+    });
+
     // Fullscreen toggle
     document.getElementById('btn-fullscreen').addEventListener('click', () => {
       if (!document.fullscreenElement) {
@@ -1189,8 +1224,13 @@
       U.toast('Restored Hosford defaults!');
     });
 
-    // Global Keyboard Shortcuts (ignored when typing in fields)
+    // Global Keyboard Shortcuts (ignored when typing in fields, except Cmd/Ctrl+S)
     document.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        triggerQuickSave();
+        return;
+      }
       const tag = document.activeElement?.tagName;
       const editable = document.activeElement?.isContentEditable;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || editable) {
