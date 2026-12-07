@@ -1215,18 +1215,14 @@ window.HosfordWidgets = window.HosfordWidgets || {};
     const d = widget.data = Object.assign({
       fontSize: 15,
       targets: null,
-      targetText: 'I can explain how our key concept works and support my thinking with evidence from today’s investigation.',
-      criteria: [
-        { id: U.uid('ec'), text: 'Use at least two key vocabulary terms accurately', met: false },
-        { id: U.uid('ec'), text: 'Show clear work or evidence for every step', met: false },
-        { id: U.uid('ec'), text: 'Complete and submit the exit check before dismissal', met: false }
-      ]
+      targetText: '',
+      criteria: []
     }, widget.data);
 
     // Seamless migration from single targetText to multiple targets array
     if (!Array.isArray(d.targets) || !d.targets.length) {
       d.targets = [
-        { id: U.uid('lt'), text: d.targetText || 'I can explain how our key concept works and support my thinking with evidence.' }
+        { id: U.uid('lt'), text: d.targetText || '' }
       ];
     }
 
@@ -1245,7 +1241,7 @@ window.HosfordWidgets = window.HosfordWidgets || {};
             ${d.targets.map((t, idx) => `
               <div class="lt-target-card" data-tid="${t.id}">
                 ${d.targets.length > 1 ? `<span class="lt-badge">LT ${idx + 1}</span>` : ''}
-                <textarea class="lt-target-input" rows="2" style="font-size:${d.fontSize}px" aria-label="Learning Target ${idx + 1}">${U.escapeHtml(t.text)}</textarea>
+                <textarea class="lt-target-input" rows="2" style="font-size:${d.fontSize}px" placeholder="Type today's learning target..." aria-label="Learning Target ${idx + 1}">${U.escapeHtml(t.text)}</textarea>
                 ${d.targets.length > 1 ? `<button type="button" class="w-btn lt-del-btn" data-act="delTarget" title="Remove learning target">${U.ICONS.close}</button>` : ''}
               </div>
             `).join('')}
@@ -1258,13 +1254,13 @@ window.HosfordWidgets = window.HosfordWidgets || {};
             <button type="button" class="w-chip" data-act="addCrit">+ Criterion</button>
           </div>
           <div class="lt-criteria-list">
-            ${d.criteria.map((c) => `
+            ${d.criteria.length ? d.criteria.map((c) => `
               <div class="lt-crit-row ${c.met ? 'is-met' : ''}" data-cid="${c.id}">
                 <input type="checkbox" ${c.met ? 'checked' : ''} data-act="chk" aria-label="Mark exit criterion met">
-                <input type="text" class="lt-crit-input" value="${U.escapeHtml(c.text)}" aria-label="Exit criterion text">
+                <input type="text" class="lt-crit-input" value="${U.escapeHtml(c.text)}" placeholder="Type exit criterion..." aria-label="Exit criterion text">
                 <button type="button" class="w-btn" data-act="del" title="Remove criterion">${U.ICONS.close}</button>
               </div>
-            `).join('')}
+            `).join('') : '<div class="muted-text" style="padding:8px 4px;font-size:0.78rem">Click <strong>+ Criterion</strong> to add exit criteria.</div>'}
           </div>
         </div>
       `;
@@ -1282,7 +1278,7 @@ window.HosfordWidgets = window.HosfordWidgets || {};
       });
 
       body.querySelectorAll('.lt-crit-input').forEach((inp) => {
-        inp.addEventListener('change', () => {
+        inp.addEventListener('input', () => {
           const cid = inp.closest('[data-cid]').dataset.cid;
           const item = d.criteria.find((c) => c.id === cid);
           if (item) { item.text = inp.value; ctx.save(); }
@@ -1302,19 +1298,23 @@ window.HosfordWidgets = window.HosfordWidgets || {};
         ctx.save();
         render();
       } else if (act === 'addTarget') {
-        d.targets.push({ id: U.uid('lt'), text: 'I can...' });
+        d.targets.push({ id: U.uid('lt'), text: '' });
         U.SoundFX.play('pop');
         ctx.save();
         render();
+        const inputs = body.querySelectorAll('.lt-target-card .lt-target-input');
+        inputs[inputs.length - 1]?.focus();
       } else if (act === 'delTarget' && d.targets.length > 1) {
         const tid = e.target.closest('[data-tid]').dataset.tid;
         d.targets = d.targets.filter((t) => t.id !== tid);
         ctx.save();
         render();
       } else if (act === 'addCrit') {
-        d.criteria.push({ id: U.uid('ec'), text: 'New exit criterion...', met: false });
+        d.criteria.push({ id: U.uid('ec'), text: '', met: false });
         ctx.save();
         render();
+        const inputs = body.querySelectorAll('.lt-crit-input');
+        inputs[inputs.length - 1]?.focus();
       } else if (act === 'chk') {
         const cid = e.target.closest('[data-cid]').dataset.cid;
         const item = d.criteria.find((c) => c.id === cid);
