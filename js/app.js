@@ -770,11 +770,11 @@
       renderCurrentScreen();
     });
     document.getElementById('btn-add-screen').addEventListener('click', () => {
-      state.screens.push({ id: U.uid('scr'), name: `Screen ${state.screens.length + 1}`, widgets: [] });
+      state.screens.push({ id: U.uid('scr'), name: `Period ${state.screens.length + 1}`, widgets: [] });
       state.activeScreenIndex = state.screens.length - 1;
       Store.save();
       renderCurrentScreen();
-      U.toast('Created new blank screen!');
+      U.toast(`Created Period ${state.screens.length}!`);
     });
 
     // Native <dialog> close buttons & backdrop click
@@ -1168,7 +1168,7 @@
     });
 
     document.getElementById('btn-modal-new-screen').addEventListener('click', () => {
-      state.screens.push({ id: U.uid('scr'), name: `Screen ${state.screens.length + 1}`, widgets: [] });
+      state.screens.push({ id: U.uid('scr'), name: `Period ${state.screens.length + 1}`, widgets: [] });
       state.activeScreenIndex = state.screens.length - 1;
       Store.save();
       renderScreensModal();

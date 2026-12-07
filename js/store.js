@@ -72,20 +72,11 @@ window.HosfordStore = (function () {
     return [
       {
         id: 'roster_p1',
-        name: 'Period 1 — Huskies',
+        name: 'Period 1',
         names: [
           'A.M.', 'M.R.', 'J.K.', 'E.S.', 'M.G.',
           'Z.T.', 'L.P.', 'N.B.', 'O.C.', 'P.D.',
           'S.W.', 'C.H.', 'D.L.', 'Sky', 'K.J.', 'S.V.'
-        ]
-      },
-      {
-        id: 'roster_adv',
-        name: 'Advisory — Pack',
-        names: [
-          'H.L.', 'N.D.', 'A.O.', 'L.F.', 'R.K.',
-          'E.B.', 'M.P.', 'T.S.', 'C.R.', 'T.G.',
-          'S.W.', 'L.M.'
         ]
       }
     ];
@@ -357,23 +348,8 @@ window.HosfordStore = (function () {
       screens: [
         {
           id: uid('scr'),
-          name: 'Morning Warm-Up',
+          name: 'Period 1',
           widgets: createStarterWidgetsForTemplate('morning-warmup')
-        },
-        {
-          id: uid('scr'),
-          name: 'Culture, Rules & Bucks',
-          widgets: createStarterWidgetsForTemplate('hosford-culture')
-        },
-        {
-          id: uid('scr'),
-          name: 'Group Work & Points',
-          widgets: createStarterWidgetsForTemplate('group-work')
-        },
-        {
-          id: uid('scr'),
-          name: 'Reactions, Clean Up & Data',
-          widgets: createStarterWidgetsForTemplate('data-and-breaks')
         }
       ]
     };
