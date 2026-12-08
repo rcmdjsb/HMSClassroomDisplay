@@ -1087,6 +1087,96 @@
     });
 
     // Open Modals
+    const linksDlg = document.getElementById('modal-hosford-links');
+    const linksBody = document.getElementById('hosford-links-modal-body');
+    const OFFICIAL_HOSFORD_SITES = [
+      {
+        id: 'headlines',
+        title: 'Hosford Headlines (Student Website)',
+        tag: 'Student Facing',
+        icon: '📰',
+        desc: 'Daily announcements, student news, events & resources',
+        url: 'https://sites.google.com/pps.net/hosfordheadlines/home'
+      },
+      {
+        id: 'hosford',
+        title: 'Hosford Middle School Website',
+        tag: 'Official PPS',
+        icon: '🐾',
+        desc: 'School calendar, bell schedules, staff directory & family updates',
+        url: 'https://hosford.pps.net/'
+      },
+      {
+        id: 'clubs',
+        title: 'Hosford Clubs & HEAT (Fall 2026)',
+        tag: 'Clubs & Activities',
+        icon: '🎯',
+        desc: 'After-school HEAT clubs, enrichment sign-ups & schedules',
+        url: 'https://www.hosfordptsa.org/heat-fall-2026'
+      }
+    ];
+    let activeLinkQrId = '';
+
+    function renderHosfordLinksModal() {
+      if (!linksBody) return;
+      const qrSite = OFFICIAL_HOSFORD_SITES.find((s) => s.id === activeLinkQrId);
+      linksBody.innerHTML = `
+        <div class="hlinks-stack">
+          ${OFFICIAL_HOSFORD_SITES.map((s) => `
+            <div class="hlinks-card">
+              <div class="hlinks-card-info">
+                <div class="hlinks-card-top">
+                  <span class="hlinks-ico" aria-hidden="true">${s.icon}</span>
+                  <strong>${U.escapeHtml(s.title)}</strong>
+                  <span class="hlinks-tag">${U.escapeHtml(s.tag)}</span>
+                </div>
+                <div class="hlinks-desc">${U.escapeHtml(s.desc)}</div>
+                <div class="hlinks-url">${U.escapeHtml(s.url)}</div>
+              </div>
+              <div class="hlinks-card-actions">
+                <a class="btn-sm primary hlinks-open-btn" href="${U.escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer">Open Site ↗</a>
+                <button type="button" class="w-chip ${activeLinkQrId === s.id ? 'active' : ''}" data-hl-qr="${s.id}">${activeLinkQrId === s.id ? 'Hide QR' : 'QR Code'}</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+        ${qrSite ? `
+          <div class="hlinks-qr-panel">
+            <canvas class="hlinks-qr-canvas" id="hlinks-modal-qr" width="180" height="180" aria-label="QR code for ${U.escapeHtml(qrSite.title)}"></canvas>
+            <div>
+              <div class="hlinks-qr-title">${U.escapeHtml(qrSite.title)}</div>
+              <div class="hlinks-qr-sub">Point a camera or Chromebook to open:</div>
+              <div class="hlinks-url">${U.escapeHtml(qrSite.url)}</div>
+            </div>
+          </div>
+        ` : ''}
+      `;
+      if (qrSite) {
+        const cvs = document.getElementById('hlinks-modal-qr');
+        if (cvs && U.QRCodeEngine?.renderToCanvas) {
+          U.QRCodeEngine.renderToCanvas(cvs, qrSite.url, 175);
+        }
+      }
+    }
+
+    document.getElementById('btn-hosford-links')?.addEventListener('click', () => {
+      renderHosfordLinksModal();
+      linksDlg?.showModal();
+    });
+
+    linksBody?.addEventListener('click', (e) => {
+      const qBtn = e.target.closest('[data-hl-qr]');
+      if (!qBtn) return;
+      activeLinkQrId = activeLinkQrId === qBtn.dataset.hlQr ? '' : qBtn.dataset.hlQr;
+      U.SoundFX.play('pop');
+      renderHosfordLinksModal();
+    });
+
+    document.getElementById('btn-links-spawn')?.addEventListener('click', () => {
+      linksDlg?.close();
+      spawnWidget('hosfordLinks');
+    });
+
     document.getElementById('btn-rosters').addEventListener('click', openRostersModal);
     document.getElementById('btn-backgrounds').addEventListener('click', () => {
       renderBackgroundsModal();

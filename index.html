@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=9">
+  <link rel="stylesheet" href="css/styles.css?v=11">
 </head>
 <body data-bg="hosford-teal" data-surface="light">
   <!-- Layered Pacific Northwest Hosford Background -->
@@ -76,6 +76,10 @@
       </div>
 
       <div class="utility-actions">
+        <button type="button" class="util-btn" id="btn-hosford-links" title="Open Hosford Headlines, Hosford Website &amp; Clubs (HEAT)">
+          <span class="util-icon" data-icon="globe"></span>
+          <span class="util-label">Sites</span>
+        </button>
         <button type="button" class="util-btn warning-trigger" id="btn-warning-screen" title="Open Red Class Off-Task Warning Screen">
           <span class="util-icon" data-icon="warning"></span>
           <span class="util-label">Warning</span>
@@ -154,7 +158,7 @@
         <p class="drawer-subtitle">Add interactive tools to your Hosford classroom canvas</p>
       </div>
       <div class="drawer-header-right">
-        <input type="search" id="widget-search" class="widget-search" placeholder="Filter 50 widgets..." aria-label="Search widgets">
+        <input type="search" id="widget-search" class="widget-search" placeholder="Filter 54 widgets..." aria-label="Search widgets">
         <button type="button" class="icon-btn dark-icon" id="btn-close-drawer" aria-label="Close widget drawer">
           <span data-icon="close"></span>
         </button>
@@ -456,16 +460,32 @@
     </div>
   </dialog>
 
+  <!-- Native Dialog: Official Hosford Quick Websites (Headlines, Hosford, Clubs) -->
+  <dialog id="modal-hosford-links" class="app-dialog hs-links-dialog" aria-labelledby="hosford-links-title">
+    <div class="hs-dialog-banner">
+      <div>
+        <div class="hs-eyebrow">Hosford Middle School · Official Websites</div>
+        <h2 id="hosford-links-title">Hosford Quick Links</h2>
+        <p class="hs-subtitle">One-click buttons &amp; scannable QR codes for student and school websites</p>
+      </div>
+      <div class="hs-banner-actions">
+        <button type="button" class="btn-sm" id="btn-links-spawn" style="background:#FFF;color:#0B4B5E;border-color:#FFF">Pin as Widget</button>
+        <button type="button" class="icon-btn" data-close-dialog aria-label="Close"><span data-icon="close"></span></button>
+      </div>
+    </div>
+    <div class="dialog-body" id="hosford-links-modal-body"></div>
+  </dialog>
+
   <!-- Toast notification region -->
   <div id="toast-region" class="toast-region" role="status" aria-live="polite"></div>
 
-  <script src="js/utils.js?v=9" defer></script>
-  <script src="js/store.js?v=9" defer></script>
-  <script src="js/widgets-time.js?v=9" defer></script>
-  <script src="js/widgets-engage.js?v=9" defer></script>
-  <script src="js/widgets-manage.js?v=9" defer></script>
-  <script src="js/widgets-media.js?v=9" defer></script>
-  <script src="js/widgets-hosford.js?v=9" defer></script>
-  <script src="js/app.js?v=9" defer></script>
+  <script src="js/utils.js?v=11" defer></script>
+  <script src="js/store.js?v=11" defer></script>
+  <script src="js/widgets-time.js?v=11" defer></script>
+  <script src="js/widgets-engage.js?v=11" defer></script>
+  <script src="js/widgets-manage.js?v=11" defer></script>
+  <script src="js/widgets-media.js?v=11" defer></script>
+  <script src="js/widgets-hosford.js?v=11" defer></script>
+  <script src="js/app.js?v=11" defer></script>
 </body>
 </html>

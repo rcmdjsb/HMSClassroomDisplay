@@ -13,7 +13,7 @@ window.HosfordStore = (function () {
     { type: 'agenda', name: 'Class Agenda', category: 'Hosford Tools', desc: 'Step-by-step daily lesson flow', icon: 'agenda', w: 365, h: 320, dock: true },
     { type: 'motivation', name: 'Why It Matters', category: 'Hosford Tools', desc: '4 motivators + student voices', icon: 'motivation', w: 500, h: 430, dock: true },
     { type: 'studentPraise', name: 'Praise Board', category: 'Hosford Tools', desc: 'Shout-outs (initials only, no PII)', icon: 'praise', w: 375, h: 350, dock: true },
-    { type: 'reactions', name: 'Reactions', category: 'Hosford Tools', desc: 'Confetti, mic drop, applause & more', icon: 'reactions', w: 365, h: 280, dock: true },
+    { type: 'reactions', name: 'Reactions', category: 'Hosford Tools', desc: 'Confetti, mic drop, applause & more', icon: 'reactions', w: 365, h: 280, dock: false },
     { type: 'cleanUp', name: 'Clean Up Rap', category: 'Hosford Tools', desc: 'Random YouTube clean-up rap songs', icon: 'cleanUp', w: 420, h: 385, dock: false },
     { type: 'teacherMood', name: 'Teacher Mode', category: 'Hosford Tools', desc: 'Mood meter, why & next action', icon: 'mood', w: 390, h: 350, dock: false },
     { type: 'rulesReminder', name: 'Rules Reminder', category: 'Hosford Tools', desc: 'Hosford checklist, spotlight & notes', icon: 'rules', w: 370, h: 380, dock: false },
@@ -25,6 +25,10 @@ window.HosfordStore = (function () {
     { type: 'classroomJobs', name: 'Classroom Jobs', category: 'Hosford Tools', desc: 'Rotate student jobs (initials only)', icon: 'jobs', w: 490, h: 405, dock: false },
     { type: 'exitTicket', name: 'Exit Ticket', category: 'Hosford Tools', desc: 'Prompt, presets, timer & QR turn-in', icon: 'exitTicket', w: 440, h: 375, dock: true },
     { type: 'talkStructures', name: 'Talk Modes', category: 'Hosford Tools', desc: '9 classroom talk structures + turn timer', icon: 'talk', w: 480, h: 390, dock: true },
+    { type: 'winTime', name: 'WIN Time', category: 'Hosford Tools', desc: 'What I Need guide, Advisory & school countdown, video & off-task log', icon: 'winTime', w: 660, h: 500, dock: true },
+    { type: 'silentReading', name: 'Silent Reading', category: 'Hosford Tools', desc: '20-min reading timer, reading benefits & not-reading log', icon: 'silentReading', w: 580, h: 470, dock: true },
+    { type: 'oregonCams', name: 'PDX & Hood Cams', category: 'Hosford Tools', desc: 'Live cams: Timberline, Meadows, Top of US-26 & Portland landmarks', icon: 'oregonCams', w: 580, h: 455, dock: false },
+    { type: 'hosfordLinks', name: 'Hosford Sites', category: 'Hosford Tools', desc: 'Quick buttons & QR codes for Headlines, Hosford & Clubs websites', icon: 'globe', w: 430, h: 350, dock: false },
     { type: 'entryTask', name: 'Entry Task', category: 'Hosford Tools', desc: 'Do Now prompt, materials & timer', icon: 'entryTask', w: 440, h: 360, dock: false },
     { type: 'behaviorJar', name: 'Behavior Jar', category: 'Hosford Tools', desc: 'Smiley-face marble jar + period goal', icon: 'marbleJar', w: 360, h: 425, dock: false },
     { type: 'pointsTracker', name: 'Points Tracker', category: 'Hosford Tools', desc: 'Track points by student or group', icon: 'points', w: 460, h: 390, dock: false },
@@ -60,7 +64,7 @@ window.HosfordStore = (function () {
 
     // 4. Lesson Delivery & Media
     { type: 'text', name: 'Text', category: 'Lesson & Media', desc: 'Rich instructions & agenda', icon: 'text', w: 440, h: 330, dock: false },
-    { type: 'draw', name: 'Draw', category: 'Lesson & Media', desc: 'Interactive whiteboard canvas', icon: 'draw', w: 500, h: 380, dock: true },
+    { type: 'draw', name: 'Draw', category: 'Lesson & Media', desc: 'Interactive whiteboard canvas', icon: 'draw', w: 500, h: 380, dock: false },
     { type: 'image', name: 'Image', category: 'Lesson & Media', desc: 'Display diagrams & photos', icon: 'image', w: 360, h: 320, dock: false },
     { type: 'video', name: 'Video', category: 'Lesson & Media', desc: 'Embed YouTube or local video', icon: 'video', w: 420, h: 315, dock: false },
     { type: 'embed', name: 'Embed', category: 'Lesson & Media', desc: 'Embed Desmos, PhET, slides', icon: 'embed', w: 460, h: 360, dock: false },

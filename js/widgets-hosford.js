@@ -3515,4 +3515,1212 @@ window.HosfordWidgets = window.HosfordWidgets || {};
     render();
     ctx.onCleanup(() => stopTimer());
   };
+
+  // ------------------------------------------------------------------------
+  // 51. WIN TIME (What I Need — School Days Countdown, Advisory Countdown,
+  //     WIN Video, Approved Activities & Initials-Only Off-Task Log)
+  // ------------------------------------------------------------------------
+  const WIN_ADVISORY_SCHEDULES = {
+    regular: { id: 'regular', label: 'Regular', start: '09:15', end: '10:20', advMin: 18 },
+    earlyRelease: { id: 'earlyRelease', label: 'Early Release', start: '09:15', end: '09:59', advMin: 16 },
+    early2pm: { id: 'early2pm', label: '2pm Release', start: '09:45', end: '10:02', advMin: 17 },
+    late2hr: { id: 'late2hr', label: '2-Hr Late', start: '11:45', end: '12:01', advMin: 16 }
+  };
+
+  const DEFAULT_WIN_ACTIVITIES = [
+    { id: 'wa1', text: 'Organize your binder', icon: '🗂️' },
+    { id: 'wa2', text: 'Check your grades', icon: '📊' },
+    { id: 'wa3', text: 'Study', icon: '📝' },
+    { id: 'wa4', text: 'Finish work', icon: '✅' },
+    { id: 'wa5', text: 'Go deeper', icon: '🚀' },
+    { id: 'wa6', text: 'Email teachers', icon: '✉️' },
+    { id: 'wa7', text: 'Update your student website', icon: '💻' },
+    { id: 'wa8', text: 'Read a book', icon: '📖' }
+  ];
+
+  const DEFAULT_WIN_VIDEO = 'https://www.youtube.com/embed/I2MShz5KIDs';
+
+  function parseYouTubeEmbed(raw) {
+    const s = String(raw || '').trim();
+    if (!s) return '';
+    const m = s.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+    return m ? `https://www.youtube.com/embed/${m[1]}` : '';
+  }
+
+  function countWinSchoolDays(startDt, endDt, holidaySet) {
+    const s = new Date(startDt);
+    const e = new Date(endDt);
+    s.setHours(0, 0, 0, 0);
+    e.setHours(0, 0, 0, 0);
+    if (s > e) return 0;
+    let count = 0;
+    const iter = new Date(s);
+    while (iter <= e) {
+      const dow = iter.getDay();
+      const key = `${iter.getFullYear()}-${String(iter.getMonth() + 1).padStart(2, '0')}-${String(iter.getDate()).padStart(2, '0')}`;
+      if (dow !== 0 && dow !== 6 && !holidaySet.has(key)) count++;
+      iter.setDate(iter.getDate() + 1);
+    }
+    return count;
+  }
+
+  W.winTime = function (body, widget, ctx) {
+    const d = widget.data = Object.assign({
+      scheduleId: 'regular',
+      activities: DEFAULT_WIN_ACTIVITIES.map((a) => ({ ...a })),
+      spotlightId: '',
+      videoUrl: '',
+      showVideo: true,
+      showUrlEditor: false,
+      hideOffTask: false,
+      offTaskReason: 'Off-task',
+      offTask: []
+    }, widget.data);
+
+    let manualActive = false;
+    let manualRunning = false;
+    let manualTotalSec = (WIN_ADVISORY_SCHEDULES[d.scheduleId] || WIN_ADVISORY_SCHEDULES.regular).advMin * 60;
+    let manualRemSec = manualTotalSec;
+    let iv = null;
+
+    function toSec(hhmm) {
+      const [h, m] = String(hhmm || '00:00').split(':').map(Number);
+      return ((h || 0) * 60 + (m || 0)) * 60;
+    }
+
+    function fmt12(hhmm) {
+      const [h, m] = String(hhmm || '00:00').split(':').map(Number);
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      return `${h % 12 || 12}:${String(m || 0).padStart(2, '0')} ${ampm}`;
+    }
+
+    function computeSchoolDaysSummary() {
+      const holidaySet = new Set(PPS_2026_27_HOLIDAYS);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const todayKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+      const parseIso = (iso) => {
+        const [y, m, day] = String(iso).split('-').map(Number);
+        return new Date(y, m - 1, day);
+      };
+      const activeQ = DEFAULT_PPS_QUARTERS.find((q) => q.end >= todayKey) || DEFAULT_PPS_QUARTERS[DEFAULT_PPS_QUARTERS.length - 1];
+      const qRem = countWinSchoolDays(today, parseIso(activeQ.end), holidaySet);
+      const eighthRem = countWinSchoolDays(today, parseIso('2027-06-04'), holidaySet);
+      const yearRem = countWinSchoolDays(today, parseIso('2027-06-08'), holidaySet);
+      return { qName: activeQ.name, qRem, eighthRem, yearRem };
+    }
+
+    function updateAdvisoryClock() {
+      const clockEl = body.querySelector('[data-el="advClock"]');
+      const subEl = body.querySelector('[data-el="advSub"]');
+      const barEl = body.querySelector('[data-el="advBar"]');
+      const modeBtn = body.querySelector('[data-act="toggleManual"]');
+      if (!clockEl || !subEl) return;
+
+      const sched = WIN_ADVISORY_SCHEDULES[d.scheduleId] || WIN_ADVISORY_SCHEDULES.regular;
+
+      if (manualActive) {
+        if (manualRunning) {
+          manualRemSec--;
+          if (manualRemSec <= 0) {
+            manualRemSec = 0;
+            manualRunning = false;
+            U.SoundFX.play('chime');
+            U.toast('WIN Time countdown complete!');
+          }
+        }
+        const pct = manualTotalSec > 0 ? ((manualTotalSec - manualRemSec) / manualTotalSec) * 100 : 100;
+        clockEl.textContent = U.formatDurationMMSS(manualRemSec);
+        subEl.textContent = manualRunning ? 'WIN Timer running' : (manualRemSec === 0 ? 'WIN Time complete!' : 'WIN Timer paused');
+        if (barEl) barEl.style.width = `${Math.max(0, Math.min(100, pct)).toFixed(1)}%`;
+        if (modeBtn) modeBtn.textContent = manualRunning ? 'Pause' : 'Resume';
+        return;
+      }
+
+      const now = new Date();
+      const nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+      const startSec = toSec(sched.start);
+      const endSec = toSec(sched.end);
+
+      if (nowSec >= startSec && nowSec < endSec) {
+        const rem = endSec - nowSec;
+        const pct = ((nowSec - startSec) / Math.max(1, endSec - startSec)) * 100;
+        clockEl.textContent = U.formatDurationMMSS(rem);
+        subEl.textContent = `Until Advisory ends (${fmt12(sched.end)})`;
+        if (barEl) barEl.style.width = `${Math.max(0, Math.min(100, pct)).toFixed(1)}%`;
+      } else if (nowSec < startSec) {
+        const untilMin = Math.max(1, Math.ceil((startSec - nowSec) / 60));
+        clockEl.textContent = untilMin >= 60 ? `${Math.floor(untilMin / 60)}h ${untilMin % 60}m` : `${untilMin} min`;
+        subEl.textContent = `Until Advisory · Ends ${fmt12(sched.end)}`;
+        if (barEl) barEl.style.width = '0%';
+      } else {
+        clockEl.textContent = 'Ended';
+        subEl.textContent = `Advisory ended ${fmt12(sched.end)}`;
+        if (barEl) barEl.style.width = '100%';
+      }
+      if (modeBtn) modeBtn.textContent = `${sched.advMin}m Timer`;
+    }
+
+    function renderOffTaskSection() {
+      const slot = body.querySelector('[data-el="offTaskList"]');
+      const countEl = body.querySelector('[data-el="offTaskCount"]');
+      const hideBtn = body.querySelector('[data-act="toggleHideOffTask"]');
+      if (countEl) countEl.textContent = String(d.offTask.length);
+      if (hideBtn) hideBtn.textContent = d.hideOffTask ? 'Show Log' : 'Hide on Board';
+      if (!slot) return;
+
+      if (!d.offTask.length) {
+        slot.innerHTML = `<div class="win-empty-log">Everyone is on task! Log initials only if a reminder is needed.</div>`;
+        return;
+      }
+      slot.className = `win-log-list ${d.hideOffTask ? 'is-blurred' : ''}`;
+      slot.innerHTML = d.offTask.map((entry) => `
+        <div class="win-log-chip" data-oid="${entry.id}">
+          <span class="win-log-init">${U.escapeHtml(entry.initials)}</span>
+          <span class="win-log-reason">${U.escapeHtml(entry.reason)} · ${U.escapeHtml(entry.time)}</span>
+          <button type="button" class="win-log-bump" data-act="bumpOff" title="Add another reminder">×${entry.count}</button>
+          <button type="button" class="win-log-del" data-act="delOff" aria-label="Remove">&times;</button>
+        </div>
+      `).join('');
+    }
+
+    function render() {
+      const sched = WIN_ADVISORY_SCHEDULES[d.scheduleId] || WIN_ADVISORY_SCHEDULES.regular;
+      const days = computeSchoolDaysSummary();
+      const embedSrc = parseYouTubeEmbed(d.videoUrl) || DEFAULT_WIN_VIDEO;
+
+      body.innerHTML = `
+        <div class="win-banner">
+          <div class="win-brand-left">
+            <img src="assets/hosford-logo.jpg" alt="Hosford Huskies" class="win-logo">
+            <div>
+              <div class="win-eyebrow">HOSFORD · WHAT I NEED</div>
+              <h3 class="win-title">WIN TIME</h3>
+              <p class="win-explain">What I Need Time is time for you to do what you need to do to be successful in school.</p>
+            </div>
+          </div>
+          <div class="win-sched-pills" role="group" aria-label="Hosford Bell Schedule">
+            ${Object.values(WIN_ADVISORY_SCHEDULES).map((sc) => `
+              <button type="button" class="w-chip ${sc.id === sched.id ? 'active' : ''}" data-win-sched="${sc.id}">${sc.label}</button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="win-telemetry-grid">
+          <div class="win-stat-card accent">
+            <div class="win-stat-top">
+              <span class="win-stat-lbl">End of Advisory Countdown</span>
+              <div class="btn-row" style="gap:4px">
+                <button type="button" class="w-chip" data-act="toggleManual" title="Start or pause a manual WIN countdown">${manualActive ? (manualRunning ? 'Pause' : 'Resume') : `${sched.advMin}m Timer`}</button>
+                ${manualActive ? '<button type="button" class="w-chip" data-act="liveBell" title="Return to live bell schedule">Live Bell</button>' : ''}
+              </div>
+            </div>
+            <div class="big-digits win-stat-val" data-el="advClock">--:--</div>
+            <div class="win-stat-sub" data-el="advSub">Loading Advisory schedule...</div>
+            <div class="win-progress"><div class="win-progress-fill" data-el="advBar" style="width:0%"></div></div>
+          </div>
+
+          <div class="win-stat-card">
+            <div class="win-stat-top">
+              <span class="win-stat-lbl">School Days Countdown</span>
+              <span class="win-q-pill">${U.escapeHtml(days.qName)} · 2026–27</span>
+            </div>
+            <div class="win-days-row">
+              <div>
+                <div class="big-digits win-stat-val">${days.qRem}</div>
+                <div class="win-stat-sub">School days left in ${U.escapeHtml(days.qName)}</div>
+              </div>
+              <div class="win-days-mini">
+                <span><strong>${days.eighthRem}d</strong> 8th Promo (Jun 4)</span>
+                <span><strong>${days.yearRem}d</strong> Last Day (Jun 8)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="win-main-grid">
+          <section class="win-panel" aria-label="Approved WIN Time Activities">
+            <div class="win-panel-head">
+              <strong>Approved WIN Activities</strong>
+              <span class="muted-text" style="font-size:0.7rem">Click any to spotlight</span>
+            </div>
+            <div class="win-act-grid">
+              ${d.activities.map((a) => `
+                <button type="button" class="win-act-item ${d.spotlightId === a.id ? 'is-spot' : ''}" data-act-id="${a.id}">
+                  <span class="win-act-ico" aria-hidden="true">${a.icon}</span>
+                  <span>${U.escapeHtml(a.text)}</span>
+                </button>
+              `).join('')}
+            </div>
+          </section>
+
+          <div class="win-right-col">
+            <section class="win-panel" aria-label="WIN Time Video">
+              <div class="win-panel-head">
+                <strong>WIN Time Video</strong>
+                <div class="btn-row" style="gap:4px">
+                  <button type="button" class="w-chip" data-act="toggleUrlEdit">${d.showUrlEditor ? 'Done' : 'Change Video'}</button>
+                  <button type="button" class="w-chip" data-act="toggleVideo">${d.showVideo ? 'Hide' : 'Show'}</button>
+                </div>
+              </div>
+              ${d.showUrlEditor ? `
+                <div class="win-url-row">
+                  <input type="url" class="text-input" data-el="winVidIn" value="${U.escapeHtml(d.videoUrl)}" placeholder="Paste YouTube link (optional)...">
+                  <button type="button" class="btn-sm primary" data-act="saveVidUrl">Load</button>
+                  ${d.videoUrl ? '<button type="button" class="btn-sm" data-act="resetVidUrl">Default</button>' : ''}
+                </div>
+              ` : ''}
+              ${d.showVideo ? `
+                <div class="win-video-wrap">
+                  <iframe class="win-video-frame" src="${U.escapeHtml(embedSrc)}" title="What I Need (WIN) Time Video"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                </div>
+              ` : `<div class="win-empty-log">Video hidden — click <strong>Show</strong> to play WIN Time overview.</div>`}
+            </section>
+
+            <section class="win-panel win-log-panel" aria-label="Off-Task Students Log (Initials Only)">
+              <div class="win-panel-head">
+                <div class="btn-row" style="gap:5px">
+                  <strong>Off-Task Log</strong>
+                  <span class="win-pii-badge">Initials Only · <span data-el="offTaskCount">${d.offTask.length}</span></span>
+                </div>
+                <div class="btn-row" style="gap:4px">
+                  <button type="button" class="w-chip" data-act="toggleHideOffTask">${d.hideOffTask ? 'Show Log' : 'Hide on Board'}</button>
+                  <button type="button" class="w-chip" data-act="copyOffTask">Copy</button>
+                  <button type="button" class="w-chip" data-act="clearOffTask">Clear</button>
+                </div>
+              </div>
+              <form class="win-log-form" data-el="offTaskForm">
+                <input type="text" class="text-input win-init-in" data-el="offInitIn" maxlength="6" placeholder="Initials (e.g. A.M.)" aria-label="Student initials only">
+                <select class="select-input win-reason-sel" data-el="offReasonSel" aria-label="Off-task reason">
+                  ${['Off-task', 'Talking', 'Device', 'Out of seat'].map((r) => `<option value="${r}" ${d.offTaskReason === r ? 'selected' : ''}>${r}</option>`).join('')}
+                </select>
+                <button type="button" class="btn-sm primary" data-act="addOffTask">+ Log</button>
+              </form>
+              <div class="win-log-list ${d.hideOffTask ? 'is-blurred' : ''}" data-el="offTaskList"></div>
+            </section>
+          </div>
+        </div>
+      `;
+
+      renderOffTaskSection();
+      updateAdvisoryClock();
+
+      body.querySelector('[data-el="offTaskForm"]')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        addOffTaskEntry();
+      });
+    }
+
+    function addOffTaskEntry() {
+      const inp = body.querySelector('[data-el="offInitIn"]');
+      const sel = body.querySelector('[data-el="offReasonSel"]');
+      if (!inp) return;
+      const check = U.parseInitialsOnly(inp.value);
+      if (!check.ok) {
+        U.toast(check.error);
+        inp.focus();
+        return;
+      }
+      const reason = sel ? sel.value : 'Off-task';
+      d.offTaskReason = reason;
+      const time = U.formatTime(new Date(), { hour24: false, showSeconds: false });
+      const existing = d.offTask.find((x) => x.initials === check.value);
+      if (existing) {
+        existing.count = (existing.count || 1) + 1;
+        existing.reason = reason;
+        existing.time = time;
+      } else {
+        d.offTask.unshift({ id: U.uid('ot'), initials: check.value, reason, time, count: 1 });
+      }
+      inp.value = '';
+      U.SoundFX.play('pop');
+      ctx.save();
+      renderOffTaskSection();
+    }
+
+    body.addEventListener('click', (e) => {
+      const sBtn = e.target.closest('[data-win-sched]');
+      if (sBtn) {
+        d.scheduleId = sBtn.dataset.winSched;
+        manualActive = false;
+        manualRunning = false;
+        manualTotalSec = (WIN_ADVISORY_SCHEDULES[d.scheduleId] || WIN_ADVISORY_SCHEDULES.regular).advMin * 60;
+        manualRemSec = manualTotalSec;
+        ctx.save();
+        render();
+        return;
+      }
+      const aBtn = e.target.closest('[data-act-id]');
+      if (aBtn) {
+        const aid = aBtn.dataset.actId;
+        d.spotlightId = d.spotlightId === aid ? '' : aid;
+        U.SoundFX.play('pop');
+        ctx.save();
+        body.querySelectorAll('[data-act-id]').forEach((b) => b.classList.toggle('is-spot', b.dataset.actId === d.spotlightId));
+        return;
+      }
+      const act = e.target.closest('[data-act]')?.dataset.act;
+      if (!act) return;
+
+      if (act === 'toggleManual') {
+        const sched = WIN_ADVISORY_SCHEDULES[d.scheduleId] || WIN_ADVISORY_SCHEDULES.regular;
+        if (!manualActive) {
+          manualActive = true;
+          manualTotalSec = sched.advMin * 60;
+          manualRemSec = manualTotalSec;
+          manualRunning = true;
+          render();
+        } else {
+          if (manualRemSec <= 0) manualRemSec = manualTotalSec;
+          manualRunning = !manualRunning;
+          updateAdvisoryClock();
+        }
+      } else if (act === 'liveBell') {
+        manualActive = false;
+        manualRunning = false;
+        render();
+      } else if (act === 'toggleVideo') {
+        d.showVideo = !d.showVideo;
+        ctx.save();
+        render();
+      } else if (act === 'toggleUrlEdit') {
+        d.showUrlEditor = !d.showUrlEditor;
+        render();
+      } else if (act === 'saveVidUrl') {
+        const raw = body.querySelector('[data-el="winVidIn"]')?.value.trim() || '';
+        if (!parseYouTubeEmbed(raw)) {
+          U.toast('Please paste a valid YouTube link.');
+          return;
+        }
+        d.videoUrl = raw;
+        d.showVideo = true;
+        d.showUrlEditor = false;
+        ctx.save();
+        render();
+        U.toast('WIN Time video updated!');
+      } else if (act === 'resetVidUrl') {
+        d.videoUrl = '';
+        d.showVideo = true;
+        d.showUrlEditor = false;
+        ctx.save();
+        render();
+      } else if (act === 'addOffTask') {
+        addOffTaskEntry();
+      } else if (act === 'bumpOff') {
+        const oid = e.target.closest('[data-oid]')?.dataset.oid;
+        const item = d.offTask.find((x) => x.id === oid);
+        if (item) {
+          item.count = (item.count || 1) + 1;
+          item.time = U.formatTime(new Date(), { hour24: false, showSeconds: false });
+          U.SoundFX.play('pop');
+          ctx.save();
+          renderOffTaskSection();
+        }
+      } else if (act === 'delOff') {
+        const oid = e.target.closest('[data-oid]')?.dataset.oid;
+        d.offTask = d.offTask.filter((x) => x.id !== oid);
+        ctx.save();
+        renderOffTaskSection();
+      } else if (act === 'toggleHideOffTask') {
+        d.hideOffTask = !d.hideOffTask;
+        ctx.save();
+        renderOffTaskSection();
+      } else if (act === 'clearOffTask') {
+        if (!d.offTask.length) return;
+        d.offTask = [];
+        ctx.save();
+        renderOffTaskSection();
+        U.toast('Off-task log cleared.');
+      } else if (act === 'copyOffTask') {
+        if (!d.offTask.length) { U.toast('No off-task entries to copy.'); return; }
+        const text = `WIN Time Off-Task Log (${new Date().toLocaleDateString()}):\n` +
+          d.offTask.map((x) => `- ${x.initials} (${x.reason}, ×${x.count}, ${x.time})`).join('\n');
+        navigator.clipboard?.writeText(text).then(
+          () => U.toast('Copied initials-only off-task log!'),
+          () => U.toast('Could not copy to clipboard.')
+        );
+      }
+    });
+
+    render();
+    iv = setInterval(updateAdvisoryClock, 1000);
+    ctx.onCleanup(() => clearInterval(iv));
+  };
+
+  // ------------------------------------------------------------------------
+  // 52. SILENT READING (20-Minute Reading Timer, Benefits of Reading &
+  //     Initials-Only Not-Reading Teacher Log)
+  // ------------------------------------------------------------------------
+  const READING_BENEFITS = [
+    { id: 'rb1', title: 'Expands Vocabulary', icon: '📚', desc: 'Reading 20 min/day exposes you to ~1.8 million words each year.' },
+    { id: 'rb2', title: 'Builds Focus & Stamina', icon: '🧠', desc: 'Trains your brain to concentrate deeply without distractions.' },
+    { id: 'rb3', title: 'Boosts Writing & Grades', icon: '✍️', desc: 'Daily readers write stronger ideas and score higher in every class.' },
+    { id: 'rb4', title: 'Lowers Stress', icon: '🌿', desc: 'Just 6 minutes of quiet reading can reduce stress by up to 68%.' },
+    { id: 'rb5', title: 'Grows Empathy', icon: '🤝', desc: 'Stories let you step into someone else’s shoes and see new perspectives.' },
+    { id: 'rb6', title: 'Sparks Imagination', icon: '✨', desc: 'Keeps your mind active, curious, and ready to solve new problems.' }
+  ];
+
+  W.silentReading = function (body, widget, ctx) {
+    const d = widget.data = Object.assign({
+      goalMin: 20,
+      spotlightId: '',
+      hideLog: false,
+      reason: 'Not reading',
+      notReading: []
+    }, widget.data);
+
+    let totalSec = (d.goalMin || 20) * 60;
+    let remSec = totalSec;
+    let running = false;
+    let iv = null;
+
+    function stopTimer() {
+      clearInterval(iv);
+      iv = null;
+      running = false;
+    }
+
+    function updateTimerUI() {
+      const clockEl = body.querySelector('[data-el="srClock"]');
+      const barEl = body.querySelector('[data-el="srBar"]');
+      const btnEl = body.querySelector('[data-act="toggleSr"]');
+      const subEl = body.querySelector('[data-el="srStatus"]');
+      if (clockEl) clockEl.textContent = U.formatDurationMMSS(remSec);
+      const pct = totalSec > 0 ? ((totalSec - remSec) / totalSec) * 100 : 0;
+      if (barEl) barEl.style.width = `${Math.max(0, Math.min(100, pct)).toFixed(1)}%`;
+      if (btnEl) btnEl.textContent = running ? 'Pause' : (remSec < totalSec && remSec > 0 ? 'Resume' : 'Start Reading');
+      if (subEl) {
+        subEl.textContent = running
+          ? 'Silent reading in progress — voices off, eyes on your book'
+          : (remSec === 0 ? 'Reading goal complete — awesome focus, Huskies!' : `Goal: Read continuously for ${d.goalMin} minutes`);
+      }
+    }
+
+    function renderLogSection() {
+      const slot = body.querySelector('[data-el="srLogList"]');
+      const countEl = body.querySelector('[data-el="srLogCount"]');
+      const hideBtn = body.querySelector('[data-act="toggleHideSr"]');
+      if (countEl) countEl.textContent = String(d.notReading.length);
+      if (hideBtn) hideBtn.textContent = d.hideLog ? 'Show Log' : 'Hide on Board';
+      if (!slot) return;
+
+      if (!d.notReading.length) {
+        slot.innerHTML = `<div class="win-empty-log">100% reading right now! Log initials only if a student is not reading.</div>`;
+        return;
+      }
+      slot.className = `win-log-list ${d.hideLog ? 'is-blurred' : ''}`;
+      slot.innerHTML = d.notReading.map((entry) => `
+        <div class="win-log-chip" data-sid="${entry.id}">
+          <span class="win-log-init">${U.escapeHtml(entry.initials)}</span>
+          <span class="win-log-reason">${U.escapeHtml(entry.reason)} · ${U.escapeHtml(entry.time)}</span>
+          <button type="button" class="win-log-bump" data-act="bumpSr" title="Add another reminder">×${entry.count}</button>
+          <button type="button" class="win-log-del" data-act="delSr" aria-label="Remove">&times;</button>
+        </div>
+      `).join('');
+    }
+
+    function addNotReadingEntry() {
+      const inp = body.querySelector('[data-el="srInitIn"]');
+      const sel = body.querySelector('[data-el="srReasonSel"]');
+      if (!inp) return;
+      const check = U.parseInitialsOnly(inp.value);
+      if (!check.ok) {
+        U.toast(check.error);
+        inp.focus();
+        return;
+      }
+      const reason = sel ? sel.value : 'Not reading';
+      d.reason = reason;
+      const time = U.formatTime(new Date(), { hour24: false, showSeconds: false });
+      const existing = d.notReading.find((x) => x.initials === check.value);
+      if (existing) {
+        existing.count = (existing.count || 1) + 1;
+        existing.reason = reason;
+        existing.time = time;
+      } else {
+        d.notReading.unshift({ id: U.uid('sr'), initials: check.value, reason, time, count: 1 });
+      }
+      inp.value = '';
+      U.SoundFX.play('pop');
+      ctx.save();
+      renderLogSection();
+    }
+
+    function render() {
+      body.innerHTML = `
+        <div class="sr-hero">
+          <div class="sr-hero-top">
+            <div>
+              <div class="win-eyebrow">HOSFORD SILENT READING</div>
+              <h3 class="sr-title">Read for ${d.goalMin} Minutes</h3>
+              <p class="sr-status" data-el="srStatus">Goal: Read continuously for ${d.goalMin} minutes</p>
+            </div>
+            <div class="sr-clock-box">
+              <div class="big-digits sr-clock" data-el="srClock">${U.formatDurationMMSS(remSec)}</div>
+            </div>
+          </div>
+
+          <div class="sr-progress"><div class="sr-progress-fill" data-el="srBar" style="width:0%"></div></div>
+
+          <div class="sr-controls">
+            <div class="btn-row" style="gap:4px">
+              ${[15, 20, 25, 30].map((m) => `
+                <button type="button" class="w-chip ${d.goalMin === m ? 'active' : ''}" data-sr-min="${m}">${m}m</button>
+              `).join('')}
+            </div>
+            <div class="btn-row" style="gap:6px">
+              <button type="button" class="btn-sm" data-act="resetSr">Reset</button>
+              <button type="button" class="btn-sm primary" data-act="toggleSr">${running ? 'Pause' : 'Start Reading'}</button>
+            </div>
+          </div>
+        </div>
+
+        <section class="win-panel" aria-label="Benefits of Reading">
+          <div class="win-panel-head">
+            <strong>Why Read 20 Minutes Every Day?</strong>
+            <span class="muted-text" style="font-size:0.7rem">Click any benefit to spotlight</span>
+          </div>
+          <div class="sr-benefits-grid">
+            ${READING_BENEFITS.map((b) => `
+              <button type="button" class="sr-benefit-card ${d.spotlightId === b.id ? 'is-spot' : ''}" data-rb-id="${b.id}">
+                <div class="sr-b-head">
+                  <span aria-hidden="true">${b.icon}</span>
+                  <strong>${U.escapeHtml(b.title)}</strong>
+                </div>
+                <p>${U.escapeHtml(b.desc)}</p>
+              </button>
+            `).join('')}
+          </div>
+        </section>
+
+        <section class="win-panel win-log-panel" aria-label="Students Not Reading Log (Initials Only)">
+          <div class="win-panel-head">
+            <div class="btn-row" style="gap:5px">
+              <strong>Not Reading Log</strong>
+              <span class="win-pii-badge">Initials Only · <span data-el="srLogCount">${d.notReading.length}</span></span>
+            </div>
+            <div class="btn-row" style="gap:4px">
+              <button type="button" class="w-chip" data-act="toggleHideSr">${d.hideLog ? 'Show Log' : 'Hide on Board'}</button>
+              <button type="button" class="w-chip" data-act="copySr">Copy</button>
+              <button type="button" class="w-chip" data-act="clearSr">Clear</button>
+            </div>
+          </div>
+          <form class="win-log-form" data-el="srLogForm">
+            <input type="text" class="text-input win-init-in" data-el="srInitIn" maxlength="6" placeholder="Initials (e.g. J.K.)" aria-label="Student initials only">
+            <select class="select-input win-reason-sel" data-el="srReasonSel" aria-label="Not reading reason">
+              ${['Not reading', 'No book', 'Distracted', 'Talking', 'Head down'].map((r) => `<option value="${r}" ${d.reason === r ? 'selected' : ''}>${r}</option>`).join('')}
+            </select>
+            <button type="button" class="btn-sm primary" data-act="addSrLog">+ Log</button>
+          </form>
+          <div class="win-log-list ${d.hideLog ? 'is-blurred' : ''}" data-el="srLogList"></div>
+        </section>
+      `;
+
+      updateTimerUI();
+      renderLogSection();
+
+      body.querySelector('[data-el="srLogForm"]')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        addNotReadingEntry();
+      });
+    }
+
+    body.addEventListener('click', (e) => {
+      const mBtn = e.target.closest('[data-sr-min]');
+      if (mBtn) {
+        stopTimer();
+        d.goalMin = Number(mBtn.dataset.srMin);
+        totalSec = d.goalMin * 60;
+        remSec = totalSec;
+        ctx.save();
+        render();
+        return;
+      }
+      const rbBtn = e.target.closest('[data-rb-id]');
+      if (rbBtn) {
+        const rid = rbBtn.dataset.rbId;
+        d.spotlightId = d.spotlightId === rid ? '' : rid;
+        U.SoundFX.play('pop');
+        ctx.save();
+        body.querySelectorAll('[data-rb-id]').forEach((b) => b.classList.toggle('is-spot', b.dataset.rbId === d.spotlightId));
+        return;
+      }
+      const act = e.target.closest('[data-act]')?.dataset.act;
+      if (!act) return;
+
+      if (act === 'toggleSr') {
+        if (running) {
+          stopTimer();
+          updateTimerUI();
+        } else {
+          if (remSec <= 0) remSec = totalSec;
+          running = true;
+          updateTimerUI();
+          iv = setInterval(() => {
+            remSec--;
+            if (remSec <= 0) {
+              remSec = 0;
+              stopTimer();
+              U.SoundFX.play('chime');
+              U.toast(`${d.goalMin} minutes of Silent Reading complete — great job, Huskies!`);
+            }
+            updateTimerUI();
+          }, 1000);
+        }
+      } else if (act === 'resetSr') {
+        stopTimer();
+        remSec = totalSec;
+        updateTimerUI();
+      } else if (act === 'addSrLog') {
+        addNotReadingEntry();
+      } else if (act === 'bumpSr') {
+        const sid = e.target.closest('[data-sid]')?.dataset.sid;
+        const item = d.notReading.find((x) => x.id === sid);
+        if (item) {
+          item.count = (item.count || 1) + 1;
+          item.time = U.formatTime(new Date(), { hour24: false, showSeconds: false });
+          U.SoundFX.play('pop');
+          ctx.save();
+          renderLogSection();
+        }
+      } else if (act === 'delSr') {
+        const sid = e.target.closest('[data-sid]')?.dataset.sid;
+        d.notReading = d.notReading.filter((x) => x.id !== sid);
+        ctx.save();
+        renderLogSection();
+      } else if (act === 'toggleHideSr') {
+        d.hideLog = !d.hideLog;
+        ctx.save();
+        renderLogSection();
+      } else if (act === 'clearSr') {
+        if (!d.notReading.length) return;
+        d.notReading = [];
+        ctx.save();
+        renderLogSection();
+        U.toast('Not-reading log cleared.');
+      } else if (act === 'copySr') {
+        if (!d.notReading.length) { U.toast('No entries to copy.'); return; }
+        const text = `Silent Reading — Not Reading Log (${new Date().toLocaleDateString()}):\n` +
+          d.notReading.map((x) => `- ${x.initials} (${x.reason}, ×${x.count}, ${x.time})`).join('\n');
+        navigator.clipboard?.writeText(text).then(
+          () => U.toast('Copied initials-only reading log!'),
+          () => U.toast('Could not copy to clipboard.')
+        );
+      }
+    });
+
+    render();
+    ctx.onCleanup(() => stopTimer());
+  };
+
+  // ------------------------------------------------------------------------
+  // 53. PDX & MT. HOOD LIVE CAMS (Timberline, Mt. Hood Meadows, Top of US-26
+  //     & Famous Portland / Oregon Landmarks + 4-Cam Wall + Auto-Refresh)
+  // ------------------------------------------------------------------------
+  const OREGON_LIVE_CAMS = [
+    {
+      id: 'timberline-lodge',
+      name: 'Timberline Lodge',
+      short: 'Timberline',
+      region: 'Mt. Hood',
+      elev: '6,000 ft',
+      subtitle: 'Historic Timberline Lodge & Mt. Hood slopes',
+      urls: [
+        'https://www.timberlinelodge.com/snowcameras/lodge.jpg',
+        'https://www.timberlinelodge.com/snowcameras/pucci.jpg',
+        'https://www.timberlinelodge.com/snowcameras/summit.jpg'
+      ],
+      pageUrl: 'https://www.timberlinelodge.com/conditions'
+    },
+    {
+      id: 'timberline-palmer',
+      name: 'Timberline · Palmer / Magic Mile',
+      short: 'Palmer / Snow Stake',
+      region: 'Mt. Hood',
+      elev: '7,000 ft',
+      subtitle: 'Upper Mt. Hood Palmer snowfield & Magic Mile',
+      urls: [
+        'https://www.timberlinelodge.com/snowcameras/palmer.jpg',
+        'https://www.timberlinelodge.com/snowcameras/magicmile.jpg',
+        'https://www.timberlinelodge.com/snowcameras/snowstake.jpg'
+      ],
+      pageUrl: 'https://www.timberlinelodge.com/conditions'
+    },
+    {
+      id: 'meadows',
+      name: 'Mt. Hood Meadows',
+      short: 'Meadows',
+      region: 'Mt. Hood',
+      elev: '5,380 ft',
+      subtitle: 'OR-35 Meadows Drive & Mt. Hood Meadows corridor',
+      urls: [
+        'https://tripcheck.com/RoadCams/cams/ORE35%20at%20Meadows%20Dr%20SB_pid3874.jpg',
+        'https://tripcheck.com/RoadCams/cams/US26%20at%20USFS%20Rd%20EB_pid4105.jpg'
+      ],
+      pageUrl: 'https://www.skihood.com/the-mountain/webcams'
+    },
+    {
+      id: 'top-of-26',
+      name: 'Top of US-26 · Government Camp',
+      short: 'Top of US-26',
+      region: 'US-26',
+      elev: '3,980 ft',
+      subtitle: 'ODOT TripCheck live highway pass cam at Government Camp',
+      urls: [
+        'https://tripcheck.com/RoadCams/cams/GovernmentCamp_pid624.jpg',
+        'https://tripcheck.com/RoadCams/cams/US26%20at%20Ski%20Bowl%20West%20EB_pid4117.jpg',
+        'https://tripcheck.com/RoadCams/cams/US26%20at%20Frog%20Lake%20VMS_pid1773.JPG'
+      ],
+      pageUrl: 'https://tripcheck.com/'
+    },
+    {
+      id: 'us26-skibowl',
+      name: 'US-26 · Ski Bowl / Mt. Hood Pass',
+      short: 'US-26 Ski Bowl',
+      region: 'US-26',
+      elev: '3,600 ft',
+      subtitle: 'Highway 26 eastbound snow & road view at Ski Bowl West',
+      urls: [
+        'https://tripcheck.com/RoadCams/cams/US26%20at%20Ski%20Bowl%20West%20EB_pid4117.jpg',
+        'https://tripcheck.com/RoadCams/cams/US26%20at%20USFS%20Rd%20EB_pid4105.jpg'
+      ],
+      pageUrl: 'https://tripcheck.com/'
+    },
+    {
+      id: 'pdx-skyline',
+      name: 'Portland Skyline · West Hills & Bridges',
+      short: 'PDX Skyline',
+      region: 'Portland',
+      elev: 'Portland',
+      subtitle: 'Live Portland skyline & bridge corridor views',
+      urls: [
+        'https://tripcheck.com/RoadCams/cams/I-5%20at%20Marquam%20Bridge%20(Upper%20Deck%20West)_pid4803.jpg',
+        'https://tripcheck.com/RoadCams/cams/US26%20at%20Sylvan%20Interchange%20-%20Skyline_pid2754.jpg',
+        'https://tripcheck.com/RoadCams/cams/US26%20at%20Sylvan%20Interchange%20-%20Skyline_pid2754.JPG',
+        'https://tripcheck.com/RoadCams/cams/I-405%20at%20Fremont%20Bridge%20(Top%20of%20Arch)_pid2726.jpg'
+      ],
+      pageUrl: 'https://www.kgw.com/weather-cams'
+    },
+    {
+      id: 'st-johns-bridge',
+      name: 'St. Johns Bridge',
+      short: 'St. Johns Bridge',
+      region: 'Portland',
+      elev: 'Willamette',
+      subtitle: 'Iconic Gothic cathedral suspension bridge over the Willamette',
+      urls: [
+        'https://tripcheck.com/RoadCams/cams/US30%20at%20St%20Johns%20Bridge%20Top_pid2760.jpg',
+        'https://tripcheck.com/RoadCams/cams/US30%20at%20St%20Johns%20Bridge%20Top_pid2760.JPG'
+      ],
+      pageUrl: 'https://tripcheck.com/'
+    },
+    {
+      id: 'fremont-bridge',
+      name: 'Fremont Bridge · Top of Arch',
+      short: 'Fremont Bridge',
+      region: 'Portland',
+      elev: 'I-405 Arch',
+      subtitle: 'High-elevation view from top of Portland’s Fremont Bridge',
+      urls: [
+        'https://tripcheck.com/RoadCams/cams/I-405%20at%20Fremont%20Bridge%20(Top%20of%20Arch)_pid2726.jpg',
+        'https://tripcheck.com/RoadCams/cams/I-405%20at%20Fremont%20Bridge%20(Top%20of%20Arch)_pid2726.JPG',
+        'https://tripcheck.com/RoadCams/cams/I-5%20at%20Marquam%20Bridge%20(Upper%20Deck%20West)_pid4803.jpg'
+      ],
+      pageUrl: 'https://tripcheck.com/'
+    },
+    {
+      id: 'multnomah-falls',
+      name: 'Multnomah Falls · Gorge',
+      short: 'Multnomah Falls',
+      region: 'Gorge',
+      elev: 'I-84 Gorge',
+      subtitle: 'Columbia River Gorge & Multnomah Falls corridor',
+      urls: [
+        'https://tripcheck.com/RoadCams/cams/I-84%20at%20Multnomah%20Falls%20Parking_pid2732.jpg',
+        'https://tripcheck.com/RoadCams/cams/I-84%20at%20Multnomah%20Falls%20Parking_pid2732.JPG'
+      ],
+      pageUrl: 'https://tripcheck.com/'
+    },
+    {
+      id: 'cannon-beach',
+      name: 'Cannon Beach · Haystack Rock',
+      short: 'Cannon Beach',
+      region: 'Coast',
+      elev: 'Pacific Coast',
+      subtitle: 'Live Oregon Coast beach & surf conditions at Cannon Beach',
+      urls: [
+        'https://camstills.cdn-surfline.com/us-west-2/wc-cannonbeach/latest_full.jpg'
+      ],
+      pageUrl: 'https://www.cannonbeach.org/webcams/'
+    }
+  ];
+
+  W.oregonCams = function (body, widget, ctx) {
+    const d = widget.data = Object.assign({
+      activeId: 'timberline-lodge',
+      viewMode: 'single', // 'single' | 'grid'
+      autoRefresh: true,
+      showAddForm: false,
+      customCams: []
+    }, widget.data);
+
+    let bust = Date.now();
+    let iv = null;
+
+    function allCams() {
+      return [...OREGON_LIVE_CAMS, ...(d.customCams || [])];
+    }
+
+    function withBust(url) {
+      if (!url) return '';
+      return url + (url.includes('?') ? '&' : '?') + 'rand=' + bust;
+    }
+
+    function bindImgFallback(imgEl, cam) {
+      if (!imgEl || !cam) return;
+      const urls = cam.urls || [];
+      let idx = 0;
+      const card = imgEl.closest('[data-cam-stage]');
+      const fb = card?.querySelector('[data-el="camFallback"]');
+
+      imgEl.addEventListener('load', () => {
+        imgEl.hidden = false;
+        if (fb) fb.hidden = true;
+      });
+      imgEl.addEventListener('error', () => {
+        idx++;
+        if (idx < urls.length) {
+          imgEl.src = withBust(urls[idx]);
+        } else {
+          imgEl.hidden = true;
+          if (fb) fb.hidden = false;
+        }
+      });
+    }
+
+    function renderStageCard(cam, isGrid) {
+      const ytEmbed = cam.youtubeEmbed || '';
+      const firstUrl = cam.urls?.[0] || '';
+      return `
+        <div class="ocam-stage ${isGrid ? 'is-grid-tile' : ''}" data-cam-stage="${U.escapeHtml(cam.id)}">
+          <div class="ocam-media-wrap">
+            ${ytEmbed ? `
+              <iframe class="ocam-iframe" src="${U.escapeHtml(ytEmbed)}" title="${U.escapeHtml(cam.name)}"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            ` : `
+              <img class="ocam-img" data-cam-img="${U.escapeHtml(cam.id)}" src="${U.escapeHtml(withBust(firstUrl))}" alt="${U.escapeHtml(cam.name)} live webcam" referrerpolicy="no-referrer">
+              <div class="ocam-fallback" data-el="camFallback" hidden>
+                <div class="ocam-fb-badge">${U.escapeHtml(cam.region)} · ${U.escapeHtml(cam.elev)}</div>
+                <div class="ocam-fb-title">${U.escapeHtml(cam.name)}</div>
+                <p class="ocam-fb-sub">Live snapshot temporarily unreachable from this network.</p>
+                <div class="btn-row" style="gap:6px;justify-content:center">
+                  <button type="button" class="btn-sm" data-act="refreshCams">Retry Image</button>
+                  ${cam.pageUrl ? `<a class="btn-sm primary" href="${U.escapeHtml(cam.pageUrl)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Open Official Cam ↗</a>` : ''}
+                </div>
+              </div>
+            `}
+            <div class="ocam-live-tag"><span class="ocam-live-dot"></span>LIVE · ${U.escapeHtml(cam.region)}</div>
+            <div class="ocam-elev-tag">${U.escapeHtml(cam.elev)}</div>
+          </div>
+          <div class="ocam-caption">
+            <div class="ocam-cap-left">
+              <strong>${U.escapeHtml(cam.name)}</strong>
+              ${!isGrid ? `<span class="ocam-cap-sub">${U.escapeHtml(cam.subtitle || '')}</span>` : ''}
+            </div>
+            <div class="btn-row" style="gap:4px;flex-shrink:0">
+              ${isGrid ? `<button type="button" class="w-chip" data-focus-cam="${U.escapeHtml(cam.id)}">Focus</button>` : ''}
+              ${cam.pageUrl ? `<a class="w-chip ocam-ext-link" href="${U.escapeHtml(cam.pageUrl)}" target="_blank" rel="noopener noreferrer">Official ↗</a>` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      const cams = allCams();
+      const cur = cams.find((c) => c.id === d.activeId) || cams[0];
+      const gridCams = [
+        cams.find((c) => c.id === 'timberline-lodge') || cams[0],
+        cams.find((c) => c.id === 'meadows') || cams[1],
+        cams.find((c) => c.id === 'top-of-26') || cams[2],
+        cams.find((c) => c.id === 'us26-skibowl') || cams[4]
+      ].filter(Boolean);
+      const updatedStr = U.formatTime(new Date(bust), { hour24: false, showSeconds: false });
+
+      body.innerHTML = `
+        <div class="ocam-toolbar">
+          <div class="btn-row" style="gap:4px">
+            <button type="button" class="w-chip ${d.viewMode === 'single' ? 'active' : ''}" data-mode="single">Single Cam</button>
+            <button type="button" class="w-chip ${d.viewMode === 'grid' ? 'active' : ''}" data-mode="grid">4-Cam Wall</button>
+            <button type="button" class="w-chip ${d.autoRefresh ? 'active' : ''}" data-act="toggleAuto">Auto 60s: ${d.autoRefresh ? 'On' : 'Off'}</button>
+          </div>
+          <div class="btn-row" style="gap:5px">
+            <span class="ocam-time-pill" data-el="ocamTime">Updated ${U.escapeHtml(updatedStr)}</span>
+            <button type="button" class="btn-sm" data-act="refreshCams">Refresh</button>
+            <button type="button" class="w-chip ${d.showAddForm ? 'active' : ''}" data-act="toggleAdd">+ Cam</button>
+          </div>
+        </div>
+
+        ${d.showAddForm ? `
+          <form class="ocam-add-form" data-el="addCamForm">
+            <input type="text" class="text-input" data-el="camTitleIn" placeholder="Cam name (e.g. Oregon Zoo)" required>
+            <input type="url" class="text-input" data-el="camUrlIn" placeholder="Direct .jpg image URL or YouTube Live URL" required>
+            <button type="submit" class="btn-sm primary">Add</button>
+          </form>
+        ` : ''}
+
+        <div class="ocam-pills" role="tablist" aria-label="Oregon & Portland Live Cameras">
+          ${cams.map((c) => `
+            <button type="button" class="w-chip ${d.viewMode === 'single' && c.id === cur.id ? 'active' : ''}" data-cam-id="${U.escapeHtml(c.id)}">
+              ${U.escapeHtml(c.short || c.name)}
+            </button>
+          `).join('')}
+        </div>
+
+        ${d.viewMode === 'grid' ? `
+          <div class="ocam-grid-wall">
+            ${gridCams.map((c) => renderStageCard(c, true)).join('')}
+          </div>
+        ` : renderStageCard(cur, false)}
+      `;
+
+      // Wire fallback handlers on every live snapshot <img>
+      const shown = d.viewMode === 'grid' ? gridCams : [cur];
+      shown.forEach((cam) => {
+        const img = body.querySelector(`[data-cam-img="${CSS.escape(cam.id)}"]`);
+        if (img) bindImgFallback(img, cam);
+      });
+
+      body.querySelector('[data-el="addCamForm"]')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = body.querySelector('[data-el="camTitleIn"]')?.value.trim();
+        const rawUrl = body.querySelector('[data-el="camUrlIn"]')?.value.trim();
+        const safe = U.safeUrl(rawUrl);
+        if (!title || !safe) {
+          U.toast('Enter a cam name and valid https:// URL.');
+          return;
+        }
+        const yt = parseYouTubeEmbed(safe);
+        const newCam = {
+          id: U.uid('cam'),
+          name: title,
+          short: title.slice(0, 18),
+          region: 'Custom',
+          elev: 'Live',
+          subtitle: 'Custom classroom live camera',
+          urls: yt ? [] : [safe],
+          youtubeEmbed: yt || '',
+          pageUrl: safe
+        };
+        d.customCams = d.customCams || [];
+        d.customCams.push(newCam);
+        d.activeId = newCam.id;
+        d.viewMode = 'single';
+        d.showAddForm = false;
+        bust = Date.now();
+        ctx.save();
+        render();
+        U.toast(`Added "${title}" live cam!`);
+      });
+    }
+
+    function refreshNow() {
+      bust = Date.now();
+      render();
+    }
+
+    function syncAutoTimer() {
+      clearInterval(iv);
+      iv = null;
+      if (d.autoRefresh) {
+        iv = setInterval(() => {
+          bust = Date.now();
+          const timeEl = body.querySelector('[data-el="ocamTime"]');
+          if (timeEl) {
+            timeEl.textContent = `Updated ${U.formatTime(new Date(bust), { hour24: false, showSeconds: false })}`;
+          }
+          body.querySelectorAll('[data-cam-img]').forEach((img) => {
+            const cam = allCams().find((c) => c.id === img.dataset.camImg);
+            if (cam && cam.urls?.[0]) {
+              img.src = withBust(cam.urls[0]);
+            }
+          });
+        }, 60000);
+      }
+    }
+
+    body.addEventListener('click', (e) => {
+      const cBtn = e.target.closest('[data-cam-id]');
+      if (cBtn) {
+        d.activeId = cBtn.dataset.camId;
+        d.viewMode = 'single';
+        bust = Date.now();
+        U.SoundFX.play('pop');
+        ctx.save();
+        render();
+        return;
+      }
+      const fBtn = e.target.closest('[data-focus-cam]');
+      if (fBtn) {
+        d.activeId = fBtn.dataset.focusCam;
+        d.viewMode = 'single';
+        ctx.save();
+        render();
+        return;
+      }
+      const mBtn = e.target.closest('[data-mode]');
+      if (mBtn) {
+        d.viewMode = mBtn.dataset.mode;
+        bust = Date.now();
+        ctx.save();
+        render();
+        return;
+      }
+      const act = e.target.closest('[data-act]')?.dataset.act;
+      if (act === 'refreshCams') {
+        refreshNow();
+        U.toast('Refreshed live cams!');
+      } else if (act === 'toggleAuto') {
+        d.autoRefresh = !d.autoRefresh;
+        ctx.save();
+        syncAutoTimer();
+        render();
+      } else if (act === 'toggleAdd') {
+        d.showAddForm = !d.showAddForm;
+        render();
+      }
+    });
+
+    render();
+    syncAutoTimer();
+    ctx.onCleanup(() => clearInterval(iv));
+  };
+
+  // ------------------------------------------------------------------------
+  // 54. HOSFORD SITES (Quick Buttons & QR Codes for Student Headlines,
+  //     Hosford Website & Clubs / HEAT Fall 2026 + Custom Links)
+  // ------------------------------------------------------------------------
+  const DEFAULT_HOSFORD_LINKS = [
+    {
+      id: 'hl-headlines',
+      title: 'Hosford Headlines (Student Site)',
+      tag: 'Students',
+      icon: '📰',
+      url: 'https://sites.google.com/pps.net/hosfordheadlines/home'
+    },
+    {
+      id: 'hl-hosford',
+      title: 'Hosford Middle School Website',
+      tag: 'School',
+      icon: '🐾',
+      url: 'https://hosford.pps.net/'
+    },
+    {
+      id: 'hl-clubs',
+      title: 'Hosford Clubs · HEAT Fall 2026',
+      tag: 'Clubs',
+      icon: '🎯',
+      url: 'https://www.hosfordptsa.org/heat-fall-2026'
+    }
+  ];
+
+  W.hosfordLinks = function (body, widget, ctx) {
+    const d = widget.data = Object.assign({
+      links: DEFAULT_HOSFORD_LINKS.map((l) => ({ ...l })),
+      qrId: '',
+      showAdd: false
+    }, widget.data);
+
+    function render() {
+      const qrItem = d.links.find((l) => l.id === d.qrId);
+      body.innerHTML = `
+        <div class="w-toolbar" style="justify-content:space-between;margin-bottom:7px">
+          <span class="muted-text" style="font-size:0.75rem;font-weight:700">Official Hosford Websites</span>
+          <button type="button" class="w-chip ${d.showAdd ? 'active' : ''}" data-act="toggleAdd">+ Add Link</button>
+        </div>
+
+        ${d.showAdd ? `
+          <form class="ocam-add-form" data-el="addLinkForm">
+            <input type="text" class="text-input" data-el="hlTitleIn" placeholder="Button label" required>
+            <input type="url" class="text-input" data-el="hlUrlIn" placeholder="https://..." required>
+            <button type="submit" class="btn-sm primary">Add</button>
+          </form>
+        ` : ''}
+
+        <div class="hlinks-stack compact">
+          ${d.links.map((l) => `
+            <div class="hlinks-card compact" data-hl-id="${U.escapeHtml(l.id)}">
+              <a class="hlinks-main-btn" href="${U.escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer">
+                <span class="hlinks-ico" aria-hidden="true">${l.icon || '🔗'}</span>
+                <span class="hlinks-main-txt">
+                  <strong>${U.escapeHtml(l.title)}</strong>
+                  <span class="hlinks-url">${U.escapeHtml(l.url.replace(/^https?:\/\//, ''))}</span>
+                </span>
+                <span class="hlinks-open-arrow" aria-hidden="true">↗</span>
+              </a>
+              <button type="button" class="w-chip ${d.qrId === l.id ? 'active' : ''}" data-act="toggleQr" title="Show scannable QR code">QR</button>
+              ${!l.id.startsWith('hl-') ? '<button type="button" class="w-btn" data-act="delLink" aria-label="Remove link">&times;</button>' : ''}
+            </div>
+          `).join('')}
+        </div>
+
+        ${qrItem ? `
+          <div class="hlinks-qr-panel compact">
+            <canvas class="hlinks-qr-canvas" data-el="hlQrCanvas" width="136" height="136"></canvas>
+            <div style="min-width:0">
+              <div class="hlinks-qr-title">${U.escapeHtml(qrItem.title)}</div>
+              <div class="hlinks-qr-sub">Scan to open on Chromebook or phone</div>
+              <button type="button" class="w-chip" data-act="closeQr" style="margin-top:6px">Hide QR</button>
+            </div>
+          </div>
+        ` : ''}
+      `;
+
+      if (qrItem) {
+        const cvs = body.querySelector('[data-el="hlQrCanvas"]');
+        if (cvs && U.QRCodeEngine?.renderToCanvas) {
+          U.QRCodeEngine.renderToCanvas(cvs, qrItem.url, 136);
+        }
+      }
+
+      body.querySelector('[data-el="addLinkForm"]')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = body.querySelector('[data-el="hlTitleIn"]')?.value.trim();
+        const raw = body.querySelector('[data-el="hlUrlIn"]')?.value.trim();
+        const safe = U.safeUrl(raw);
+        if (!title || !safe) { U.toast('Enter a label and valid URL.'); return; }
+        d.links.push({ id: U.uid('link'), title, tag: 'Link', icon: '🔗', url: safe });
+        d.showAdd = false;
+        ctx.save();
+        render();
+      });
+    }
+
+    body.addEventListener('click', (e) => {
+      const act = e.target.closest('[data-act]')?.dataset.act;
+      if (!act) return;
+      const rowId = e.target.closest('[data-hl-id]')?.dataset.hlId;
+      if (act === 'toggleAdd') {
+        d.showAdd = !d.showAdd;
+        render();
+      } else if (act === 'toggleQr' && rowId) {
+        d.qrId = d.qrId === rowId ? '' : rowId;
+        U.SoundFX.play('pop');
+        ctx.save();
+        render();
+      } else if (act === 'closeQr') {
+        d.qrId = '';
+        ctx.save();
+        render();
+      } else if (act === 'delLink' && rowId) {
+        d.links = d.links.filter((l) => l.id !== rowId);
+        if (d.qrId === rowId) d.qrId = '';
+        ctx.save();
+        render();
+      }
+    });
+
+    render();
+  };
 })(window.HosfordWidgets, window.HosfordUtils);
