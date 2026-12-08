@@ -4622,6 +4622,13 @@ window.HosfordWidgets = window.HosfordWidgets || {};
       tag: 'Clubs',
       icon: '🎯',
       url: 'https://www.hosfordptsa.org/heat-fall-2026'
+    },
+    {
+      id: 'hl-shoutouts',
+      title: 'Student & Staff Shoutouts',
+      tag: 'Shoutouts',
+      icon: '🌟',
+      url: 'https://docs.google.com/forms/d/e/1FAIpQLSexQu1jYxirXYMCzCct4DdP60KEOGHOWijvVYg_Ceo3nH7B0w/viewform'
     }
   ];
 
@@ -4631,6 +4638,17 @@ window.HosfordWidgets = window.HosfordWidgets || {};
       qrId: '',
       showAdd: false
     }, widget.data);
+
+    // Ensure newly added or updated official Hosford links sync on previously saved widgets
+    DEFAULT_HOSFORD_LINKS.forEach((def) => {
+      const existing = d.links.find((l) => l.id === def.id);
+      if (existing) {
+        existing.url = def.url;
+        existing.title = def.title;
+      } else if (!d.links.some((l) => l.url === def.url)) {
+        d.links.push({ ...def });
+      }
+    });
 
     function render() {
       const qrItem = d.links.find((l) => l.id === d.qrId);

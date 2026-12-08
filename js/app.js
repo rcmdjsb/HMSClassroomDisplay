@@ -1113,6 +1113,14 @@
         icon: '🎯',
         desc: 'After-school HEAT clubs, enrichment sign-ups & schedules',
         url: 'https://www.hosfordptsa.org/heat-fall-2026'
+      },
+      {
+        id: 'shoutouts',
+        title: 'Student & Staff Shoutouts',
+        tag: 'Recognition',
+        icon: '🌟',
+        desc: 'Submit or read Hosford student and staff shoutouts',
+        url: 'https://docs.google.com/forms/d/e/1FAIpQLSexQu1jYxirXYMCzCct4DdP60KEOGHOWijvVYg_Ceo3nH7B0w/viewform'
       }
     ];
     let activeLinkQrId = '';
