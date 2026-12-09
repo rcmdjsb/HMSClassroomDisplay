@@ -6750,6 +6750,188 @@ body[data-surface="dark"] .win-stat-val {
   margin-top: 2px;
 }
 
+/* 55. Focus Music (Lofi & Pop Instrumentals Radio) */
+.bm-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 7px;
+}
+
+.bm-rand-btn {
+  padding: 4px 10px;
+  font-size: 0.75rem;
+}
+
+.bm-now-bar {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 10px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #0B4B5E 0%, #1B7D9B 100%);
+  color: #FFFFFF;
+  margin-bottom: 7px;
+}
+
+.bm-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2.5px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.bm-eq span {
+  width: 3px;
+  border-radius: 2px;
+  background: #92D8EE;
+  animation: bmBounce 1.15s ease-in-out infinite;
+}
+
+.bm-eq span:nth-child(1) { height: 7px; animation-delay: 0s; }
+.bm-eq span:nth-child(2) { height: 14px; animation-delay: 0.22s; }
+.bm-eq span:nth-child(3) { height: 10px; animation-delay: 0.44s; }
+
+@keyframes bmBounce {
+  0%, 100% { transform: scaleY(0.45); }
+  50% { transform: scaleY(1); }
+}
+
+.bm-now-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.bm-now-text strong {
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bm-now-text span {
+  font-size: 0.7rem;
+  color: rgba(255, 255, 255, 0.84);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bm-badge {
+  font-size: 0.65rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.18);
+  color: #FFFFFF;
+  white-space: nowrap;
+}
+
+.bm-player-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 180px;
+  border-radius: 11px;
+  overflow: hidden;
+  background: #061A22;
+  margin-bottom: 8px;
+  flex-shrink: 0;
+  transition: max-height 0.2s ease;
+}
+
+.bm-player-wrap.is-compact {
+  aspect-ratio: auto;
+  height: 76px;
+  max-height: 76px;
+}
+
+.bm-iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
+.bm-channel-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+  gap: 5px;
+  overflow-y: auto;
+  flex: 1;
+  min-height: 70px;
+}
+
+.bm-ch-btn {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 7px;
+  border-radius: 9px;
+  border: 1.5px solid var(--widget-border);
+  background: var(--widget-sub-bg);
+  color: var(--widget-text);
+  font-size: 0.73rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.12s, background 0.12s;
+  min-width: 0;
+}
+
+.bm-ch-btn:hover {
+  border-color: var(--brand);
+}
+
+.bm-ch-btn.active {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #FFFFFF;
+}
+
+.bm-ch-cat {
+  font-size: 0.58rem;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: rgba(38, 143, 174, 0.16);
+  color: var(--brand);
+  flex-shrink: 0;
+}
+
+.bm-ch-cat.is-pop {
+  background: rgba(245, 158, 11, 0.18);
+  color: #B45309;
+}
+
+.bm-ch-btn.active .bm-ch-cat {
+  background: rgba(255, 255, 255, 0.22);
+  color: #FFFFFF;
+}
+
+.bm-ch-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1;
+}
+
+.bm-ch-del {
+  font-size: 0.85rem;
+  line-height: 1;
+  opacity: 0.7;
+  padding: 0 2px;
+}
+
 /* Responsive Breakpoints */
 @media (max-width: 1480px) {
   .top-bar { gap: 8px; padding: 0 12px; }

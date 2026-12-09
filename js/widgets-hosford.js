@@ -4741,4 +4741,350 @@ window.HosfordWidgets = window.HosfordWidgets || {};
 
     render();
   };
+
+  // ------------------------------------------------------------------------
+  // 55. FOCUS MUSIC (Background Lofi Streams, Pop Instrumentals & Random)
+  // ------------------------------------------------------------------------
+  const FOCUS_MUSIC_CHANNELS = [
+    // Mellow Lofi Vibes (8 verified streams & mixes)
+    {
+      id: 'lofi-girl',
+      name: 'Lofi Girl · Study & Relax',
+      short: 'Lofi Girl',
+      cat: 'lofi',
+      badge: '24/7 Live',
+      vibe: 'Warm classic lofi hip-hop beats to study & focus',
+      ytId: 'jfKfPfyJRdk'
+    },
+    {
+      id: 'chillhop-jazz',
+      name: 'Chillhop Radio · Jazzy Lofi',
+      short: 'Chillhop Jazz',
+      cat: 'lofi',
+      badge: '24/7 Live',
+      vibe: 'Smooth jazzy lofi hip-hop & mellow piano grooves',
+      ytId: '5yx6BWlEVcY'
+    },
+    {
+      id: 'chillhop-study',
+      name: 'Chillhop · Beats to Focus',
+      short: 'Chillhop Study',
+      cat: 'lofi',
+      badge: '24/7 Live',
+      vibe: 'Steady mellow study beats for independent work',
+      ytId: '7NOSDKb0HlU'
+    },
+    {
+      id: 'lofi-synthwave',
+      name: 'Lofi Girl · Synthwave Chill',
+      short: 'Synthwave',
+      cat: 'lofi',
+      badge: '24/7 Live',
+      vibe: 'Dreamy mellow retro synth beats for deep work',
+      ytId: '4xDzrJKXOOY'
+    },
+    {
+      id: 'lofi-1am',
+      name: '1 A.M. Study Session',
+      short: '1 A.M. Lofi',
+      cat: 'lofi',
+      badge: '1-Hr Mix',
+      vibe: 'Cozy rainy-day mellow lofi hip-hop mix',
+      ytId: 'lTRiuFIWV54'
+    },
+    {
+      id: 'lofi-best',
+      name: 'Best of Lofi Hip Hop',
+      short: 'Best of Lofi',
+      cat: 'lofi',
+      badge: '1-Hr Mix',
+      vibe: 'Curated mellow study beats with zero lyrics',
+      ytId: 'n61ULEU7CO0'
+    },
+    {
+      id: 'lofi-codefi',
+      name: 'Code-Fi · Focus & Flow',
+      short: 'Code-Fi',
+      cat: 'lofi',
+      badge: '1-Hr Mix',
+      vibe: 'Calm, low-distraction lofi beats for writing & STEM',
+      ytId: 'f02mOEt11OQ'
+    },
+    {
+      id: 'lofi-chillstep',
+      name: 'Chillstep Focus Flow',
+      short: 'Chillstep',
+      cat: 'lofi',
+      badge: '1-Hr Mix',
+      vibe: 'Ambient electronic chillstep for deep concentration',
+      ytId: 'M5QY2_8704o'
+    },
+
+    // Pop Instrumentals (6 verified continuous instrumental pop loops)
+    {
+      id: 'pop-all-mix',
+      name: 'Pop Piano & Cello Radio (All Hits)',
+      short: 'Pop Radio Loop',
+      cat: 'pop',
+      badge: 'Pop Loop',
+      vibe: 'Continuous lyric-free piano & cello covers of modern pop hits',
+      ytId: 'QgaTQ5-XfMM',
+      playlist: 'QgaTQ5-XfMM,mOO5qRjVFLw,0VqTwnAuHws,mJ_fkw5j-t0,n_lqtqsXzkM,6Dakd7EIgBE,rR94NDIfGmA,jjOQAC1vOEc'
+    },
+    {
+      id: 'pop-taylor',
+      name: 'Taylor Swift & Acoustic Pop Piano',
+      short: 'Pop Ballads',
+      cat: 'pop',
+      badge: 'Pop Loop',
+      vibe: 'Gentle piano & cello pop melodies (Begin Again, A Thousand Years)',
+      ytId: 'n_lqtqsXzkM',
+      playlist: 'n_lqtqsXzkM,QgaTQ5-XfMM,mOO5qRjVFLw,6Dakd7EIgBE'
+    },
+    {
+      id: 'pop-upbeat',
+      name: 'Upbeat Pop Instrumentals',
+      short: 'Upbeat Pop',
+      cat: 'pop',
+      badge: 'Pop Loop',
+      vibe: 'Energetic lyric-free pop hits on 5-man piano & strings',
+      ytId: '0VqTwnAuHws',
+      playlist: '0VqTwnAuHws,mJ_fkw5j-t0,Cgovv8jWETM,rR94NDIfGmA'
+    },
+    {
+      id: 'pop-strings',
+      name: 'Pop Meets Classical Strings',
+      short: 'Pop Strings',
+      cat: 'pop',
+      badge: 'Pop Loop',
+      vibe: 'OneRepublic, Coldplay & Michael Jackson on cello & piano',
+      ytId: 'mJ_fkw5j-t0',
+      playlist: 'mJ_fkw5j-t0,rR94NDIfGmA,jjOQAC1vOEc,6Dakd7EIgBE'
+    },
+    {
+      id: 'pop-fight',
+      name: 'Inspiring Pop · Fight Song & Hits',
+      short: 'Inspiring Pop',
+      cat: 'pop',
+      badge: 'Pop Loop',
+      vibe: 'Uplifting instrumental pop covers for morning warm-ups & work time',
+      ytId: 'mOO5qRjVFLw',
+      playlist: 'mOO5qRjVFLw,Cgovv8jWETM,QgaTQ5-XfMM,0VqTwnAuHws'
+    },
+    {
+      id: 'pop-cello',
+      name: 'Cello Pop · 2CELLOS & Friends',
+      short: 'Cello Pop',
+      cat: 'pop',
+      badge: 'Pop Loop',
+      vibe: 'Expressive cello arrangements of iconic pop favorites',
+      ytId: 'jjOQAC1vOEc',
+      playlist: 'jjOQAC1vOEc,mJ_fkw5j-t0,6Dakd7EIgBE,QgaTQ5-XfMM'
+    }
+  ];
+
+  W.bgMusic = function (body, widget, ctx) {
+    const d = widget.data = Object.assign({
+      activeId: 'lofi-girl',
+      cat: 'all', // 'all' | 'lofi' | 'pop'
+      compact: false,
+      showAdd: false,
+      customChannels: []
+    }, widget.data);
+
+    let shouldAutoplay = false;
+
+    function allChannels() {
+      return [...FOCUS_MUSIC_CHANNELS, ...(d.customChannels || [])];
+    }
+
+    function filteredChannels() {
+      const list = allChannels();
+      if (d.cat === 'all') return list;
+      return list.filter((c) => c.cat === d.cat);
+    }
+
+    function buildEmbedUrl(ch, autoplay) {
+      if (!ch) return '';
+      if (ch.customEmbed) {
+        const sep = ch.customEmbed.includes('?') ? '&' : '?';
+        return autoplay ? `${ch.customEmbed}${sep}autoplay=1` : ch.customEmbed;
+      }
+      const params = new URLSearchParams({ rel: '0', modestbranding: '1' });
+      if (autoplay) params.set('autoplay', '1');
+      if (ch.playlist) {
+        params.set('playlist', ch.playlist);
+        params.set('loop', '1');
+      }
+      return `https://www.youtube.com/embed/${ch.ytId}?${params.toString()}`;
+    }
+
+    function parseCustomYouTube(raw) {
+      const s = String(raw || '').trim();
+      if (!s) return null;
+      const listMatch = s.match(/[?&]list=([A-Za-z0-9_-]+)/);
+      const vidMatch = s.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+      if (vidMatch) {
+        const ytId = vidMatch[1];
+        return {
+          ytId,
+          customEmbed: listMatch
+            ? `https://www.youtube.com/embed/${ytId}?list=${listMatch[1]}&rel=0`
+            : `https://www.youtube.com/embed/${ytId}?rel=0`
+        };
+      }
+      if (listMatch) {
+        return {
+          ytId: '',
+          customEmbed: `https://www.youtube.com/embed/videoseries?list=${listMatch[1]}`
+        };
+      }
+      return null;
+    }
+
+    function render() {
+      const all = allChannels();
+      const visible = filteredChannels();
+      const cur = all.find((c) => c.id === d.activeId) || visible[0] || all[0];
+      const lofiCount = all.filter((c) => c.cat === 'lofi').length;
+      const popCount = all.filter((c) => c.cat === 'pop').length;
+      const embedUrl = buildEmbedUrl(cur, shouldAutoplay);
+      shouldAutoplay = false;
+
+      body.innerHTML = `
+        <div class="bm-topbar">
+          <div class="btn-row" style="gap:4px">
+            <button type="button" class="w-chip ${d.cat === 'all' ? 'active' : ''}" data-bm-cat="all">All (${all.length})</button>
+            <button type="button" class="w-chip ${d.cat === 'lofi' ? 'active' : ''}" data-bm-cat="lofi">Mellow Lofi (${lofiCount})</button>
+            <button type="button" class="w-chip ${d.cat === 'pop' ? 'active' : ''}" data-bm-cat="pop">Pop Instrumentals (${popCount})</button>
+          </div>
+          <div class="btn-row" style="gap:5px">
+            <button type="button" class="btn-sm primary bm-rand-btn" data-act="randomChannel" title="Pick a random channel from this category">🎲 Random Vibe</button>
+            <button type="button" class="w-chip ${d.compact ? 'active' : ''}" data-act="toggleCompact" title="Switch between compact audio bar and full video">${d.compact ? 'Full Video' : 'Compact'}</button>
+            <button type="button" class="w-chip ${d.showAdd ? 'active' : ''}" data-act="toggleAdd">+ Add</button>
+          </div>
+        </div>
+
+        ${d.showAdd ? `
+          <form class="ocam-add-form" data-el="addMusicForm">
+            <input type="text" class="text-input" data-el="bmTitleIn" placeholder="Station name (e.g. Studio Ghibli)" required>
+            <input type="url" class="text-input" data-el="bmUrlIn" placeholder="YouTube video or playlist link..." required>
+            <button type="submit" class="btn-sm primary">Save</button>
+          </form>
+        ` : ''}
+
+        <div class="bm-now-bar">
+          <div class="bm-eq" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div class="bm-now-text">
+            <strong>${U.escapeHtml(cur.name)}</strong>
+            <span>${U.escapeHtml(cur.vibe)}</span>
+          </div>
+          <span class="bm-badge">${U.escapeHtml(cur.badge || 'Stream')}</span>
+        </div>
+
+        <div class="bm-player-wrap ${d.compact ? 'is-compact' : ''}" data-el="bmPlayerWrap">
+          <iframe class="bm-iframe" src="${U.escapeHtml(embedUrl)}" title="${U.escapeHtml(cur.name)}"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        </div>
+
+        <div class="bm-channel-grid" role="list" aria-label="Background Music Channels">
+          ${visible.map((ch) => `
+            <button type="button" class="bm-ch-btn ${ch.id === cur.id ? 'active' : ''}" data-bm-id="${U.escapeHtml(ch.id)}" title="${U.escapeHtml(ch.vibe)}">
+              <span class="bm-ch-cat ${ch.cat === 'pop' ? 'is-pop' : ''}">${ch.cat === 'pop' ? 'POP' : 'LOFI'}</span>
+              <span class="bm-ch-name">${U.escapeHtml(ch.short || ch.name)}</span>
+              ${ch.customEmbed ? '<span class="bm-ch-del" data-del-bm="' + U.escapeHtml(ch.id) + '" title="Remove custom station">&times;</span>' : ''}
+            </button>
+          `).join('')}
+        </div>
+      `;
+
+      body.querySelector('[data-el="addMusicForm"]')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = body.querySelector('[data-el="bmTitleIn"]')?.value.trim();
+        const rawUrl = body.querySelector('[data-el="bmUrlIn"]')?.value.trim();
+        const parsed = parseCustomYouTube(rawUrl);
+        if (!title || !parsed) {
+          U.toast('Enter a station name and valid YouTube video or playlist link.');
+          return;
+        }
+        const cat = d.cat === 'pop' ? 'pop' : 'lofi';
+        const item = {
+          id: U.uid('bm'),
+          name: title,
+          short: title.slice(0, 18),
+          cat,
+          badge: 'Custom',
+          vibe: 'Custom teacher background music channel',
+          ytId: parsed.ytId,
+          customEmbed: parsed.customEmbed
+        };
+        d.customChannels = d.customChannels || [];
+        d.customChannels.push(item);
+        d.activeId = item.id;
+        d.showAdd = false;
+        shouldAutoplay = true;
+        ctx.save();
+        render();
+        U.toast(`Saved "${title}"!`);
+      });
+    }
+
+    body.addEventListener('click', (e) => {
+      const delSpan = e.target.closest('[data-del-bm]');
+      if (delSpan) {
+        e.stopPropagation();
+        const delId = delSpan.dataset.delBm;
+        d.customChannels = (d.customChannels || []).filter((c) => c.id !== delId);
+        if (d.activeId === delId) d.activeId = FOCUS_MUSIC_CHANNELS[0].id;
+        ctx.save();
+        render();
+        return;
+      }
+      const catBtn = e.target.closest('[data-bm-cat]');
+      if (catBtn) {
+        d.cat = catBtn.dataset.bmCat;
+        ctx.save();
+        render();
+        return;
+      }
+      const chBtn = e.target.closest('[data-bm-id]');
+      if (chBtn) {
+        d.activeId = chBtn.dataset.bmId;
+        shouldAutoplay = true;
+        U.SoundFX.play('pop');
+        ctx.save();
+        render();
+        return;
+      }
+      const act = e.target.closest('[data-act]')?.dataset.act;
+      if (act === 'randomChannel') {
+        const pool = filteredChannels();
+        if (!pool.length) return;
+        const others = pool.length > 1 ? pool.filter((c) => c.id !== d.activeId) : pool;
+        const pick = others[Math.floor(Math.random() * others.length)];
+        d.activeId = pick.id;
+        shouldAutoplay = true;
+        U.SoundFX.play('pop');
+        ctx.save();
+        render();
+        U.toast(`Now playing: ${pick.name}`);
+      } else if (act === 'toggleCompact') {
+        d.compact = !d.compact;
+        ctx.save();
+        // Toggle CSS class in-place so the YouTube stream keeps playing without reloading!
+        const wrap = body.querySelector('[data-el="bmPlayerWrap"]');
+        const btn = body.querySelector('[data-act="toggleCompact"]');
+        if (wrap) wrap.classList.toggle('is-compact', d.compact);
+        if (btn) {
+          btn.classList.toggle('active', d.compact);
+          btn.textContent = d.compact ? 'Full Video' : 'Compact';
+        }
+      } else if (act === 'toggleAdd') {
+        d.showAdd = !d.showAdd;
+        render();
+      }
+    });
+
+    render();
+  };
 })(window.HosfordWidgets, window.HosfordUtils);
