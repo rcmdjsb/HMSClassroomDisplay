@@ -9,6 +9,174 @@ window.HosfordWidgets = window.HosfordWidgets || {};
 (function (W, U) {
   'use strict';
 
+  // ---- Shared YouTube IFrame Volume Control (Focus Music & Clean Up Rap) ----
+  function appendYtApiParams(rawUrl) {
+    if (!rawUrl) return '';
+    try {
+      const u = new URL(rawUrl);
+      u.searchParams.set('enablejsapi', '1');
+      if (window.location && /^https?:$/i.test(window.location.protocol) && window.location.origin && window.location.origin !== 'null') {
+        u.searchParams.set('origin', window.location.origin);
+      }
+      return u.toString();
+    } catch (_) {
+      const sep = rawUrl.includes('?') ? '&' : '?';
+      return `${rawUrl}${sep}enablejsapi=1`;
+    }
+  }
+
+  function ytVolumeIcon(volume, muted) {
+    const v = muted ? 0 : Math.max(0, Math.min(100, Number(volume) || 0));
+    if (v === 0) return '🔇';
+    if (v <= 33) return '🔈';
+    if (v <= 69) return '🔉';
+    return '🔊';
+  }
+
+  function postYtCmd(iframe, func, args) {
+    if (!iframe || !iframe.contentWindow) return;
+    try {
+      iframe.contentWindow.postMessage(JSON.stringify({
+        event: 'command',
+        func,
+        args: Array.isArray(args) ? args : []
+      }), '*');
+    } catch (_) {}
+  }
+
+  function applyYtVolume(iframe, volume, muted) {
+    if (!iframe || !iframe.contentWindow) return;
+    const v = Math.max(0, Math.min(100, Math.round(Number(volume) || 0)));
+    if (muted || v === 0) {
+      postYtCmd(iframe, 'setVolume', [0]);
+      postYtCmd(iframe, 'mute', []);
+    } else {
+      postYtCmd(iframe, 'unMute', []);
+      postYtCmd(iframe, 'setVolume', [v]);
+    }
+  }
+
+  function createYtVolumeController(ctx) {
+    let timers = [];
+    let msgHandler = null;
+
+    function detach() {
+      timers.forEach((id) => clearTimeout(id));
+      timers = [];
+      if (msgHandler) {
+        window.removeEventListener('message', msgHandler);
+        msgHandler = null;
+      }
+    }
+
+    if (ctx && typeof ctx.onCleanup === 'function') {
+      ctx.onCleanup(detach);
+    }
+
+    function clampVol(val, fallback) {
+      const n = val === undefined || val === null || val === '' ? fallback : Number(val);
+      return Number.isFinite(n) ? Math.max(0, Math.min(100, Math.round(n))) : fallback;
+    }
+
+    function renderBar(d, label) {
+      const vol = clampVol(d.volume, 70);
+      const effective = d.muted ? 0 : vol;
+      return `
+        <div class="yt-vol-bar" data-el="ytVolBar" role="group" aria-label="${U.escapeHtml(label || 'Music volume')}">
+          <button type="button" class="yt-vol-mute" data-el="ytVolMute" title="${effective === 0 ? 'Unmute' : 'Mute'}" aria-label="${effective === 0 ? 'Unmute' : 'Mute'}" aria-pressed="${effective === 0 ? 'true' : 'false'}">${ytVolumeIcon(vol, d.muted)}</button>
+          <input type="range" class="yt-vol-slider" data-el="ytVolSlider" min="0" max="100" step="1" value="${effective}" style="--vol-pct:${effective}%" aria-label="${U.escapeHtml(label || 'Music volume')}">
+          <span class="yt-vol-pct" data-el="ytVolPct">${effective === 0 ? 'Muted' : effective + '%'}</span>
+        </div>
+      `;
+    }
+
+    function attach(body, iframe, d, saveFn, fallbackVol) {
+      detach();
+      const slider = body.querySelector('[data-el="ytVolSlider"]');
+      const muteBtn = body.querySelector('[data-el="ytVolMute"]');
+      const pctEl = body.querySelector('[data-el="ytVolPct"]');
+
+      function syncUi() {
+        const vol = clampVol(d.volume, fallbackVol || 65);
+        d.volume = vol;
+        const effective = d.muted ? 0 : vol;
+        if (slider) {
+          slider.value = String(effective);
+          slider.style.setProperty('--vol-pct', `${effective}%`);
+        }
+        if (muteBtn) {
+          muteBtn.textContent = ytVolumeIcon(vol, d.muted);
+          muteBtn.title = effective === 0 ? 'Unmute' : 'Mute';
+          muteBtn.setAttribute('aria-label', effective === 0 ? 'Unmute' : 'Mute');
+          muteBtn.setAttribute('aria-pressed', effective === 0 ? 'true' : 'false');
+        }
+        if (pctEl) {
+          pctEl.textContent = effective === 0 ? 'Muted' : `${effective}%`;
+        }
+      }
+
+      if (slider) {
+        slider.addEventListener('input', () => {
+          const v = Math.max(0, Math.min(100, Math.round(Number(slider.value) || 0)));
+          d.volume = v;
+          d.muted = v === 0;
+          if (v > 0) d.lastVolume = v;
+          syncUi();
+          applyYtVolume(iframe, d.volume, d.muted);
+          if (saveFn) saveFn();
+        });
+      }
+
+      if (muteBtn) {
+        muteBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (d.muted || d.volume === 0) {
+            d.muted = false;
+            if (!d.volume) d.volume = d.lastVolume > 0 ? d.lastVolume : (fallbackVol || 65);
+          } else {
+            d.lastVolume = d.volume;
+            d.muted = true;
+          }
+          syncUi();
+          applyYtVolume(iframe, d.volume, d.muted);
+          if (saveFn) saveFn();
+        });
+      }
+
+      if (iframe) {
+        const pushSync = () => {
+          try {
+            iframe.contentWindow?.postMessage(JSON.stringify({ event: 'listening' }), '*');
+          } catch (_) {}
+          applyYtVolume(iframe, d.volume, d.muted);
+        };
+
+        iframe.addEventListener('load', () => {
+          pushSync();
+          timers.push(setTimeout(pushSync, 350));
+          timers.push(setTimeout(pushSync, 950));
+          timers.push(setTimeout(pushSync, 1800));
+        });
+
+        msgHandler = (e) => {
+          if (!iframe || e.source !== iframe.contentWindow) return;
+          let payload = e.data;
+          if (typeof payload === 'string') {
+            try { payload = JSON.parse(payload); } catch (_) { return; }
+          }
+          if (payload && (payload.event === 'onReady' || payload.event === 'initialDelivery')) {
+            applyYtVolume(iframe, d.volume, d.muted);
+          }
+        };
+        window.addEventListener('message', msgHandler);
+      }
+
+      syncUi();
+    }
+
+    return { renderBar, attach, detach };
+  }
+
   // ------------------------------------------------------------------------
   // 26. TEACHER MODE METER (Rate Current Mood + Why + Action)
   // ------------------------------------------------------------------------
@@ -1077,6 +1245,9 @@ window.HosfordWidgets = window.HosfordWidgets || {};
       activeYtId: '',
       activeTitle: '',
       autoplay: false,
+      volume: 80,
+      lastVolume: 80,
+      muted: false,
       customSongs: [],
       checklist: [
         { id: 'c1', text: 'Supplies & Chromebooks put away', done: false },
@@ -1084,6 +1255,8 @@ window.HosfordWidgets = window.HosfordWidgets || {};
         { id: 'c3', text: 'Chairs pushed in & ready at desk', done: false }
       ]
     }, widget.data);
+
+    const volCtrl = createYtVolumeController(ctx);
 
     function allSongs() {
       return [...CLEANUP_SONGS, ...d.customSongs];
@@ -1105,7 +1278,7 @@ window.HosfordWidgets = window.HosfordWidgets || {};
     function render() {
       const songs = allSongs();
       const embedSrc = d.activeYtId
-        ? `https://www.youtube-nocookie.com/embed/${encodeURIComponent(d.activeYtId)}?rel=0${d.autoplay ? '&autoplay=1' : ''}`
+        ? appendYtApiParams(`https://www.youtube-nocookie.com/embed/${encodeURIComponent(d.activeYtId)}?rel=0${d.autoplay ? '&autoplay=1' : ''}`)
         : '';
 
       body.innerHTML = `
@@ -1115,6 +1288,8 @@ window.HosfordWidgets = window.HosfordWidgets || {};
           </button>
           <button type="button" class="w-chip" data-act="stopSong" ${!d.activeYtId ? 'disabled' : ''}>Stop</button>
         </div>
+
+        ${volCtrl.renderBar(d, 'Clean Up Rap volume')}
 
         <div class="w-pill-row" style="justify-content:flex-start;margin-bottom:8px">
           ${songs.map((s) => `
@@ -1126,7 +1301,7 @@ window.HosfordWidgets = window.HosfordWidgets || {};
 
         ${embedSrc ? `
           <div class="muted-text" style="font-size:0.74rem;font-weight:700;margin-bottom:4px">Now Playing: ${U.escapeHtml(d.activeTitle || 'Clean-Up Track')}</div>
-          <iframe class="media-frame" style="min-height:150px;flex:1" src="${U.escapeHtml(embedSrc)}" title="Clean Up Rap Song"
+          <iframe class="media-frame" data-el="cleanupIframe" style="min-height:150px;flex:1" src="${U.escapeHtml(embedSrc)}" title="Clean Up Rap Song"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
         ` : `
           <div class="media-dropzone" style="padding:14px">
@@ -1149,6 +1324,8 @@ window.HosfordWidgets = window.HosfordWidgets || {};
           <button type="submit" class="btn-sm">+ Add</button>
         </form>
       `;
+
+      volCtrl.attach(body, body.querySelector('[data-el="cleanupIframe"]'), d, () => ctx.save(), 80);
 
       body.querySelector('[data-el="addSongForm"]').addEventListener('submit', (e) => {
         e.preventDefault();
@@ -1194,13 +1371,14 @@ window.HosfordWidgets = window.HosfordWidgets || {};
         ctx.save();
         render();
       } else if (act === 'chk') {
-        const cid = e.target.closest('[data-cid]').dataset.cid;
+        const row = e.target.closest('[data-cid]');
+        const cid = row?.dataset.cid;
         const item = d.checklist.find((c) => c.id === cid);
         if (item) {
           item.done = e.target.checked;
           if (item.done) U.SoundFX.play('pop');
+          row.classList.toggle('done', item.done);
           ctx.save();
-          render();
         }
       }
     });
@@ -5071,9 +5249,13 @@ window.HosfordWidgets = window.HosfordWidgets || {};
       cat: 'all', // 'all' | 'lofi' | 'pop' | 'holiday' | 'gaming'
       compact: false,
       showAdd: false,
+      volume: 65,
+      lastVolume: 65,
+      muted: false,
       customChannels: []
     }, widget.data);
 
+    const volCtrl = createYtVolumeController(ctx);
     let shouldAutoplay = false;
 
     function allChannels() {
@@ -5090,7 +5272,8 @@ window.HosfordWidgets = window.HosfordWidgets || {};
       if (!ch) return '';
       if (ch.customEmbed) {
         const sep = ch.customEmbed.includes('?') ? '&' : '?';
-        return autoplay ? `${ch.customEmbed}${sep}autoplay=1` : ch.customEmbed;
+        const base = autoplay ? `${ch.customEmbed}${sep}autoplay=1` : ch.customEmbed;
+        return appendYtApiParams(base);
       }
       const params = new URLSearchParams({ rel: '0', modestbranding: '1' });
       if (autoplay) params.set('autoplay', '1');
@@ -5098,7 +5281,7 @@ window.HosfordWidgets = window.HosfordWidgets || {};
         params.set('playlist', ch.playlist);
         params.set('loop', '1');
       }
-      return `https://www.youtube.com/embed/${ch.ytId}?${params.toString()}`;
+      return appendYtApiParams(`https://www.youtube.com/embed/${ch.ytId}?${params.toString()}`);
     }
 
     function parseCustomYouTube(raw) {
@@ -5168,8 +5351,10 @@ window.HosfordWidgets = window.HosfordWidgets || {};
           <span class="bm-badge">${U.escapeHtml(cur.badge || 'Stream')}</span>
         </div>
 
+        ${volCtrl.renderBar(d, 'Focus Music volume')}
+
         <div class="bm-player-wrap ${d.compact ? 'is-compact' : ''}" data-el="bmPlayerWrap">
-          <iframe class="bm-iframe" src="${U.escapeHtml(embedUrl)}" title="${U.escapeHtml(cur.name)}"
+          <iframe class="bm-iframe" data-el="bmIframe" src="${U.escapeHtml(embedUrl)}" title="${U.escapeHtml(cur.name)}"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
         </div>
 
@@ -5186,6 +5371,8 @@ window.HosfordWidgets = window.HosfordWidgets || {};
           }).join('')}
         </div>
       `;
+
+      volCtrl.attach(body, body.querySelector('[data-el="bmIframe"]'), d, () => ctx.save(), 65);
 
       body.querySelector('[data-el="addMusicForm"]')?.addEventListener('submit', (e) => {
         e.preventDefault();

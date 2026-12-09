@@ -6946,6 +6946,102 @@ body[data-surface="dark"] .win-stat-val {
   padding: 0 2px;
 }
 
+/* Shared YouTube Music Volume Slider Bar (Focus Music & Clean Up Rap) */
+.yt-vol-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border-radius: 10px;
+  background: var(--widget-sub-bg);
+  border: 1.5px solid var(--widget-border);
+  margin-bottom: 7px;
+  flex-shrink: 0;
+}
+
+.yt-vol-mute {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 24px;
+  border-radius: 7px;
+  border: 1px solid var(--widget-border);
+  background: var(--widget-bg);
+  font-size: 0.92rem;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: border-color 0.14s, background 0.14s, transform 0.1s;
+}
+
+.yt-vol-mute:hover {
+  border-color: var(--brand);
+}
+
+.yt-vol-mute:active {
+  transform: scale(0.94);
+}
+
+.yt-vol-mute[aria-pressed="true"] {
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.35);
+}
+
+.yt-vol-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1;
+  height: 7px;
+  border-radius: 999px;
+  outline: none;
+  cursor: pointer;
+  background: linear-gradient(
+    to right,
+    var(--brand) 0%,
+    var(--brand) var(--vol-pct, 65%),
+    rgba(100, 116, 139, 0.24) var(--vol-pct, 65%),
+    rgba(100, 116, 139, 0.24) 100%
+  );
+}
+
+.yt-vol-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  border: 2.5px solid var(--brand);
+  box-shadow: 0 1px 4px rgba(11, 75, 94, 0.28);
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+.yt-vol-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.14);
+}
+
+.yt-vol-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  border: 2.5px solid var(--brand);
+  box-shadow: 0 1px 4px rgba(11, 75, 94, 0.28);
+  cursor: pointer;
+}
+
+.yt-vol-pct {
+  min-width: 40px;
+  text-align: right;
+  font-size: 0.72rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--widget-text);
+  flex-shrink: 0;
+}
+
 /* Embed widget Canva provider badge & helper bar */
 .embed-provider-pill {
   display: inline-flex;
