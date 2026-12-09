@@ -5468,4 +5468,241 @@ window.HosfordWidgets = window.HosfordWidgets || {};
 
     render();
   };
+
+  // ------------------------------------------------------------------------
+  // 56. CLASSROOM SOUNDBOARD (25 Verified Movie, Gaming & Classroom Clips)
+  // ------------------------------------------------------------------------
+  const SOUNDBOARD_CLIPS = [
+    // Heroes & Movies (9 verified embeddable YouTube clips)
+    { id: 'sb-optimus', icon: '🤖', label: 'Autobots, Roll Out!', title: 'Optimus Prime · "Autobots, Roll Out!"', cat: 'heroes', ytId: 'qXDaLB3NtRA' },
+    { id: 'sb-transform', icon: '⚙️', label: 'Transformers Morph', title: 'Transformers Transforming Sound Effect', cat: 'heroes', ytId: 'xQB6OYxHaTQ' },
+    { id: 'sb-avengers', icon: '🛡️', label: 'Avengers Assemble!', title: 'Captain America · "Avengers, Assemble!"', cat: 'heroes', ytId: 'C0zw4uxU2b0' },
+    { id: 'sb-hello', icon: '👋', label: 'Hello There!', title: 'Obi-Wan Kenobi · "Hello There!"', cat: 'heroes', ytId: 'ZzJqfBCaceg' },
+    { id: 'sb-yoda', icon: '🟢', label: 'Do or Do Not', title: 'Yoda · "Do. Or do not. There is no try."', cat: 'heroes', ytId: 'BQ4yd2W50No' },
+    { id: 'sb-gandalf', icon: '🧙', label: 'Shall Not Pass!', title: 'Gandalf · "You Shall Not Pass!"', cat: 'heroes', ytId: 'dAoM-PiD5gc' },
+    { id: 'sb-buzz', icon: '🚀', label: 'Infinity & Beyond!', title: 'Buzz Lightyear · "To Infinity and Beyond!"', cat: 'heroes', ytId: 'LdMb9D9WF5k' },
+    { id: 'sb-saber', icon: '⚔️', label: 'Lightsaber On', title: 'Star Wars Lightsaber Ignition Sound', cat: 'heroes', ytId: 'RHuMQ9m-UJs' },
+    { id: 'sb-vader', icon: '🖤', label: 'Imperial March', title: 'Darth Vader · The Imperial March', cat: 'heroes', ytId: '-bzWSJG93P8' },
+
+    // Video Games (8 verified embeddable YouTube clips)
+    { id: 'sb-coin', icon: '🪙', label: 'Mario Coin', title: 'Super Mario Bros. Coin Sound Effect', cat: 'games', ytId: 'mQSmVZU5EL4' },
+    { id: 'sb-1up', icon: '🍄', label: 'Mario 1-Up', title: 'Super Mario Bros. 1-Up Extra Life Sound', cat: 'games', ytId: 'o3Tlv7h9I3Y' },
+    { id: 'sb-clear', icon: '🚩', label: 'Mario Level Clear', title: 'Super Mario Bros. Stage Clear Fanfare', cat: 'games', ytId: 'Zju3DoAoPXo' },
+    { id: 'sb-zelda', icon: '🗝️', label: 'Zelda Chest Open', title: 'Legend of Zelda · Open Treasure Chest', cat: 'games', ytId: '5VRr9NG7RE0' },
+    { id: 'sb-amongus', icon: '🚨', label: 'Emergency Meeting', title: 'Among Us · Emergency Meeting Alert', cat: 'games', ytId: 'gVylTS6Y1Bs' },
+    { id: 'sb-mc-lvl', icon: '✨', label: 'Minecraft Level Up', title: 'Minecraft XP Level-Up Sound Effect', cat: 'games', ytId: 'u-LZWxCYcKM' },
+    { id: 'sb-mgs', icon: '❗', label: 'Alert! (!)', title: 'Metal Gear Solid Exclamation Alert', cat: 'games', ytId: 'An7ZD-s6aHY' },
+    { id: 'sb-poke', icon: '⚡', label: 'PokéCenter Heal', title: 'Pokémon Center Healing Jingle', cat: 'games', ytId: '3SFe0ZgLS9Y' },
+
+    // Classroom & Comedy Cues (8 verified embeddable YouTube clips)
+    { id: 'sb-jeopardy', icon: '❓', label: 'Jeopardy! 30s', title: 'Jeopardy! 30-Second Think Countdown', cat: 'comedy', ytId: 'S-dfhzmMr0E' },
+    { id: 'sb-applause', icon: '👏', label: 'Crowd Applause', title: 'Applause & Crowd Cheering', cat: 'comedy', ytId: 'barWV7RWkq0' },
+    { id: 'sb-drumroll', icon: '🥁', label: 'Drumroll Please', title: 'Suspenseful Snare Drumroll', cat: 'comedy', ytId: '2ViZqQkddCc' },
+    { id: 'sb-airhorn', icon: '📣', label: 'DJ Airhorn Hype', title: 'Hype DJ Airhorn Celebration', cat: 'comedy', ytId: 'OFr74zI1LBM' },
+    { id: 'sb-later', icon: '⏳', label: 'A Few Moments Later', title: 'SpongeBob · "A Few Moments Later..."', cat: 'comedy', ytId: '-2Z0Y3Kk8nU' },
+    { id: 'sb-badum', icon: '🪘', label: 'Ba-Dum-Tss!', title: 'Classic Rimshot Punchline Sound', cat: 'comedy', ytId: 'bcYppAs6ZdI' },
+    { id: 'sb-dundun', icon: '😱', label: 'Dun-Dun-DUUUN!', title: 'Dramatic Plot Twist Sting', cat: 'comedy', ytId: 'cphNpqKpKc4' },
+    { id: 'sb-crickets', icon: '🦗', label: 'Crickets Chirping', title: 'Awkward Classroom Silence Crickets', cat: 'comedy', ytId: 'CpGtBnVZLSk' }
+  ];
+
+  W.soundboard = function (body, widget, ctx) {
+    const d = widget.data = Object.assign({
+      cat: 'all', // 'all' | 'heroes' | 'games' | 'comedy'
+      activeId: '',
+      showVideo: false,
+      showAdd: false,
+      volume: 85,
+      lastVolume: 85,
+      muted: false,
+      customClips: []
+    }, widget.data);
+
+    const volCtrl = createYtVolumeController(ctx);
+    let playNonce = 0;
+
+    function allClips() {
+      return [...SOUNDBOARD_CLIPS, ...(d.customClips || [])];
+    }
+
+    function filteredClips() {
+      const list = allClips();
+      if (d.cat === 'all') return list;
+      return list.filter((c) => c.cat === d.cat);
+    }
+
+    function extractYtId(raw) {
+      const s = String(raw || '').trim();
+      const m = s.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+      return m ? m[1] : '';
+    }
+
+    function buildClipUrl(clip) {
+      if (!clip || !clip.ytId) return '';
+      const params = new URLSearchParams({
+        rel: '0',
+        modestbranding: '1',
+        autoplay: '1'
+      });
+      if (clip.start) params.set('start', String(clip.start));
+      // Append playNonce in fragment so re-clicking the same pad replays from 0:00
+      return `${appendYtApiParams(`https://www.youtube-nocookie.com/embed/${encodeURIComponent(clip.ytId)}?${params.toString()}`)}#play=${playNonce}`;
+    }
+
+    function render() {
+      const all = allClips();
+      const visible = filteredClips();
+      const cur = d.activeId ? all.find((c) => c.id === d.activeId) : null;
+      const heroesCount = all.filter((c) => c.cat === 'heroes').length;
+      const gamesCount = all.filter((c) => c.cat === 'games').length;
+      const comedyCount = all.filter((c) => c.cat === 'comedy').length;
+      const embedUrl = cur ? buildClipUrl(cur) : '';
+
+      body.innerHTML = `
+        <div class="bm-topbar">
+          <div class="btn-row bm-cat-row" style="gap:4px">
+            <button type="button" class="w-chip ${d.cat === 'all' ? 'active' : ''}" data-sb-cat="all">All (${all.length})</button>
+            <button type="button" class="w-chip ${d.cat === 'heroes' ? 'active' : ''}" data-sb-cat="heroes">Heroes &amp; Movies (${heroesCount})</button>
+            <button type="button" class="w-chip ${d.cat === 'games' ? 'active' : ''}" data-sb-cat="games">Games (${gamesCount})</button>
+            <button type="button" class="w-chip ${d.cat === 'comedy' ? 'active' : ''}" data-sb-cat="comedy">Comedy &amp; Cues (${comedyCount})</button>
+          </div>
+          <div class="btn-row" style="gap:4px">
+            <button type="button" class="btn-sm primary bm-rand-btn" data-act="randomClip" title="Play a random clip from this tab">🎲 Random</button>
+            <button type="button" class="w-chip" data-act="stopClip" ${!cur ? 'disabled' : ''}>Stop</button>
+            <button type="button" class="w-chip ${d.showVideo ? 'active' : ''}" data-act="toggleVideo" title="Show or hide clip video preview">${d.showVideo ? 'Hide Video' : 'Show Video'}</button>
+            <button type="button" class="w-chip ${d.showAdd ? 'active' : ''}" data-act="toggleAdd">+ Add</button>
+          </div>
+        </div>
+
+        ${d.showAdd ? `
+          <form class="ocam-add-form" data-el="addClipForm">
+            <input type="text" class="text-input" data-el="sbLabelIn" placeholder="Button label (e.g. Optimus Prime)" required>
+            <input type="url" class="text-input" data-el="sbUrlIn" placeholder="YouTube clip link..." required>
+            <button type="submit" class="btn-sm primary">Save</button>
+          </form>
+        ` : ''}
+
+        ${volCtrl.renderBar(d, 'Soundboard volume')}
+
+        <div class="sb-now-bar ${cur ? 'is-playing' : ''}">
+          ${cur ? '<div class="bm-eq" aria-hidden="true"><span></span><span></span><span></span></div>' : '<span class="sb-idle-dot" aria-hidden="true">🔊</span>'}
+          <div class="sb-now-text">
+            <strong>${cur ? U.escapeHtml(cur.icon + ' ' + cur.title) : 'Classroom Soundboard Ready'}</strong>
+            <span>${cur ? 'Tap the same pad again to replay, or click Stop' : 'Tap any of the ' + all.length + ' pads below to play instantly'}</span>
+          </div>
+          ${cur ? `<a class="sb-yt-link" href="https://www.youtube.com/watch?v=${encodeURIComponent(cur.ytId)}" target="_blank" rel="noopener noreferrer" title="Open clip on YouTube">YouTube ↗</a>` : ''}
+        </div>
+
+        ${embedUrl ? `
+          <div class="sb-player-wrap ${d.showVideo ? 'is-video' : 'is-mini'}" data-el="sbPlayerWrap">
+            <iframe class="bm-iframe" data-el="sbIframe" src="${U.escapeHtml(embedUrl)}" title="${U.escapeHtml(cur.title)}"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+          </div>
+        ` : ''}
+
+        <div class="sb-pad-grid" role="list" aria-label="Classroom Soundboard Clips">
+          ${visible.map((clip) => `
+            <button type="button" class="sb-pad is-${U.escapeHtml(clip.cat)} ${cur && cur.id === clip.id ? 'active' : ''}" data-sb-id="${U.escapeHtml(clip.id)}" title="${U.escapeHtml(clip.title)}">
+              <span class="sb-pad-icon" aria-hidden="true">${U.escapeHtml(clip.icon || '🔊')}</span>
+              <span class="sb-pad-label">${U.escapeHtml(clip.label)}</span>
+              ${clip.custom ? '<span class="bm-ch-del" data-del-sb="' + U.escapeHtml(clip.id) + '" title="Remove custom clip">&times;</span>' : ''}
+            </button>
+          `).join('')}
+        </div>
+      `;
+
+      volCtrl.attach(body, body.querySelector('[data-el="sbIframe"]'), d, () => ctx.save(), 85);
+
+      body.querySelector('[data-el="addClipForm"]')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const label = body.querySelector('[data-el="sbLabelIn"]')?.value.trim();
+        const rawUrl = body.querySelector('[data-el="sbUrlIn"]')?.value.trim();
+        const ytId = extractYtId(rawUrl);
+        if (!label || !ytId) {
+          U.toast('Enter a button label and valid YouTube clip link.');
+          return;
+        }
+        const cat = d.cat === 'all' ? 'heroes' : d.cat;
+        const item = {
+          id: U.uid('sb'),
+          icon: '🎬',
+          label: label.slice(0, 22),
+          title: label,
+          cat,
+          ytId,
+          custom: true
+        };
+        d.customClips = d.customClips || [];
+        d.customClips.push(item);
+        d.activeId = item.id;
+        d.showAdd = false;
+        playNonce += 1;
+        ctx.save();
+        render();
+        U.toast(`Saved "${label}" to Soundboard!`);
+      });
+    }
+
+    body.addEventListener('click', (e) => {
+      const delSpan = e.target.closest('[data-del-sb]');
+      if (delSpan) {
+        e.stopPropagation();
+        const delId = delSpan.dataset.delSb;
+        d.customClips = (d.customClips || []).filter((c) => c.id !== delId);
+        if (d.activeId === delId) d.activeId = '';
+        ctx.save();
+        render();
+        return;
+      }
+      const catBtn = e.target.closest('[data-sb-cat]');
+      if (catBtn) {
+        d.cat = catBtn.dataset.sbCat;
+        ctx.save();
+        render();
+        return;
+      }
+      const padBtn = e.target.closest('[data-sb-id]');
+      if (padBtn) {
+        d.activeId = padBtn.dataset.sbId;
+        playNonce += 1;
+        ctx.save();
+        render();
+        return;
+      }
+      const act = e.target.closest('[data-act]')?.dataset.act;
+      if (act === 'randomClip') {
+        const pool = filteredClips();
+        if (!pool.length) return;
+        const others = pool.length > 1 ? pool.filter((c) => c.id !== d.activeId) : pool;
+        const pick = others[Math.floor(Math.random() * others.length)];
+        d.activeId = pick.id;
+        playNonce += 1;
+        ctx.save();
+        render();
+        U.toast(`${pick.icon} ${pick.label}`);
+      } else if (act === 'stopClip') {
+        d.activeId = '';
+        ctx.save();
+        render();
+      } else if (act === 'toggleVideo') {
+        d.showVideo = !d.showVideo;
+        ctx.save();
+        // Toggle video visibility in-place so the playing clip doesn't restart
+        const wrap = body.querySelector('[data-el="sbPlayerWrap"]');
+        const btn = body.querySelector('[data-act="toggleVideo"]');
+        if (wrap) {
+          wrap.classList.toggle('is-video', d.showVideo);
+          wrap.classList.toggle('is-mini', !d.showVideo);
+        }
+        if (btn) {
+          btn.classList.toggle('active', d.showVideo);
+          btn.textContent = d.showVideo ? 'Hide Video' : 'Show Video';
+        }
+      } else if (act === 'toggleAdd') {
+        d.showAdd = !d.showAdd;
+        render();
+      }
+    });
+
+    render();
+  };
 })(window.HosfordWidgets, window.HosfordUtils);

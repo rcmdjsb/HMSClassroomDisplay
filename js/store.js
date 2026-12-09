@@ -30,6 +30,7 @@ window.HosfordStore = (function () {
     { type: 'oregonCams', name: 'PDX & Hood Cams', category: 'Hosford Tools', desc: 'Live cams: Timberline, Meadows, Top of US-26 & Portland landmarks', icon: 'oregonCams', w: 580, h: 455, dock: false },
     { type: 'hosfordLinks', name: 'Hosford Sites', category: 'Hosford Tools', desc: 'Quick buttons & QR codes for Headlines, Hosford & Clubs websites', icon: 'globe', w: 430, h: 350, dock: false },
     { type: 'bgMusic', name: 'Focus Music', category: 'Hosford Tools', desc: 'Mellow lofi, pop instrumentals, holiday & video game lofi + random picker', icon: 'music', w: 540, h: 500, dock: false },
+    { type: 'soundboard', name: 'Soundboard', category: 'Hosford Tools', desc: '25 iconic movie, gaming & classroom clips (Optimus Prime & more)', icon: 'soundboard', w: 700, h: 560, dock: false },
     { type: 'entryTask', name: 'Entry Task', category: 'Hosford Tools', desc: 'Do Now prompt, materials & timer', icon: 'entryTask', w: 440, h: 360, dock: false },
     { type: 'behaviorJar', name: 'Behavior Jar', category: 'Hosford Tools', desc: 'Smiley-face marble jar + period goal', icon: 'marbleJar', w: 360, h: 425, dock: false },
     { type: 'pointsTracker', name: 'Points Tracker', category: 'Hosford Tools', desc: 'Track points by student or group', icon: 'points', w: 460, h: 390, dock: false },
