@@ -68,7 +68,7 @@ window.HosfordStore = (function () {
     { type: 'draw', name: 'Draw', category: 'Lesson & Media', desc: 'Interactive whiteboard canvas', icon: 'draw', w: 500, h: 380, dock: false },
     { type: 'image', name: 'Image', category: 'Lesson & Media', desc: 'Display diagrams & photos', icon: 'image', w: 360, h: 320, dock: false },
     { type: 'video', name: 'Video', category: 'Lesson & Media', desc: 'Embed YouTube or local video', icon: 'video', w: 420, h: 315, dock: false },
-    { type: 'embed', name: 'Embed', category: 'Lesson & Media', desc: 'Embed Desmos, PhET, slides', icon: 'embed', w: 460, h: 360, dock: false },
+    { type: 'embed', name: 'Embed', category: 'Lesson & Media', desc: 'Embed Canva, Desmos, PhET, Google Slides', icon: 'embed', w: 520, h: 400, dock: false },
     { type: 'qr', name: 'QR Code', category: 'Lesson & Media', desc: 'Instant offline scannable QR', icon: 'qr', w: 275, h: 340, dock: false },
     { type: 'link', name: 'Hyperlink', category: 'Lesson & Media', desc: 'Quick classroom resource links', icon: 'link', w: 320, h: 280, dock: false },
     { type: 'pdf', name: 'PDF', category: 'Lesson & Media', desc: 'View PDF readings on screen', icon: 'pdf', w: 440, h: 400, dock: false }

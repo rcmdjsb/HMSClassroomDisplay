@@ -360,45 +360,190 @@ window.HosfordWidgets = window.HosfordWidgets || {};
   };
 
   // ------------------------------------------------------------------------
-  // 22. EMBED (Desmos, PhET, Slides, Interactive Web Tools)
+  // 22. EMBED (Canva, Desmos, PhET, Slides, Interactive Web Tools)
   // ------------------------------------------------------------------------
   W.embed = function (body, widget, ctx) {
     const d = widget.data = Object.assign({ url: '' }, widget.data);
 
+    const TRUSTED_UNSANDBOXED_HOSTS = [
+      'canva.com',
+      'canva.site',
+      'canva.link',
+      'desmos.com',
+      'phet.colorado.edu',
+      'docs.google.com',
+      'drive.google.com',
+      'youtube.com',
+      'youtube-nocookie.com',
+      'vimeo.com',
+      'padlet.com',
+      'genially.com',
+      'view.genially.com',
+      'genial.ly'
+    ];
+
+    function hostMatches(hostname, allowed) {
+      const h = String(hostname || '').toLowerCase();
+      return allowed.some((dom) => h === dom || h.endsWith('.' + dom));
+    }
+
+    function normalizeEmbedInput(raw) {
+      const str = String(raw || '').trim();
+      if (!str) return { embedUrl: '', openUrl: '', provider: '', note: '', trusted: false };
+
+      // 1. Support pasting full HTML embed snippets (e.g. Canva "HTML embed code")
+      let extracted = str;
+      const iframeSrcMatch = str.match(/<iframe[^>]+src\s*=\s*["']([^"']+)["']/i);
+      if (iframeSrcMatch) {
+        extracted = iframeSrcMatch[1].replace(/&amp;/gi, '&').trim();
+      } else if (/[\s<>]/.test(str)) {
+        const urlMatch = str.match(/https?:\/\/[^\s"'<>]+/i);
+        if (urlMatch) extracted = urlMatch[0].replace(/&amp;/gi, '&').trim();
+      }
+
+      const clean = U.safeUrl(extracted);
+      if (!clean) return { embedUrl: '', openUrl: '', provider: '', note: '', trusted: false };
+
+      try {
+        const u = new URL(clean);
+        const host = u.hostname.toLowerCase();
+        const trusted = hostMatches(host, TRUSTED_UNSANDBOXED_HOSTS);
+
+        // 2. Canva public share links, view/edit/watch/present URLs & Canva sites
+        if (host === 'canva.com' || host.endsWith('.canva.com')) {
+          const parts = u.pathname.split('/').filter(Boolean);
+          const designIdx = parts.indexOf('design');
+          if (designIdx !== -1 && parts[designIdx + 1]) {
+            const designId = parts[designIdx + 1];
+            const actionWords = new Set(['view', 'edit', 'watch', 'present', 'preview', 'view2']);
+            const seg2 = parts[designIdx + 2] || '';
+            const token = seg2 && !actionWords.has(seg2.toLowerCase()) ? seg2 : '';
+            const basePath = token
+              ? `/design/${designId}/${token}/view`
+              : `/design/${designId}/view`;
+            const extraParams = new URLSearchParams();
+            if (u.searchParams.has('token')) extraParams.set('token', u.searchParams.get('token'));
+            const extraQs = extraParams.toString();
+            const embedUrl = `https://www.canva.com${basePath}?embed${extraQs ? '&' + extraQs : ''}${u.hash || ''}`;
+            const openUrl = `https://www.canva.com${basePath}${extraQs ? '?' + extraQs : ''}${u.hash || ''}`;
+            return {
+              embedUrl,
+              openUrl,
+              provider: 'canva',
+              note: 'Canva embed ready — set Canva Share to "Anyone with the link" or "Public view link" if prompted.',
+              trusted: true
+            };
+          }
+          return {
+            embedUrl: clean,
+            openUrl: clean,
+            provider: 'canva',
+            note: 'Tip: Paste a Canva design link (canva.com/design/...) or Canva HTML embed code.',
+            trusted: true
+          };
+        }
+
+        if (host.endsWith('.canva.site') || host === 'canva.site') {
+          return {
+            embedUrl: clean,
+            openUrl: clean,
+            provider: 'canva',
+            note: 'Canva Website loaded.',
+            trusted: true
+          };
+        }
+
+        if (host === 'canva.link' || host.endsWith('.canva.link')) {
+          return {
+            embedUrl: clean,
+            openUrl: clean,
+            provider: 'canva',
+            note: 'Short canva.link detected — if Canva blocks framing, open the link and paste the full canva.com/design/... URL.',
+            trusted: true
+          };
+        }
+
+        // 3. Google Slides share links -> embed viewer
+        if (host === 'docs.google.com' && u.pathname.includes('/presentation/d/')) {
+          if (u.pathname.includes('/d/e/')) {
+            const pubEmbed = clean.replace(/\/pub(\b|\?|$)/i, '/embed$1');
+            return { embedUrl: pubEmbed, openUrl: clean, provider: 'slides', note: '', trusted: true };
+          }
+          const m = u.pathname.match(/\/presentation\/d\/([A-Za-z0-9_-]+)/);
+          if (m) {
+            const embedUrl = `https://docs.google.com/presentation/d/${m[1]}/embed?start=false&loop=false&delayms=3000`;
+            return { embedUrl, openUrl: clean, provider: 'slides', note: '', trusted: true };
+          }
+        }
+
+        return { embedUrl: clean, openUrl: clean, provider: '', note: '', trusted };
+      } catch (_) {
+        return { embedUrl: clean, openUrl: clean, provider: '', note: '', trusted: false };
+      }
+    }
+
     function render() {
-      const valid = U.safeUrl(d.url);
+      const info = normalizeEmbedInput(d.url);
+      const valid = info.embedUrl;
+      const sandboxAttr = info.trusted
+        ? ''
+        : ' sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-presentation"';
+
       body.innerHTML = `
-        <div class="w-toolbar">
-          <input type="url" class="text-input" data-el="urlIn" placeholder="https://www.desmos.com/calculator" value="${U.escapeHtml(d.url)}" style="flex:1;padding:5px 8px;font-size:0.78rem">
-          <button type="button" class="btn-sm primary" data-act="go">Embed</button>
-        </div>
-        <div class="w-pill-row" style="justify-content:flex-start;margin-bottom:8px">
+        <form class="w-toolbar" data-el="embedForm">
+          <input type="text" class="text-input" data-el="urlIn" placeholder="Paste Canva public link, embed code, Desmos, PhET, or Slides URL..." value="${U.escapeHtml(d.url)}" style="flex:1;padding:5px 8px;font-size:0.78rem">
+          <button type="submit" class="btn-sm primary" data-act="go">Embed</button>
+          ${valid ? `<a class="btn-sm" href="${U.escapeHtml(info.openUrl || valid)}" target="_blank" rel="noopener noreferrer" title="Open in new tab" style="text-decoration:none;white-space:nowrap">Open ↗</a>` : ''}
+        </form>
+        <div class="w-pill-row" style="justify-content:flex-start;margin-bottom:6px">
           <button type="button" class="w-chip" data-preset="https://www.desmos.com/calculator">Desmos Graph</button>
           <button type="button" class="w-chip" data-preset="https://www.desmos.com/scientific">Scientific Calc</button>
           <button type="button" class="w-chip" data-preset="https://phet.colorado.edu/sims/html/build-an-atom/latest/build-an-atom_en.html">PhET Atom Sim</button>
+          ${info.provider === 'canva' ? '<span class="embed-provider-pill is-canva">Canva Embed</span>' : ''}
         </div>
+        ${info.note ? `<div class="embed-hint-bar">${U.escapeHtml(info.note)}</div>` : ''}
         ${valid ? `
-          <iframe class="media-frame" src="${U.escapeHtml(valid)}" style="background:#FFF" title="Embedded web tool" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+          <iframe class="media-frame" src="${U.escapeHtml(valid)}" style="background:#FFF" title="Embedded web tool"
+            allow="fullscreen; autoplay; clipboard-write; encrypted-media; picture-in-picture"
+            allowfullscreen="allowfullscreen"
+            referrerpolicy="strict-origin-when-cross-origin"
+            loading="lazy"${sandboxAttr}></iframe>
         ` : `
           <div class="media-dropzone">
             <div style="font-size:1.8rem">🌐</div>
-            <div><strong>Embed Interactive Tools</strong></div>
-            <div class="muted-text">Click a preset above or paste an embeddable URL (Desmos, PhET, Google Slides publish link).</div>
+            <div><strong>Embed Canva, Slides &amp; Interactive Tools</strong></div>
+            <div class="muted-text">Paste any public <strong>Canva link</strong> (auto-converts to embed mode), Canva HTML embed code, Google Slides, Desmos, or PhET URL.</div>
           </div>
         `}
       `;
+
+      body.querySelector('[data-el="embedForm"]')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const raw = body.querySelector('[data-el="urlIn"]').value.trim();
+        if (!raw) {
+          d.url = '';
+          ctx.save();
+          render();
+          return;
+        }
+        const parsed = normalizeEmbedInput(raw);
+        if (!parsed.embedUrl) {
+          U.toast('Enter a valid URL or paste a Canva / iframe embed code.');
+          return;
+        }
+        d.url = parsed.embedUrl;
+        ctx.save();
+        render();
+        if (parsed.provider === 'canva') {
+          U.toast('Canva link converted for embedding!');
+        }
+      });
     }
 
     body.addEventListener('click', (e) => {
       const pre = e.target.closest('[data-preset]');
       if (pre) {
         d.url = pre.dataset.preset;
-        ctx.save();
-        render();
-        return;
-      }
-      if (e.target.closest('[data-act="go"]')) {
-        d.url = body.querySelector('[data-el="urlIn"]').value.trim();
         ctx.save();
         render();
       }

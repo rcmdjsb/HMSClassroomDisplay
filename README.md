@@ -41,7 +41,7 @@ A modern, zero-dependency interactive smartboard and projector display designed 
   - **Fact of the Day:** Daily curated middle-school facts plus custom teacher facts.
   - **Brain Break:** Quick curated brain break videos, custom YouTube loader, and an offline guided 1-minute Box Breathing reset.
 - **Per-Widget Background Themes:** Click the palette icon on any widget's title bar to choose from 9 high-contrast card themes (Glacier Teal, Soft Mint, Warm Sand, Coastal Sky, Soft Lavender, Coral Blush, Deep Pine, Midnight Slate, Default) or pick a custom color tint so every tool stands out visually.
-- **All 25 Classroomscreen Widgets:** Clock, Timer, Visual Timer, Stopwatch, Event Countdown, Calendar, Randomizer, Group Maker, Scoreboard, Dice, Poll, Stickers, Traffic Light, Sound Level (Noise Meter), Work Symbols, Webcam, Rich Text, Draw Whiteboard, Image, Video, Embed, Offline QR Code, Hyperlink, and PDF viewer.
+- **All 25 Classroomscreen Widgets:** Clock, Timer, Visual Timer, Stopwatch, Event Countdown, Calendar, Randomizer, Group Maker, Scoreboard, Dice, Poll, Stickers, Traffic Light, Sound Level (Noise Meter), Work Symbols, Webcam, Rich Text, Draw Whiteboard, Image, Video, Embed (with automatic public Canva link & HTML embed-code support), Offline QR Code, Hyperlink, and PDF viewer.
 - **Privacy-First Rosters & Platform Tools:** Student roster manager reminds teachers to use **initials and/or nicknames only**; includes multi-screen decks, screen-wide **Annotate** drawing overlay (`A`), themes & surfaces (Crisp Light / Frosted Glass / Dark Projector), Fullscreen (`F`), and JSON backup/import.
 
 ## Usage
