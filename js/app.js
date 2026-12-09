@@ -39,6 +39,7 @@
     const s = state.settings;
     document.body.dataset.bg = s.bg || 'hosford-teal';
     document.body.dataset.surface = s.surface || 'light';
+    document.documentElement.dataset.textScale = s.textScale || 'large';
     document.body.classList.toggle('compact-header', !!s.compactHeader);
     U.SoundFX.enabled = s.soundEnabled !== false;
 
@@ -92,6 +93,10 @@
     if (valIn) valIn.value = s.coreValues || 'Friendship · Learning · Commitment';
     if (sndChk) sndChk.checked = s.soundEnabled !== false;
     if (cmpChk) cmpChk.checked = !!s.compactHeader;
+    const scaleVal = s.textScale || 'large';
+    document.querySelectorAll('#text-scale-selector .seg-btn').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.textScale === scaleVal);
+    });
   }
 
   function updateScreenLabel() {
@@ -1416,6 +1421,13 @@
     });
     document.getElementById('opt-compact-header').addEventListener('change', (e) => {
       state.settings.compactHeader = e.target.checked;
+      applySettings();
+      Store.save();
+    });
+    document.getElementById('text-scale-selector')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-text-scale]');
+      if (!btn) return;
+      state.settings.textScale = btn.dataset.textScale;
       applySettings();
       Store.save();
     });

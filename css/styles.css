@@ -61,7 +61,7 @@
   --radius-lg: 18px;
   --radius-pill: 999px;
 
-  --top-bar-height: 66px;
+  --top-bar-height: 78px;
   --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -90,7 +90,23 @@ body[data-surface="dark"] {
 }
 
 body.compact-header {
-  --top-bar-height: 52px;
+  --top-bar-height: 60px;
+}
+
+html {
+  font-size: 21px;
+}
+
+html[data-text-scale="normal"] {
+  font-size: 16px;
+}
+
+html[data-text-scale="large"] {
+  font-size: 21px;
+}
+
+html[data-text-scale="xlarge"] {
+  font-size: 24px;
 }
 
 *, *::before, *::after {
@@ -281,8 +297,8 @@ body[data-bg="corkboard"] .bg-layer {
 }
 
 .husky-crest {
-  width: 46px;
-  height: 46px;
+  width: 50px;
+  height: 50px;
   flex-shrink: 0;
   display: grid;
   place-items: center;
@@ -552,8 +568,8 @@ body.compact-header .values-row {
 }
 
 .icon-btn {
-  width: 30px;
-  height: 30px;
+  width: 34px;
+  height: 34px;
   display: inline-grid;
   place-items: center;
   border-radius: 9px;
@@ -1002,6 +1018,9 @@ body[data-surface="dark"] .widget-icon-badge {
   color: #FFFFFF;
   min-width: 80px;
   box-shadow: 0 4px 14px rgba(5, 32, 42, 0.35);
+  position: sticky;
+  right: 0;
+  z-index: 2;
 }
 
 .dock-item.more-btn:hover {
@@ -1773,15 +1792,16 @@ body[data-surface="dark"] .clock-digital-date {
   align-items: center;
   justify-content: space-between;
   flex: 1;
-  gap: 10px;
+  gap: 6px;
 }
 
 .timer-ring-box {
   position: relative;
-  width: 168px;
-  height: 168px;
+  width: 148px;
+  height: 148px;
   display: grid;
   place-items: center;
+  flex-shrink: 0;
 }
 
 .timer-ring-box svg {
@@ -1800,7 +1820,7 @@ body[data-surface="dark"] .clock-digital-date {
 }
 
 .timer-digits {
-  font-size: 2.05rem;
+  font-size: 1.85rem;
 }
 
 .visual-timer-disc {
@@ -1989,7 +2009,7 @@ body[data-surface="dark"] .cd-val {
 
 .tt-row {
   display: grid;
-  grid-template-columns: auto 124px 1fr auto;
+  grid-template-columns: auto auto 1fr auto;
   align-items: center;
   gap: 9px;
   padding: 6px 9px;
@@ -2922,7 +2942,7 @@ body[data-surface="dark"] .bell-tel-card.accent .bell-tel-val {
 }
 
 .tt-row.bell-row {
-  grid-template-columns: 122px 1fr auto;
+  grid-template-columns: auto 1fr auto;
 }
 
 .bell-period-name {
@@ -7077,29 +7097,35 @@ body[data-surface="dark"] .embed-provider-pill.is-canva {
 }
 
 /* Responsive Breakpoints */
-@media (max-width: 1480px) {
+@media (max-width: 1760px) {
   .top-bar { gap: 8px; padding: 0 12px; }
   .brand-cluster { gap: 9px; }
-  .header-datetime { gap: 6px; padding: 3px 8px; }
+  .header-datetime { gap: 5px; padding: 3px 6px 3px 10px; }
   .header-controls { gap: 6px; }
   .utility-actions { gap: 4px; }
   .util-label { display: none; }
   .save-trigger .util-label,
   .clear-trigger .util-label { display: inline; }
-  .util-btn { padding: 5px 7px; }
-  .screen-name-btn { max-width: 118px; padding: 4px 7px; }
-  .datetime-btn { font-size: 0.81rem; }
-  .time-pill { font-size: 0.8rem; padding: 4px 8px; }
-  .weather-pill { font-size: 0.8rem; padding: 4px 7px; }
+  .util-btn { padding: 6px 8px; }
+  .screen-name-btn { max-width: 132px; padding: 4px 8px; }
+  .datetime-btn { font-size: 0.78rem; }
+  .time-pill { font-size: 0.78rem; padding: 4px 9px; }
+  .weather-pill { font-size: 0.78rem; padding: 4px 7px; }
+  .school-name { font-size: 0.94rem; }
+  .values-row { font-size: 0.64rem; letter-spacing: 0.08em; }
+  .spirit-pill { font-size: 0.6rem; padding: 2px 8px; }
 }
 
-@media (max-width: 1180px) {
+@media (max-width: 1460px) {
   .save-trigger .util-label,
   .clear-trigger .util-label { display: none; }
   .header-weekday, .header-date-sep { display: none; }
-  .school-name { font-size: 0.94rem; }
-  .spirit-pill { font-size: 0.64rem; padding: 2px 8px; }
-  .screen-name-btn { max-width: 115px; }
+  .screen-name-btn { max-width: 118px; }
+}
+
+@media (max-width: 1200px) {
+  .spirit-pill { display: none; }
+  .values-row { display: none; }
 }
 
 @media (max-width: 900px) {

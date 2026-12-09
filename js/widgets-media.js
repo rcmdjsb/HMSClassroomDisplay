@@ -14,7 +14,7 @@ window.HosfordWidgets = window.HosfordWidgets || {};
   W.text = function (body, widget, ctx) {
     const d = widget.data = Object.assign({
       html: '<h3>Instructions</h3><p>Type your directions, warm-up, or learning target here...</p>',
-      fontSize: 17
+      fontSize: 22
     }, widget.data);
 
     body.innerHTML = `
@@ -49,10 +49,10 @@ window.HosfordWidgets = window.HosfordWidgets || {};
       } else if (btn.dataset.color) {
         document.execCommand('foreColor', false, btn.dataset.color);
       } else if (btn.dataset.act === 'sizeUp') {
-        d.fontSize = Math.min(38, d.fontSize + 2);
+        d.fontSize = Math.min(46, d.fontSize + 2);
         editor.style.fontSize = `${d.fontSize}px`;
       } else if (btn.dataset.act === 'sizeDown') {
-        d.fontSize = Math.max(12, d.fontSize - 2);
+        d.fontSize = Math.max(14, d.fontSize - 2);
         editor.style.fontSize = `${d.fontSize}px`;
       }
       d.html = U.sanitizeHtml(editor.innerHTML);

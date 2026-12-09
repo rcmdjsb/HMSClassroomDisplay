@@ -1391,7 +1391,7 @@ window.HosfordWidgets = window.HosfordWidgets || {};
   // ------------------------------------------------------------------------
   W.learningTarget = function (body, widget, ctx) {
     const d = widget.data = Object.assign({
-      fontSize: 15,
+      fontSize: 20,
       targets: null,
       targetText: '',
       criteria: []
@@ -1468,11 +1468,11 @@ window.HosfordWidgets = window.HosfordWidgets || {};
       const act = e.target.closest('[data-act]')?.dataset.act;
       if (!act) return;
       if (act === 'smaller') {
-        d.fontSize = Math.max(12, d.fontSize - 1);
+        d.fontSize = Math.max(14, d.fontSize - 2);
         ctx.save();
         render();
       } else if (act === 'larger') {
-        d.fontSize = Math.min(28, d.fontSize + 1);
+        d.fontSize = Math.min(38, d.fontSize + 2);
         ctx.save();
         render();
       } else if (act === 'addTarget') {
@@ -2221,7 +2221,7 @@ window.HosfordWidgets = window.HosfordWidgets || {};
     const d = widget.data = Object.assign({
       activeCat: 'All',
       spotlightId: 'sf1',
-      fontSize: 17,
+      fontSize: 22,
       customFrames: []
     }, widget.data);
 
@@ -2297,11 +2297,11 @@ window.HosfordWidgets = window.HosfordWidgets || {};
       const act = e.target.closest('[data-act]')?.dataset.act;
       if (!act) return;
       if (act === 'smaller') {
-        d.fontSize = Math.max(13, d.fontSize - 1);
+        d.fontSize = Math.max(15, d.fontSize - 2);
         ctx.save();
         render();
       } else if (act === 'larger') {
-        d.fontSize = Math.min(28, d.fontSize + 1);
+        d.fontSize = Math.min(38, d.fontSize + 2);
         ctx.save();
         render();
       } else if (act === 'pick') {
@@ -2564,7 +2564,7 @@ window.HosfordWidgets = window.HosfordWidgets || {};
       turnIn: TURN_INS[0],
       qrUrl: '',
       showQr: false,
-      fontSize: 16,
+      fontSize: 21,
       timerSec: 180
     }, widget.data);
 
@@ -2671,11 +2671,11 @@ window.HosfordWidgets = window.HosfordWidgets || {};
       const act = e.target.closest('[data-act]')?.dataset.act;
       if (!act) return;
       if (act === 'smaller') {
-        d.fontSize = Math.max(12, d.fontSize - 1);
+        d.fontSize = Math.max(14, d.fontSize - 2);
         ctx.save();
         render();
       } else if (act === 'larger') {
-        d.fontSize = Math.min(28, d.fontSize + 1);
+        d.fontSize = Math.min(38, d.fontSize + 2);
         ctx.save();
         render();
       } else if (act === 'toggleQr') {
@@ -2885,7 +2885,7 @@ window.HosfordWidgets = window.HosfordWidgets || {};
     const d = widget.data = Object.assign({
       prompt: '',
       materials: ['Notebook', 'Pencil', 'Devices Away'],
-      fontSize: 16,
+      fontSize: 21,
       timerSec: 300
     }, widget.data);
 
@@ -2979,11 +2979,11 @@ window.HosfordWidgets = window.HosfordWidgets || {};
       }
       const act = e.target.closest('[data-act]')?.dataset.act;
       if (act === 'smaller') {
-        d.fontSize = Math.max(12, d.fontSize - 1);
+        d.fontSize = Math.max(14, d.fontSize - 2);
         ctx.save();
         render();
       } else if (act === 'larger') {
-        d.fontSize = Math.min(28, d.fontSize + 1);
+        d.fontSize = Math.min(38, d.fontSize + 2);
         ctx.save();
         render();
       } else if (act === 'toggleTimer') {

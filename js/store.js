@@ -264,7 +264,7 @@ window.HosfordStore = (function () {
           x: 370, y: 316, w: 460, h: 255, z: 4,
           data: {
             html: `<h3>Finished Early? Great Commitment!</h3><ol><li>Double-check your work and make sure your name &amp; period are on top.</li><li>Turn your assignment into the period tray.</li><li>Read your independent book quietly or work on choice-board puzzles.</li></ol>`,
-            fontSize: 16
+            fontSize: 22
           }
         },
         {
@@ -358,7 +358,8 @@ window.HosfordStore = (function () {
         customBgImage: '',
         surface: 'light',
         soundEnabled: true,
-        compactHeader: false
+        compactHeader: false,
+        textScale: 'large'
       },
       rosters: createDefaultRosters(),
       activeScreenIndex: 0,
