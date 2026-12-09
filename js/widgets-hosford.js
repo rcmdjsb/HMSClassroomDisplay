@@ -1234,10 +1234,15 @@ window.HosfordWidgets = window.HosfordWidgets || {};
   // 34. CLEAN UP RAP TOOL (Random YouTube Clean-Up Rap + Checklist)
   // ------------------------------------------------------------------------
   const CLEANUP_SONGS = [
-    { id: 'mrb', title: "Mr. B's Clean Up Rap (Work as a Team)", ytId: 'bNIEmafhxMY' },
-    { id: 'mrmike', title: "Mr. Mike's Clean Up Rap", ytId: 'G7P_MERpX7Y' },
-    { id: 'gonoodle', title: 'GoNoodle — Clean Up Song', ytId: 'ZJFk87ZsHn0' },
-    { id: 'jackh', title: 'Jack Hartmann — Clean Up Song', ytId: 'c2QLgBVgBt4' }
+    { id: 'mrb', short: "Mr. B's Rap", title: "Mr. B's Clean Up Rap (Work as a Team)", ytId: 'oH2LG8pCuCM' },
+    { id: 'mrmike', short: "Mr. Mike's Rap", title: "Mr. Mike's Clean Up Rap", ytId: 'G7P_MERpX7Y' },
+    { id: 'dannygo', short: 'Danny Go! Pirate', title: 'Danny Go! — Swab the Deck (Pirate Clean Up)', ytId: 'bNIEmafhxMY' },
+    { id: 'gonoodle', short: 'GoNoodle', title: 'GoNoodle — Clean Up Song', ytId: 'ZJFk87ZsHn0' },
+    { id: 'jackh', short: 'Jack Hartmann', title: 'Jack Hartmann — Clean Up Song', ytId: 'c2QLgBVgBt4' },
+    { id: 'hiphop', short: 'Hip-Hop Beat', title: 'Clean Up Hip-Hop Beat (Have Fun Teaching)', ytId: 'vGe3j1VPIv4' },
+    { id: 'trap', short: 'Trap Beat', title: 'Clean Up Trap Beat (Have Fun Teaching)', ytId: 'fCAkiXVTOOY' },
+    { id: 'scratch5', short: '5-Min Countdown', title: '5-Min Clean Up Countdown (Scratch Garden)', ytId: '1tCxGMxdeik' },
+    { id: 'mission', short: 'Mission Impossible', title: 'Mission Impossible Clean Up (5-Min Timer)', ytId: '_rmb1m1bms0' }
   ];
 
   W.cleanUp = function (body, widget, ctx) {
@@ -1293,8 +1298,8 @@ window.HosfordWidgets = window.HosfordWidgets || {};
 
         <div class="w-pill-row" style="justify-content:flex-start;margin-bottom:8px">
           ${songs.map((s) => `
-            <button type="button" class="w-chip ${d.activeYtId === s.ytId ? 'active' : ''}" data-play-id="${U.escapeHtml(s.ytId)}" data-play-title="${U.escapeHtml(s.title)}">
-              ${U.escapeHtml(s.title.split('(')[0].trim())}
+            <button type="button" class="w-chip ${d.activeYtId === s.ytId ? 'active' : ''}" data-play-id="${U.escapeHtml(s.ytId)}" data-play-title="${U.escapeHtml(s.title)}" title="${U.escapeHtml(s.title)}">
+              ${U.escapeHtml(s.short || s.title.split('(')[0].trim())}
             </button>
           `).join('')}
         </div>
