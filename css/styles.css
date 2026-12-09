@@ -6760,6 +6760,10 @@ body[data-surface="dark"] .win-stat-val {
   margin-bottom: 7px;
 }
 
+.bm-cat-row {
+  flex-wrap: wrap;
+}
+
 .bm-rand-btn {
   padding: 4px 10px;
   font-size: 0.75rem;
@@ -6864,7 +6868,7 @@ body[data-surface="dark"] .win-stat-val {
 
 .bm-channel-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
   gap: 5px;
   overflow-y: auto;
   flex: 1;
@@ -6911,6 +6915,16 @@ body[data-surface="dark"] .win-stat-val {
 .bm-ch-cat.is-pop {
   background: rgba(245, 158, 11, 0.18);
   color: #B45309;
+}
+
+.bm-ch-cat.is-holiday {
+  background: rgba(16, 185, 129, 0.18);
+  color: #047857;
+}
+
+.bm-ch-cat.is-gaming {
+  background: rgba(99, 102, 241, 0.18);
+  color: #4338CA;
 }
 
 .bm-ch-btn.active .bm-ch-cat {

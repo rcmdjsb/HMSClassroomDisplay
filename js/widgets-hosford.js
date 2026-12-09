@@ -4829,15 +4829,15 @@ window.HosfordWidgets = window.HosfordWidgets || {};
       badge: 'Pop Loop',
       vibe: 'Continuous lyric-free piano & cello covers of modern pop hits',
       ytId: 'QgaTQ5-XfMM',
-      playlist: 'QgaTQ5-XfMM,mOO5qRjVFLw,0VqTwnAuHws,mJ_fkw5j-t0,n_lqtqsXzkM,6Dakd7EIgBE,rR94NDIfGmA,jjOQAC1vOEc'
+      playlist: 'QgaTQ5-XfMM,mOO5qRjVFLw,0VqTwnAuHws,mJ_fkw5j-t0,n_lqtqsXzkM,6Dakd7EIgBE,rR94NDIfGmA,Cgovv8jWETM'
     },
     {
       id: 'pop-taylor',
-      name: 'Taylor Swift & Acoustic Pop Piano',
+      name: 'Acoustic Pop Piano & Cello Ballads',
       short: 'Pop Ballads',
       cat: 'pop',
       badge: 'Pop Loop',
-      vibe: 'Gentle piano & cello pop melodies (Begin Again, A Thousand Years)',
+      vibe: 'Gentle piano & cello pop melodies (You Say, A Thousand Years, Fight Song)',
       ytId: 'n_lqtqsXzkM',
       playlist: 'n_lqtqsXzkM,QgaTQ5-XfMM,mOO5qRjVFLw,6Dakd7EIgBE'
     },
@@ -4859,7 +4859,7 @@ window.HosfordWidgets = window.HosfordWidgets || {};
       badge: 'Pop Loop',
       vibe: 'OneRepublic, Coldplay & Michael Jackson on cello & piano',
       ytId: 'mJ_fkw5j-t0',
-      playlist: 'mJ_fkw5j-t0,rR94NDIfGmA,jjOQAC1vOEc,6Dakd7EIgBE'
+      playlist: 'mJ_fkw5j-t0,rR94NDIfGmA,Cgovv8jWETM,6Dakd7EIgBE'
     },
     {
       id: 'pop-fight',
@@ -4873,20 +4873,202 @@ window.HosfordWidgets = window.HosfordWidgets || {};
     },
     {
       id: 'pop-cello',
-      name: 'Cello Pop · 2CELLOS & Friends',
-      short: 'Cello Pop',
+      name: 'Coldplay · Paradise (Cello & Piano)',
+      short: 'Cello & Piano',
       cat: 'pop',
       badge: 'Pop Loop',
-      vibe: 'Expressive cello arrangements of iconic pop favorites',
-      ytId: 'jjOQAC1vOEc',
-      playlist: 'jjOQAC1vOEc,mJ_fkw5j-t0,6Dakd7EIgBE,QgaTQ5-XfMM'
+      vibe: 'Expressive cello & piano arrangements of iconic pop favorites',
+      ytId: 'Cgovv8jWETM',
+      playlist: 'Cgovv8jWETM,mJ_fkw5j-t0,6Dakd7EIgBE,QgaTQ5-XfMM'
+    },
+
+    // Holiday & Seasonal Lofi (9 verified seasonal mixes)
+    {
+      id: 'hol-winter',
+      name: 'Winter Lofi Mix · Lofi Girl',
+      short: '❄️ Winter Lofi',
+      cat: 'holiday',
+      badge: '3-Hr Mix',
+      vibe: 'Cozy snowy winter lofi beats to chill & study to',
+      ytId: 'S-4hwfyK-XQ'
+    },
+    {
+      id: 'hol-christmas',
+      name: 'Cozy Holiday & Christmas Radio',
+      short: '🎄 Holiday Radio',
+      cat: 'holiday',
+      badge: 'Holiday',
+      vibe: 'Warm fireplace & twinkling holiday lofi ambience',
+      ytId: '4t4AQ15yj1M'
+    },
+    {
+      id: 'hol-chillhop-winter',
+      name: 'Chillhop Essentials · Winter',
+      short: '⛄ Chillhop Winter',
+      cat: 'holiday',
+      badge: 'Winter Mix',
+      vibe: 'Crisp jazzy winter lofi beats from Chillhop Music',
+      ytId: 'ADEV7bZwCVY'
+    },
+    {
+      id: 'hol-halloween',
+      name: 'Halloween Spooky Lofi (8 Hrs)',
+      short: '🎃 Halloween Lofi',
+      cat: 'holiday',
+      badge: '8-Hr Mix',
+      vibe: 'Playful spooky Halloween lofi beats & autumn ambience',
+      ytId: 'vadHXNBy4jQ'
+    },
+    {
+      id: 'hol-autumn',
+      name: 'Cozy Autumn · Fall Lofi',
+      short: '🍂 Cozy Autumn',
+      cat: 'holiday',
+      badge: 'Fall Mix',
+      vibe: 'Warm sweater-weather autumn lofi beats to study to',
+      ytId: '_jH2oTNRe7g'
+    },
+    {
+      id: 'hol-thanksgiving',
+      name: 'Thanksgiving & Fall Vibes Lofi',
+      short: '🦃 Thanksgiving',
+      cat: 'holiday',
+      badge: 'Fall Mix',
+      vibe: 'Grateful cozy November & Thanksgiving lofi study beats',
+      ytId: 'n-Vrha4pSPg'
+    },
+    {
+      id: 'hol-valentines',
+      name: 'Valentine\'s Cozy Lofi (3 Hrs)',
+      short: '💖 Valentine Lofi',
+      cat: 'holiday',
+      badge: '3-Hr Mix',
+      vibe: 'Warm February lofi background beats for calm classroom focus',
+      ytId: 'NH8uI4EJ0bo'
+    },
+    {
+      id: 'hol-spring',
+      name: 'Cozy Spring Lofi · Lofi Girl',
+      short: '🌸 Cozy Spring',
+      cat: 'holiday',
+      badge: 'Spring Mix',
+      vibe: 'Fresh sunny spring blossoms & chill lofi study beats',
+      ytId: 'fsPRybb-xXg'
+    },
+    {
+      id: 'hol-summer',
+      name: 'Summer Chill Lofi · Lofi Girl',
+      short: '☀️ Summer Lofi',
+      cat: 'holiday',
+      badge: 'Summer Mix',
+      vibe: 'Breezy warm-weather summer lofi beats to relax & focus',
+      ytId: 'XVFUtEh9zrY'
+    },
+
+    // Video Game Lofi (10 verified Nintendo & gaming lofi mixes)
+    {
+      id: 'game-mario-chill',
+      name: 'Mario & Chill 3 · GameChops',
+      short: '🍄 Mario & Chill',
+      cat: 'gaming',
+      badge: 'Nintendo',
+      vibe: 'Chill lofi beats from Super Mario Galaxy, Odyssey & Wonder',
+      ytId: '3o3NOH8ND0s'
+    },
+    {
+      id: 'game-mario64',
+      name: 'Super Mario 64 Lofi',
+      short: '⭐ Mario 64 Lofi',
+      cat: 'gaming',
+      badge: 'Nintendo',
+      vibe: 'Relax & unwind in the Mushroom Kingdom with Mario 64 lofi',
+      ytId: 'ewqEvgPKt2k'
+    },
+    {
+      id: 'game-zelda',
+      name: 'Zelda & Chill · GameChops',
+      short: '🗡️ Zelda & Chill',
+      cat: 'gaming',
+      badge: 'Nintendo',
+      vibe: 'Classic Legend of Zelda lofi study beats by Mikel & GameChops',
+      ytId: 'GdzrrWA8e7A'
+    },
+    {
+      id: 'game-pokemon',
+      name: 'Poké & Chill · GameChops',
+      short: '⚡ Poké & Chill',
+      cat: 'gaming',
+      badge: 'Nintendo',
+      vibe: 'Nostalgic Pokémon lofi beats for focus & independent work',
+      ytId: '2DVpys50LVE'
+    },
+    {
+      id: 'game-minecraft',
+      name: 'Minecraft LoFi · Official',
+      short: '🟩 Minecraft LoFi',
+      cat: 'gaming',
+      badge: 'Official',
+      vibe: 'Soothing official Minecraft synths for calm focus & building',
+      ytId: 'jAS-GKmQ_5o'
+    },
+    {
+      id: 'game-stardew',
+      name: 'Stardew & Chill · GameChops',
+      short: '🌾 Stardew Valley',
+      cat: 'gaming',
+      badge: 'Cozy Game',
+      vibe: 'Organic cozy lofi & study beats from Stardew Valley',
+      ytId: 'yEPUhesWICA'
+    },
+    {
+      id: 'game-acnh',
+      name: 'Animal Crossing Cozy Café',
+      short: '🍃 Animal Crossing',
+      cat: 'gaming',
+      badge: 'Nintendo',
+      vibe: 'Smooth jazz piano & Animal Crossing café ambience',
+      ytId: 'VPFxZw5qUwE'
+    },
+    {
+      id: 'game-kirby',
+      name: 'Kirby Dream Land Lofi',
+      short: '🌟 Kirby Lofi',
+      cat: 'gaming',
+      badge: 'Nintendo',
+      vibe: 'Playful dreamy Kirby lofi & chiptune study beats',
+      ytId: 'bf7fqGbRa-M'
+    },
+    {
+      id: 'game-undertale',
+      name: 'Undertale Lofi Mix (1 Hr)',
+      short: '💛 Undertale Lofi',
+      cat: 'gaming',
+      badge: '1-Hr Mix',
+      vibe: 'Relaxing Undertale lofi hip-hop beats to stay determined to',
+      ytId: 'yjU4epIX5_k'
+    },
+    {
+      id: 'game-megamix',
+      name: '10 Hours of Video Game Lofi',
+      short: '🎮 10-Hr Game Mix',
+      cat: 'gaming',
+      badge: '10-Hr Mix',
+      vibe: 'Non-stop all-Nintendo & classic video game lofi mega-mix',
+      ytId: '5jaT_8hy3Vg'
     }
   ];
+
+  const FOCUS_MUSIC_CAT_META = {
+    lofi: { label: 'LOFI', cls: '' },
+    pop: { label: 'POP', cls: 'is-pop' },
+    holiday: { label: 'HOLIDAY', cls: 'is-holiday' },
+    gaming: { label: 'GAME', cls: 'is-gaming' }
+  };
 
   W.bgMusic = function (body, widget, ctx) {
     const d = widget.data = Object.assign({
       activeId: 'lofi-girl',
-      cat: 'all', // 'all' | 'lofi' | 'pop'
+      cat: 'all', // 'all' | 'lofi' | 'pop' | 'holiday' | 'gaming'
       compact: false,
       showAdd: false,
       customChannels: []
@@ -4948,15 +5130,19 @@ window.HosfordWidgets = window.HosfordWidgets || {};
       const cur = all.find((c) => c.id === d.activeId) || visible[0] || all[0];
       const lofiCount = all.filter((c) => c.cat === 'lofi').length;
       const popCount = all.filter((c) => c.cat === 'pop').length;
+      const holidayCount = all.filter((c) => c.cat === 'holiday').length;
+      const gamingCount = all.filter((c) => c.cat === 'gaming').length;
       const embedUrl = buildEmbedUrl(cur, shouldAutoplay);
       shouldAutoplay = false;
 
       body.innerHTML = `
         <div class="bm-topbar">
-          <div class="btn-row" style="gap:4px">
+          <div class="btn-row bm-cat-row" style="gap:4px">
             <button type="button" class="w-chip ${d.cat === 'all' ? 'active' : ''}" data-bm-cat="all">All (${all.length})</button>
-            <button type="button" class="w-chip ${d.cat === 'lofi' ? 'active' : ''}" data-bm-cat="lofi">Mellow Lofi (${lofiCount})</button>
-            <button type="button" class="w-chip ${d.cat === 'pop' ? 'active' : ''}" data-bm-cat="pop">Pop Instrumentals (${popCount})</button>
+            <button type="button" class="w-chip ${d.cat === 'lofi' ? 'active' : ''}" data-bm-cat="lofi">Lofi (${lofiCount})</button>
+            <button type="button" class="w-chip ${d.cat === 'pop' ? 'active' : ''}" data-bm-cat="pop">Pop (${popCount})</button>
+            <button type="button" class="w-chip ${d.cat === 'holiday' ? 'active' : ''}" data-bm-cat="holiday">Holiday (${holidayCount})</button>
+            <button type="button" class="w-chip ${d.cat === 'gaming' ? 'active' : ''}" data-bm-cat="gaming">Video Games (${gamingCount})</button>
           </div>
           <div class="btn-row" style="gap:5px">
             <button type="button" class="btn-sm primary bm-rand-btn" data-act="randomChannel" title="Pick a random channel from this category">🎲 Random Vibe</button>
@@ -4988,13 +5174,16 @@ window.HosfordWidgets = window.HosfordWidgets || {};
         </div>
 
         <div class="bm-channel-grid" role="list" aria-label="Background Music Channels">
-          ${visible.map((ch) => `
+          ${visible.map((ch) => {
+            const meta = FOCUS_MUSIC_CAT_META[ch.cat] || FOCUS_MUSIC_CAT_META.lofi;
+            return `
             <button type="button" class="bm-ch-btn ${ch.id === cur.id ? 'active' : ''}" data-bm-id="${U.escapeHtml(ch.id)}" title="${U.escapeHtml(ch.vibe)}">
-              <span class="bm-ch-cat ${ch.cat === 'pop' ? 'is-pop' : ''}">${ch.cat === 'pop' ? 'POP' : 'LOFI'}</span>
+              <span class="bm-ch-cat ${meta.cls}">${meta.label}</span>
               <span class="bm-ch-name">${U.escapeHtml(ch.short || ch.name)}</span>
               ${ch.customEmbed ? '<span class="bm-ch-del" data-del-bm="' + U.escapeHtml(ch.id) + '" title="Remove custom station">&times;</span>' : ''}
             </button>
-          `).join('')}
+          `;
+          }).join('')}
         </div>
       `;
 
@@ -5007,7 +5196,7 @@ window.HosfordWidgets = window.HosfordWidgets || {};
           U.toast('Enter a station name and valid YouTube video or playlist link.');
           return;
         }
-        const cat = d.cat === 'pop' ? 'pop' : 'lofi';
+        const cat = d.cat === 'all' ? 'lofi' : d.cat;
         const item = {
           id: U.uid('bm'),
           name: title,
